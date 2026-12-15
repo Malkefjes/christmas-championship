@@ -68,6 +68,18 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     soundEngine.setEnabled(state.config.soundEnabled);
   }, [state.config.soundEnabled]);
 
+  // Play cozy 16-bit SNES chiptune lobby music while players are joining
+  useEffect(() => {
+    if (state.phase === 'lobby') {
+      soundEngine.startLobbyMusic();
+    } else {
+      soundEngine.stopLobbyMusic();
+    }
+    return () => {
+      soundEngine.stopLobbyMusic();
+    };
+  }, [state.phase]);
+
   // Play server sound cues
   useEffect(() => {
     if (!state.soundCue) return;
@@ -179,23 +191,33 @@ export function TvStage({ state, connected, send }: TvStageProps) {
 
           <button
             onClick={() => {
+              const wasUnlocked = soundEngine.isUnlocked();
               soundEngine.unlock();
               setAudioUnlocked(true);
-              send({
-                type: 'host_update_config',
-                patch: { soundEnabled: !state.config.soundEnabled },
-              });
+              if (wasUnlocked) {
+                send({
+                  type: 'host_update_config',
+                  patch: { soundEnabled: !state.config.soundEnabled },
+                });
+              } else {
+                send({
+                  type: 'host_update_config',
+                  patch: { soundEnabled: true },
+                });
+              }
             }}
             className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
               state.config.soundEnabled && audioUnlocked
                 ? 'border-[#f0c46c]/40 bg-[#f0c46c]/15 text-[#f0c46c]'
+                : !audioUnlocked && state.config.soundEnabled
+                ? 'gold-glow animate-pulse border-[#f0c46c] bg-[#f0c46c]/25 text-[#fff0c2]'
                 : 'border-white/15 bg-white/5 text-white/70 hover:bg-white/10'
             }`}
-            title="Toggle Studio Audio"
+            title="Toggle Studio Audio & Lobby Music"
           >
             {state.config.soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             {!audioUnlocked && state.config.soundEnabled && (
-              <span className="text-xs">Enable Sound</span>
+              <span className="text-xs font-extrabold">🎵 Play Lobby Music</span>
             )}
           </button>
 
