@@ -5,11 +5,9 @@ import {
   Crown,
   FastForward,
   Flame,
-  Globe,
   RotateCcw,
-  Sparkles,
+  Settings,
   Trophy,
-  Users,
   Volume2,
   VolumeX,
   X,
@@ -42,6 +40,7 @@ interface TvStageProps {
 
 export function TvStage({ state, connected, send }: TvStageProps) {
   const [audioUnlocked, setAudioUnlocked] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const lastSoundIdRef = useRef<number>(0);
   const lastTickSecRef = useRef<number>(-1);
   const { secondsLeft, progress } = useCountdown(state.timerEndsAt, state.timerDurationMs);
@@ -147,20 +146,19 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       <SnowCanvas count={38} />
 
       {/* Top Broadcast Header */}
-      <header className="relative z-20 flex items-center justify-between border-b border-[#f0c46c]/15 bg-[#05100d]/70 px-8 py-4 backdrop-blur-md">
-        <div className="flex items-center gap-4">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#f0c46c]/40 bg-gradient-to-br from-[#f0c46c]/25 to-[#b07d24]/20 text-2xl shadow-lg">
+      <header className="relative z-20 flex items-center justify-between px-8 py-5">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#f0c46c]/35 bg-[#f0c46c]/10 text-xl">
             🎄
           </div>
-          <div>
-            <h1 className="font-display text-2xl font-extrabold tracking-tight gold-shimmer">
-              {t('app.title', 'The Christmas Championship')}
-            </h1>
-            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.2em] text-[#f0c46c]/70">
-              <span>{t('app.subtitle', 'Live Living-Room Game Show')}</span>
-              {!connected && <span className="text-rose-400">· Reconnecting…</span>}
-            </div>
-          </div>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight gold-shimmer">
+            {t('app.title', 'The Christmas Championship')}
+          </h1>
+          {!connected && (
+            <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-bold text-rose-300">
+              Reconnecting…
+            </span>
+          )}
         </div>
 
         {/* Center progress indicator during active show */}
@@ -175,7 +173,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
               <>
                 <span className="text-white/30">•</span>
                 <span className="font-mono-num text-[#f0c46c]/90">
-                  Q{state.questionIndex + 1}/{state.totalQuestionsInRound}
+                  {state.questionIndex + 1}/{state.totalQuestionsInRound}
                 </span>
               </>
             )}
@@ -183,12 +181,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
         )}
 
         {/* Right Controls */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-sm font-semibold">
-            <Users className="h-4 w-4 text-[#f0c46c]" />
-            <span className="font-mono-num">{state.players.length}</span>
-          </div>
-
+        <div className="flex items-center gap-2.5">
           <button
             onClick={() => {
               const wasUnlocked = soundEngine.isUnlocked();
@@ -206,25 +199,33 @@ export function TvStage({ state, connected, send }: TvStageProps) {
                 });
               }
             }}
-            className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${
+            className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition ${
               state.config.soundEnabled && audioUnlocked
-                ? 'border-[#f0c46c]/40 bg-[#f0c46c]/15 text-[#f0c46c]'
+                ? 'border-[#f0c46c]/35 bg-[#f0c46c]/15 text-[#f0c46c]'
                 : !audioUnlocked && state.config.soundEnabled
-                ? 'gold-glow animate-pulse border-[#f0c46c] bg-[#f0c46c]/25 text-[#fff0c2]'
-                : 'border-white/15 bg-white/5 text-white/70 hover:bg-white/10'
+                ? 'gold-glow animate-pulse border-[#f0c46c] bg-[#f0c46c]/20 text-[#fff0c2]'
+                : 'border-white/10 bg-white/5 text-white/55 hover:bg-white/10'
             }`}
-            title="Toggle Studio Audio & Lobby Music"
+            title="Toggle Audio & Lobby Music"
           >
             {state.config.soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             {!audioUnlocked && state.config.soundEnabled && (
-              <span className="text-xs font-extrabold">🎵 Play Lobby Music</span>
+              <span className="text-xs font-bold">Music</span>
             )}
           </button>
 
-          {state.phase !== 'lobby' && (
+          {state.phase === 'lobby' ? (
+            <button
+              onClick={() => setShowSettings(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:border-[#f0c46c]/40 hover:text-[#f0c46c]"
+              title="Game Settings"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+          ) : (
             <button
               onClick={() => send({ type: 'host_restart_game' })}
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-white/70 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200"
+              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white/65 transition hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-200"
               title="Return to Lobby"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -251,12 +252,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       {/* Main Stage Body */}
       <main className="relative z-10 flex flex-1 flex-col justify-center px-8 py-6">
         {state.phase === 'lobby' && (
-          <LobbyView
-            state={state}
-            t={t}
-            toggleRound={toggleRound}
-            send={send}
-          />
+          <LobbyView state={state} send={send} />
         )}
 
         {state.phase === 'round_intro' && state.currentRoundType && (
@@ -287,6 +283,102 @@ export function TvStage({ state, connected, send }: TvStageProps) {
 
         {state.phase === 'podium' && <PodiumView state={state} t={t} send={send} />}
       </main>
+
+      {/* Discreet Host Settings Modal (hidden from home screen until clicked) */}
+      {showSettings && state.phase === 'lobby' && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm"
+          onClick={() => setShowSettings(false)}
+        >
+          <div
+            className="glass-panel w-full max-w-2xl space-y-6 rounded-3xl p-7 animate-pop-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-2xl font-extrabold text-white">Game Settings</h3>
+              <button
+                onClick={() => setShowSettings(false)}
+                className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div>
+              <div className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#f0c46c]">
+                Rounds ({state.config.enabledRounds.length})
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                {ALL_ROUNDS.map((r) => {
+                  const active = state.config.enabledRounds.includes(r.id);
+                  return (
+                    <button
+                      key={r.id}
+                      onClick={() => toggleRound(r.id)}
+                      className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left transition ${
+                        active
+                          ? 'border-[#f0c46c]/70 bg-[#f0c46c]/15 text-white'
+                          : 'border-white/10 bg-black/25 text-white/40 hover:border-white/25'
+                      }`}
+                    >
+                      <span className="text-xl">{r.icon}</span>
+                      <span className="text-sm font-bold">{r.short}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white/75">
+                <span>Questions / Round</span>
+                {[3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => send({ type: 'host_update_config', patch: { questionsPerRound: n } })}
+                    className={`rounded-lg px-3 py-1 font-mono-num font-bold transition ${
+                      state.config.questionsPerRound === n
+                        ? 'bg-[#f0c46c] text-[#06110e]'
+                        : 'bg-white/10 text-white/70 hover:bg-white/20'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2 text-sm font-semibold text-white/75">
+                <span>Currency</span>
+                {CURRENCIES.map((sym) => (
+                  <button
+                    key={sym}
+                    onClick={() => send({ type: 'host_update_config', patch: { currencySymbol: sym } })}
+                    className={`rounded-lg px-3 py-1 font-bold transition ${
+                      state.config.currencySymbol === sym
+                        ? 'bg-[#f0c46c] text-[#06110e]'
+                        : 'bg-white/10 text-white/70 hover:bg-white/20'
+                    }`}
+                  >
+                    {sym}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/55">
+              <span>
+                Couch Host Remote: tap 👑 on your phone &amp; enter PIN{' '}
+                <strong className="font-mono-num text-[#f0c46c]">2512</strong>
+              </span>
+              {state.customPackCount > 0 && (
+                <span className="text-emerald-300">
+                  {state.customPackCount} custom items active
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Bottom Stage Footer: Live Player Lock-In Bar + Host Pace Controls */}
       {state.phase !== 'lobby' && (
@@ -363,114 +455,62 @@ export function TvStage({ state, connected, send }: TvStageProps) {
 
 function LobbyView({
   state,
-  t,
-  toggleRound,
   send,
 }: {
   state: ServerStateSnapshot;
-  t: (k: string, f?: string) => string;
-  toggleRound: (id: RoundType) => void;
   send: (msg: ClientMessage) => void;
 }) {
+  const shortUrl = state.joinUrl.replace(/^https?:\/\//, '');
+
   return (
-    <div className="mx-auto grid w-full max-w-7xl grid-cols-12 gap-7 animate-pop-in">
-      {/* Left: QR Code Join Card */}
-      <div className="glass-panel gold-glow col-span-4 flex flex-col items-center justify-between rounded-3xl p-7 text-center">
-        <div>
-          <div
-            className={`mb-2 inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-bold uppercase tracking-widest ${
-              state.isCloudHosted
-                ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
-                : 'border-[#f0c46c]/35 bg-[#f0c46c]/10 text-[#f0c46c]'
-            }`}
-          >
-            {state.isCloudHosted ? (
-              <>
-                <Globe className="h-3.5 w-3.5" />
-                Live HTTPS · Wi-Fi &amp; 5G Ready
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-3.5 w-3.5" />
-                Same Wi-Fi · Zero App Needed
-              </>
-            )}
-          </div>
-          <h2 className="font-display text-3xl font-extrabold text-white">
-            {t('lobby.scan_to_join', 'Scan to Join')}
-          </h2>
+    <div className="mx-auto grid w-full max-w-6xl grid-cols-12 items-center gap-10 animate-pop-in">
+      {/* Left: Pure QR Join Card */}
+      <div className="glass-panel gold-glow col-span-5 flex flex-col items-center rounded-[2rem] p-9 text-center">
+        <h2 className="font-display text-3xl font-extrabold text-white">Scan to Join</h2>
+
+        <div className="my-6 rounded-3xl border-4 border-[#f0c46c]/70 bg-[#f7f4ec] p-4 shadow-2xl">
+          <img src={state.qrDataUrl} alt="Join QR Code" className="h-64 w-64 rounded-xl" />
         </div>
 
-        <div className="my-5 rounded-3xl border-4 border-[#f0c46c]/70 bg-[#f7f4ec] p-3.5 shadow-2xl">
-          <img src={state.qrDataUrl} alt="Join QR Code" className="h-56 w-56 rounded-xl" />
-        </div>
-
-        <div className="w-full space-y-2">
-          <div className="rounded-xl border border-white/10 bg-black/35 px-3.5 py-2.5 font-mono-num text-xs font-bold text-[#f0c46c] break-all">
-            {state.joinUrl}
-          </div>
-          <p className="text-xs text-white/55">
-            Couch Host Remote: tap 👑 on your phone &amp; enter PIN <span className="font-mono-num text-[#f0c46c]">2512</span>
-          </p>
+        <div className="font-mono-num text-sm font-bold tracking-tight text-[#f0c46c]/90 break-all">
+          {shortUrl}
         </div>
       </div>
 
-      {/* Right: Roster + Show Configurator */}
-      <div className="col-span-8 flex flex-col justify-between gap-6">
-        {/* Player Stage Roster */}
-        <div className="glass-panel flex-1 rounded-3xl p-7">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h3 className="font-display text-2xl font-bold text-white">Contestants on Stage</h3>
-              <p className="text-sm text-white/60">
-                {state.players.length === 0
-                  ? t('lobby.waiting_players', 'Waiting for players to scan the QR code...')
-                  : `${state.players.length} ${state.players.length === 1 ? 'player' : 'players'} ready for kickoff`}
-              </p>
-            </div>
-            {state.customPackCount > 0 && (
-              <div className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-bold text-emerald-200">
-                ✨ {state.customPackCount} Custom Family Items Loaded
-              </div>
-            )}
+      {/* Right: Clean Player Roster + Start */}
+      <div className="col-span-7 flex h-full flex-col justify-between gap-7">
+        <div className="flex flex-1 flex-col justify-center">
+          <div className="mb-5 flex items-baseline justify-between">
+            <h3 className="font-display text-3xl font-bold text-white">Players</h3>
+            <span className="font-mono-num text-lg font-bold text-[#f0c46c]">
+              {state.players.length}
+            </span>
           </div>
 
           {state.players.length === 0 ? (
-            <div className="flex h-44 flex-col items-center justify-center rounded-2xl border border-dashed border-[#f0c46c]/25 bg-black/20 text-center">
-              <div className="mb-2 text-4xl animate-float">📱✨</div>
-              <div className="text-lg font-semibold text-white/80">
-                Scan the QR code with your phone camera to take a seat!
-              </div>
-              <div className="mt-1 text-xs text-white/45">
-                Works great for 2–12 players · Built for 7-player Christmas chaos
-              </div>
+            <div className="flex h-64 items-center justify-center rounded-3xl border border-dashed border-white/15 bg-white/[0.02]">
+              <p className="text-lg font-medium text-white/45">Waiting for players…</p>
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-2 gap-3.5">
               {state.players.map((p) => (
                 <div
                   key={p.id}
-                  className="group relative flex items-center gap-3 rounded-2xl border bg-black/30 p-3.5 transition animate-pop-in"
-                  style={{ borderColor: `${p.color}66` }}
+                  className="group glass-panel relative flex items-center gap-3.5 rounded-2xl p-4 animate-pop-in"
+                  style={{ borderColor: `${p.color}55` }}
                 >
                   <div
-                    className="flex h-12 w-12 items-center justify-center rounded-xl text-2xl shadow-inner"
-                    style={{ backgroundColor: `${p.color}25`, border: `1px solid ${p.color}66` }}
+                    className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl text-3xl"
+                    style={{ backgroundColor: `${p.color}22` }}
                   >
                     {p.avatar}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 truncate text-lg font-extrabold text-white">
-                      <span className="truncate">{p.name}</span>
-                      {p.isHost && <span title="Couch Host">👑</span>}
-                    </div>
-                    <div className="text-xs font-semibold text-emerald-300/80">
-                      {p.connected ? 'Ready' : 'Reconnecting…'}
-                    </div>
+                  <div className="min-w-0 flex-1 truncate text-xl font-extrabold text-white">
+                    {p.name}
                   </div>
                   <button
                     onClick={() => send({ type: 'host_kick_player', playerId: p.id })}
-                    className="opacity-0 transition group-hover:opacity-100 rounded-lg p-1 text-white/40 hover:bg-rose-500/20 hover:text-rose-300"
+                    className="rounded-lg p-1.5 text-white/30 opacity-0 transition hover:bg-rose-500/20 hover:text-rose-300 group-hover:opacity-100"
                     title="Remove player"
                   >
                     <X className="h-4 w-4" />
@@ -481,84 +521,17 @@ function LobbyView({
           )}
         </div>
 
-        {/* Championship Configuration Bar */}
-        <div className="glass-panel rounded-3xl p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#f0c46c]">
-              {t('lobby.round_lineup', 'Round Lineup')} ({state.config.enabledRounds.length} Rounds)
-            </div>
-
-            <div className="flex items-center gap-4">
-              {/* Questions / Round */}
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-white/70">
-                <span>Q / Round:</span>
-                {[3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    onClick={() => send({ type: 'host_update_config', patch: { questionsPerRound: n } })}
-                    className={`rounded-lg px-2.5 py-1 font-mono-num font-bold transition ${
-                      state.config.questionsPerRound === n
-                        ? 'bg-[#f0c46c] text-[#06110e]'
-                        : 'bg-white/10 text-white/70 hover:bg-white/20'
-                    }`}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-
-              {/* Currency */}
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-white/70">
-                <span>Currency:</span>
-                {CURRENCIES.map((sym) => (
-                  <button
-                    key={sym}
-                    onClick={() => send({ type: 'host_update_config', patch: { currencySymbol: sym } })}
-                    className={`rounded-lg px-2.5 py-1 font-bold transition ${
-                      state.config.currencySymbol === sym
-                        ? 'bg-[#f0c46c] text-[#06110e]'
-                        : 'bg-white/10 text-white/70 hover:bg-white/20'
-                    }`}
-                  >
-                    {sym}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="mb-5 grid grid-cols-6 gap-2.5">
-            {ALL_ROUNDS.map((r) => {
-              const active = state.config.enabledRounds.includes(r.id);
-              return (
-                <button
-                  key={r.id}
-                  onClick={() => toggleRound(r.id)}
-                  className={`flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition ${
-                    active
-                      ? 'border-[#f0c46c]/70 bg-[#f0c46c]/15 text-white shadow-lg'
-                      : 'border-white/10 bg-black/25 text-white/40 hover:border-white/25'
-                  }`}
-                >
-                  <span className="text-2xl">{r.icon}</span>
-                  <span className="text-xs font-bold leading-tight">{r.short}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            disabled={state.players.length === 0}
-            onClick={() => {
-              soundEngine.unlock();
-              send({ type: 'host_start_game' });
-            }}
-            className="gold-glow flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#f5d27e] via-[#e6b14c] to-[#d6952e] py-4 text-xl font-extrabold text-[#06110e] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Trophy className="h-6 w-6" />
-            {t('lobby.start_show', 'Start the Championship')}
-          </button>
-        </div>
+        <button
+          disabled={state.players.length === 0}
+          onClick={() => {
+            soundEngine.unlock();
+            send({ type: 'host_start_game' });
+          }}
+          className="gold-glow flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#f5d27e] via-[#e6b14c] to-[#d6952e] py-4.5 text-xl font-extrabold text-[#06110e] transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-35"
+        >
+          <Trophy className="h-6 w-6" />
+          Start
+        </button>
       </div>
     </div>
   );

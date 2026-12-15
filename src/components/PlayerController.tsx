@@ -81,9 +81,11 @@ export function PlayerController({
             <h1 className="font-display text-3xl font-extrabold gold-shimmer">
               The Christmas Championship
             </h1>
-            <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-[#f0c46c]/70">
-              {connected ? 'Connected to Living Room TV' : 'Connecting…'}
-            </p>
+            {!connected && (
+              <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-rose-300">
+                Connecting…
+              </p>
+            )}
           </div>
 
           <div className="glass-panel space-y-5 rounded-3xl p-5">
@@ -223,15 +225,9 @@ export function PlayerController({
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col p-4">
         {state.phase === 'lobby' && (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-            <div className="text-6xl animate-float">{me.avatar}</div>
-            <h2 className="font-display text-3xl font-extrabold text-white">You&apos;re on Stage!</h2>
-            <p className="text-sm text-white/65">
-              Watch the TV screen while the rest of the family joins. Your phone will transform into
-              a custom controller for every round.
-            </p>
-            <div className="rounded-2xl border border-[#f0c46c]/25 bg-[#0b231c]/70 px-5 py-3 text-xs font-bold text-[#f0c46c]">
-              {state.players.length} players in the lobby
-            </div>
+            <div className="text-7xl animate-float">{me.avatar}</div>
+            <h2 className="font-display text-3xl font-extrabold text-white">You&apos;re in!</h2>
+            <p className="text-sm text-white/55">Look up at the TV</p>
           </div>
         )}
 
