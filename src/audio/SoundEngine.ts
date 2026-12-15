@@ -1,73 +1,71 @@
 import type { SoundCueType } from '../../shared/types';
 
-// MIDI note -> frequency helper
 function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
 /**
- * 8-bar (64 eighth-note steps) cozy 16-bit SNES holiday chiptune loop
- * Inspired by classic Nintendo winter/character-select themes (C Major, 124 BPM)
+ * 8-bar (64 eighth-note steps) cozy 16-bit SNES Winter Lounge theme
+ * Key: F Major · Tempo: 96 BPM · Warm resonant synth bass + dreamy Rhodes/bell lead + SPC700 echo
  */
-const SNES_LEAD_STEPS: Array<number | null> = [
-  // Bar 1 (Cmaj7)
-  76, null, 79, null, 83, 79, 76, null,
-  // Bar 2 (Am7)
-  72, null, 76, null, 79, null, 76, 74,
-  // Bar 3 (Dm7)
-  74, null, 77, null, 81, 77, 74, null,
-  // Bar 4 (G7)
-  79, null, 77, 76, 74, null, 71, null,
-  // Bar 5 (Em7)
-  76, null, 79, null, 83, null, 86, 83,
-  // Bar 6 (Am7)
-  84, null, 81, 79, 76, null, 72, null,
-  // Bar 7 (Dm7 -> Fmaj7)
-  74, 76, 77, null, 81, null, 84, 81,
-  // Bar 8 (G7 turnaround)
-  79, null, 83, null, 81, 79, 74, null,
-];
-
-const SNES_ARP_CHORDS: number[][] = [
-  [60, 64, 67, 71], // Bar 1: Cmaj7
-  [57, 60, 64, 67], // Bar 2: Am7
-  [62, 65, 69, 72], // Bar 3: Dm7
-  [55, 59, 62, 65], // Bar 4: G7
-  [64, 67, 71, 74], // Bar 5: Em7
-  [57, 60, 64, 67], // Bar 6: Am7
-  [62, 65, 69, 72], // Bar 7: Dm7
-  [55, 59, 62, 65], // Bar 8: G7
-];
-
 const SNES_BASS_STEPS: Array<number | null> = [
-  // Bar 1: C
-  48, null, 55, null, 48, null, 55, 52,
-  // Bar 2: A
-  45, null, 52, null, 45, null, 52, 48,
-  // Bar 3: D
-  50, null, 57, null, 50, null, 57, 53,
-  // Bar 4: G
-  43, null, 50, null, 43, 47, 50, null,
-  // Bar 5: E
-  52, null, 59, null, 52, null, 59, 55,
-  // Bar 6: A
-  45, null, 52, null, 45, null, 52, 48,
-  // Bar 7: D -> F
-  50, null, 57, null, 53, null, 60, null,
-  // Bar 8: G turnaround
-  43, null, 50, null, 55, null, 50, null,
+  // Bar 1: Fmaj7
+  41, null, null, 48, 41, null, 43, null,
+  // Bar 2: Em7 -> A7
+  40, null, null, 47, 45, null, 43, null,
+  // Bar 3: Dm7
+  38, null, null, 45, 50, null, 48, null,
+  // Bar 4: Cm7 -> F7
+  36, null, null, 43, 41, null, 40, null,
+  // Bar 5: Bbmaj7
+  34, null, null, 41, 46, null, 45, null,
+  // Bar 6: Am7 -> Dm7
+  33, null, null, 40, 38, null, 45, null,
+  // Bar 7: Gm7
+  43, null, null, 38, 43, null, 45, null,
+  // Bar 8: C9sus4 -> C7 turnaround
+  36, null, null, 43, 46, null, 43, 40,
+];
+
+const SNES_PAD_CHORDS: number[][] = [
+  [53, 57, 60, 64], // Bar 1: Fmaj7
+  [52, 55, 59, 64], // Bar 2: Em7
+  [50, 53, 57, 60], // Bar 3: Dm7
+  [48, 53, 57, 62], // Bar 4: F6/C
+  [46, 53, 57, 62], // Bar 5: Bbmaj7
+  [45, 52, 55, 60], // Bar 6: Am7
+  [43, 50, 53, 57], // Bar 7: Gm7
+  [48, 53, 55, 58], // Bar 8: C9sus4
+];
+
+// Spacious, nostalgic SNES melody with room for the synth bass to breathe
+const SNES_LEAD_STEPS: Array<{ midi: number; len: number } | null> = [
+  // Bar 1 (Fmaj7)
+  { midi: 72, len: 2 }, null, { midi: 76, len: 2 }, null, { midi: 77, len: 3 }, null, null, { midi: 76, len: 1 },
+  // Bar 2 (Em7 -> A7)
+  { midi: 74, len: 2 }, null, { midi: 72, len: 2 }, null, { midi: 69, len: 3 }, null, null, null,
+  // Bar 3 (Dm7)
+  { midi: 69, len: 2 }, null, { midi: 72, len: 2 }, null, { midi: 74, len: 3 }, null, null, { midi: 72, len: 1 },
+  // Bar 4 (Cm7 -> F7)
+  { midi: 70, len: 2 }, null, { midi: 69, len: 2 }, null, { midi: 65, len: 3 }, null, null, null,
+  // Bar 5 (Bbmaj7)
+  { midi: 74, len: 2 }, null, { midi: 77, len: 2 }, null, { midi: 81, len: 3 }, null, null, { midi: 79, len: 1 },
+  // Bar 6 (Am7 -> Dm7)
+  { midi: 77, len: 2 }, null, { midi: 76, len: 2 }, null, { midi: 72, len: 3 }, null, null, null,
+  // Bar 7 (Gm7)
+  { midi: 70, len: 2 }, null, { midi: 72, len: 2 }, null, { midi: 74, len: 2 }, null, { midi: 77, len: 2 }, null,
+  // Bar 8 (C9sus4 -> C7)
+  { midi: 76, len: 3 }, null, null, { midi: 74, len: 2 }, null, { midi: 72, len: 3 }, null, null,
 ];
 
 /**
- * Pure Web Audio API studio game-show soundboard + 16-bit SNES Lobby Music Sequencer.
- * Zero external MP3 dependencies -> instant, crisp, and reliable on every TV browser.
+ * Pure Web Audio API studio game-show soundboard + Chill 16-bit SNES Lobby Music Sequencer.
  */
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private enabled = true;
   private noiseBuffer: AudioBuffer | null = null;
 
-  // SNES Lobby BGM state
   private bgmWantPlaying = false;
   private bgmMasterGain: GainNode | null = null;
   private bgmSchedulerId: ReturnType<typeof setInterval> | null = null;
@@ -133,30 +131,31 @@ class SoundEngine {
     const now = this.ctx.currentTime;
     const master = this.ctx.createGain();
     master.gain.setValueAtTime(0.0001, now);
-    master.gain.linearRampToValueAtTime(0.42, now + 0.6);
+    master.gain.linearRampToValueAtTime(0.48, now + 0.8);
 
-    // Warm SNES SPC700-style low-pass filter so chiptune sounds lush, never harsh
+    // Warm SPC700-style master low-pass warmth
     const lpf = this.ctx.createBiquadFilter();
     lpf.type = 'lowpass';
-    lpf.frequency.setValueAtTime(4200, now);
+    lpf.frequency.setValueAtTime(3800, now);
 
     master.connect(lpf);
     lpf.connect(this.ctx.destination);
     this.bgmMasterGain = master;
 
     this.bgmStepIndex = 0;
-    this.bgmNextStepTime = now + 0.08;
+    this.bgmNextStepTime = now + 0.1;
 
-    const stepDurationSec = 60 / 124 / 2; // 124 BPM, eighth notes
+    // Chill 96 BPM eighth-note step (~0.3125s per step)
+    const stepDurationSec = 60 / 96 / 2;
 
     this.bgmSchedulerId = setInterval(() => {
       if (!this.ctx || !this.bgmMasterGain || !this.enabled || !this.bgmWantPlaying) return;
-      while (this.bgmNextStepTime < this.ctx.currentTime + 0.18) {
+      while (this.bgmNextStepTime < this.ctx.currentTime + 0.22) {
         this.scheduleSnesStep(this.bgmStepIndex, this.bgmNextStepTime, stepDurationSec);
         this.bgmNextStepTime += stepDurationSec;
         this.bgmStepIndex = (this.bgmStepIndex + 1) % 64;
       }
-    }, 45);
+    }, 50);
   }
 
   private pauseBgmOutput(): void {
@@ -171,14 +170,14 @@ class SoundEngine {
       try {
         gainNode.gain.cancelScheduledValues(now);
         gainNode.gain.setValueAtTime(Math.max(gainNode.gain.value, 0.0001), now);
-        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
         setTimeout(() => {
           try {
             gainNode.disconnect();
           } catch {
             // ignore
           }
-        }, 420);
+        }, 460);
       } catch {
         // ignore
       }
@@ -188,77 +187,164 @@ class SoundEngine {
   private scheduleSnesStep(step: number, time: number, stepDur: number): void {
     if (!this.ctx || !this.bgmMasterGain) return;
     const dest = this.bgmMasterGain;
+    const beatPos = step % 8;
 
-    // 1. SNES Lead Voice (Warm filtered square + subtle vibrato)
-    const leadMidi = SNES_LEAD_STEPS[step];
-    if (leadMidi !== null) {
-      const nextIsRest = SNES_LEAD_STEPS[(step + 1) % 64] === null;
-      const dur = nextIsRest ? stepDur * 1.75 : stepDur * 0.88;
-      this.bgmVoice(midiToFreq(leadMidi), time, dur, 'square', 0.13, dest, 1900);
-      // Soft octave sparkle overlay for festive music-box sheen
-      this.bgmVoice(midiToFreq(leadMidi + 12), time, dur * 0.55, 'sine', 0.035, dest);
-    }
-
-    // 2. Twinkling Holiday Arpeggio Chords (Triangle bells)
-    const bar = Math.floor(step / 8);
-    const chord = SNES_ARP_CHORDS[bar % SNES_ARP_CHORDS.length];
-    const arpMidi = chord[step % chord.length];
-    this.bgmVoice(midiToFreq(arpMidi), time, stepDur * 0.72, 'triangle', 0.085, dest);
-
-    // 3. Bouncy SNES Bassline (Punchy triangle)
+    // 1. Signature Lush Resonant Synth Bass (Sawtooth + Sub-Triangle with plucky LPF sweep!)
     const bassMidi = SNES_BASS_STEPS[step];
     if (bassMidi !== null) {
-      this.bgmVoice(midiToFreq(bassMidi), time, stepDur * 1.15, 'triangle', 0.24, dest, 750);
+      const nextStepIsRest = SNES_BASS_STEPS[(step + 1) % 64] === null;
+      const dur = nextStepIsRest ? stepDur * 1.85 : stepDur * 0.95;
+      this.scheduleSynthBass(midiToFreq(bassMidi), time, dur, dest);
     }
 
-    // 4. Lo-Fi 16-bit Percussion + Sleigh Shaker
-    const beatPos = step % 8;
-    if (beatPos === 0 || beatPos === 4) {
-      // Soft retro kick thump
+    // 2. Warm Sustained Rhodes/Pad Chords on beat 1 of each bar
+    if (beatPos === 0) {
+      const bar = Math.floor(step / 8);
+      const chord = SNES_PAD_CHORDS[bar % SNES_PAD_CHORDS.length];
+      chord.forEach((midi, idx) => {
+        // Subtle strum stagger for lush retro electric piano feel
+        this.scheduleWarmPadNote(midiToFreq(midi), time + idx * 0.018, stepDur * 7.6, dest);
+      });
+    }
+
+    // 3. Dreamy SNES Bell/Flute Lead + subtle SPC700 Echo repeat
+    const lead = SNES_LEAD_STEPS[step];
+    if (lead !== null) {
+      const freq = midiToFreq(lead.midi);
+      const dur = stepDur * (lead.len * 0.9);
+      this.scheduleLeadBell(freq, time, dur, 0.13, dest);
+      // Classic SNES SPC700 delayed echo tap (3/4 beat later, softer)
+      this.scheduleLeadBell(freq, time + stepDur * 1.5, dur * 0.75, 0.04, dest);
+    }
+
+    // 4. Chill Lo-Fi 16-bit Groove Percussion
+    if (beatPos === 0 || beatPos === 5) {
       this.bgmKick(time, dest);
     }
     if (beatPos === 2 || beatPos === 6) {
-      // Crisp SNES snare / sleigh clap
-      this.bgmNoiseHit(time, 0.065, 2200, 0.055, dest);
+      // Soft brushed retro snare
+      this.bgmNoiseHit(time, 0.075, 1900, 0.042, dest);
     } else if (beatPos % 2 === 1) {
-      // Subtle off-beat sleigh-bell hi-hat
-      this.bgmNoiseHit(time, 0.03, 6200, 0.03, dest);
+      // Whisper-soft sleigh shaker
+      this.bgmNoiseHit(time, 0.028, 5600, 0.018, dest);
     }
   }
 
-  private bgmVoice(
+  /**
+   * Warm 16-bit analog-style resonant synth bass:
+   * - Rich sawtooth oscillator + clean triangle sub-layer
+   * - Resonant low-pass filter envelope sweeping 980Hz -> 210Hz for juicy groove
+   */
+  private scheduleSynthBass(
     freq: number,
     startTime: number,
     duration: number,
-    type: OscillatorType,
-    peakGain: number,
-    dest: AudioNode,
-    lowpassHz?: number
+    dest: AudioNode
+  ): void {
+    if (!this.ctx) return;
+
+    const saw = this.ctx.createOscillator();
+    const sub = this.ctx.createOscillator();
+    saw.type = 'sawtooth';
+    sub.type = 'triangle';
+    saw.frequency.setValueAtTime(freq, startTime);
+    sub.frequency.setValueAtTime(freq, startTime);
+
+    const sawGain = this.ctx.createGain();
+    const subGain = this.ctx.createGain();
+    sawGain.gain.setValueAtTime(0.65, startTime);
+    subGain.gain.setValueAtTime(0.55, startTime);
+
+    // Resonant low-pass filter sweep ("bwow" synth bass pluck)
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(3.6, startTime);
+    filter.frequency.setValueAtTime(980, startTime);
+    filter.frequency.exponentialRampToValueAtTime(220, startTime + Math.min(0.24, duration * 0.7));
+
+    const amp = this.ctx.createGain();
+    amp.gain.setValueAtTime(0.0001, startTime);
+    amp.gain.linearRampToValueAtTime(0.32, startTime + 0.014);
+    amp.gain.exponentialRampToValueAtTime(0.22, startTime + duration * 0.55);
+    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    saw.connect(sawGain);
+    sub.connect(subGain);
+    sawGain.connect(filter);
+    subGain.connect(filter);
+    filter.connect(amp);
+    amp.connect(dest);
+
+    saw.start(startTime);
+    sub.start(startTime);
+    saw.stop(startTime + duration + 0.02);
+    sub.stop(startTime + duration + 0.02);
+  }
+
+  private scheduleWarmPadNote(
+    freq: number,
+    startTime: number,
+    duration: number,
+    dest: AudioNode
   ): void {
     if (!this.ctx) return;
     const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
+    osc.type = 'triangle';
     osc.frequency.setValueAtTime(freq, startTime);
 
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1350, startTime);
+
+    const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
-    gain.gain.exponentialRampToValueAtTime(peakGain * 0.65, startTime + duration * 0.55);
+    gain.gain.linearRampToValueAtTime(0.055, startTime + 0.09);
+    gain.gain.exponentialRampToValueAtTime(0.028, startTime + duration * 0.7);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
-    if (lowpassHz) {
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(lowpassHz, startTime);
-      osc.connect(filter);
-      filter.connect(gain);
-    } else {
-      osc.connect(gain);
-    }
-
+    osc.connect(filter);
+    filter.connect(gain);
     gain.connect(dest);
+
     osc.start(startTime);
-    osc.stop(startTime + duration + 0.02);
+    osc.stop(startTime + duration + 0.03);
+  }
+
+  private scheduleLeadBell(
+    freq: number,
+    startTime: number,
+    duration: number,
+    peakGain: number,
+    dest: AudioNode
+  ): void {
+    if (!this.ctx) return;
+    const body = this.ctx.createOscillator();
+    const sparkle = this.ctx.createOscillator();
+    body.type = 'triangle';
+    sparkle.type = 'sine';
+    body.frequency.setValueAtTime(freq, startTime);
+    sparkle.frequency.setValueAtTime(freq * 2, startTime);
+
+    const bodyGain = this.ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.0001, startTime);
+    bodyGain.gain.linearRampToValueAtTime(peakGain, startTime + 0.018);
+    bodyGain.gain.exponentialRampToValueAtTime(peakGain * 0.55, startTime + duration * 0.5);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    const sparkleGain = this.ctx.createGain();
+    sparkleGain.gain.setValueAtTime(0.0001, startTime);
+    sparkleGain.gain.linearRampToValueAtTime(peakGain * 0.28, startTime + 0.01);
+    sparkleGain.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(0.22, duration));
+
+    body.connect(bodyGain);
+    sparkle.connect(sparkleGain);
+    bodyGain.connect(dest);
+    sparkleGain.connect(dest);
+
+    body.start(startTime);
+    sparkle.start(startTime);
+    body.stop(startTime + duration + 0.03);
+    sparkle.stop(startTime + duration + 0.03);
   }
 
   private bgmKick(startTime: number, dest: AudioNode): void {
@@ -266,16 +352,16 @@ class SoundEngine {
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(140, startTime);
-    osc.frequency.exponentialRampToValueAtTime(48, startTime + 0.09);
+    osc.frequency.setValueAtTime(125, startTime);
+    osc.frequency.exponentialRampToValueAtTime(44, startTime + 0.11);
 
-    gain.gain.setValueAtTime(0.22, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.11);
+    gain.gain.setValueAtTime(0.24, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.13);
 
     osc.connect(gain);
     gain.connect(dest);
     osc.start(startTime);
-    osc.stop(startTime + 0.12);
+    osc.stop(startTime + 0.14);
   }
 
   private bgmNoiseHit(
@@ -292,7 +378,7 @@ class SoundEngine {
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(bandpassHz, startTime);
-    filter.Q.setValueAtTime(1.4, startTime);
+    filter.Q.setValueAtTime(1.5, startTime);
 
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(peakGain, startTime);
@@ -384,9 +470,8 @@ class SoundEngine {
 
   private playJoin(): void {
     const t = this.ctx!.currentTime;
-    // Retro SNES "1-UP / Player Ready!" sparkle chime
-    [659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-      this.tone(f, t + i * 0.055, 0.22, 'triangle', 0.15);
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this.tone(f, t + i * 0.06, 0.24, 'triangle', 0.15);
     });
   }
 
