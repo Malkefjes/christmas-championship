@@ -1,0 +1,31 @@
+{
+  "name": "Our Family Inside-Joke Pack (Rename this file to custom.json to activate!)",
+  "higher_lower": [],
+  "guess_price": [],
+  "geoguessr": [
+    {
+      "id": "custom-geo-01",
+      "type": "geoguessr",
+      "title": "Summer Cabin Trip 2019",
+      "country": "Example Country",
+      "lat": 59.3293,
+      "lng": 18.0686,
+      "media": {
+        "localFile": "example-vacation.jpg",
+        "fallbackIcon": "📸",
+        "fallbackSubtitle": "Family Trip Photo"
+      },
+      "funFact": "Drop your photo into content/photos/example-vacation.jpg and update the lat/lng!"
+    }
+  ],
+  "callout": [
+    {
+      "id": "custom-co-01",
+      "type": "callout",
+      "category": "Family Lore",
+      "prompt": "Who in this room would actually win a fistfight against a moderately angry goose?"
+    }
+  ],
+  "timeline": [],
+  "bet_room": []
+}

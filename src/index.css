@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    background: radial-gradient(circle at 50% 0%, #103227 0%, #071712 52%, #040b09 100%);
+    color: #f7f4ec;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-panel {
+  background: linear-gradient(160deg, rgba(19, 44, 36, 0.78), rgba(8, 22, 18, 0.88));
+  border: 1px solid rgba(240, 196, 108, 0.18);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(16px);
+}
+
+.gold-glow {
+  box-shadow: 0 0 32px rgba(240, 196, 108, 0.25), 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.crimson-glow {
+  box-shadow: 0 0 28px rgba(230, 57, 70, 0.35);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-pop-in {
+  animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+.gold-shimmer {
+  background: linear-gradient(90deg, #d6a449 0%, #fff0c2 50%, #d6a449 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+/* Leaflet overrides for festive dark UI */
+.leaflet-container {
+  background: #0a1c17 !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(6, 17, 14, 0.65) !important;
+  color: rgba(247, 244, 236, 0.5) !important;
+  font-size: 10px !important;
+}
+
+.leaflet-control-attribution a {
+  color: rgba(240, 196, 108, 0.7) !important;
+}
+
+/* Custom range slider for Timeline */
+input[type='range'].gold-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(240, 196, 108, 0.25), rgba(240, 196, 108, 0.75));
+  outline: none;
+}
+
+input[type='range'].gold-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #fff5d6, #e5b24c);
+  border: 3px solid #071712;
+  box-shadow: 0 0 18px rgba(240, 196, 108, 0.65);
+  cursor: pointer;
+}

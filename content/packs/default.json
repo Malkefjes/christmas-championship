@@ -1,0 +1,840 @@
+{
+  "name": "Christmas Championship — Classic Pack",
+  "currencySymbol": "€",
+  "higher_lower": [
+    {
+      "id": "hl-01",
+      "type": "higher_lower",
+      "category": "Holiday Music",
+      "prompt": "Which Christmas anthem has MORE all-time Spotify streams?",
+      "metricLabel": "Spotify Streams",
+      "left": {
+        "title": "All I Want for Christmas Is You",
+        "subtitle": "Mariah Carey (1994)",
+        "value": 2100000000,
+        "displayValue": "2.1B streams",
+        "media": {
+          "wikiTitle": "All I Want for Christmas Is You",
+          "fallbackIcon": "🎤",
+          "fallbackSubtitle": "Mariah Carey · 1994"
+        }
+      },
+      "right": {
+        "title": "Last Christmas",
+        "subtitle": "Wham! (1984)",
+        "value": 1800000000,
+        "displayValue": "1.8B streams",
+        "media": {
+          "wikiTitle": "Last Christmas",
+          "fallbackIcon": "❄️",
+          "fallbackSubtitle": "Wham! · 1984"
+        }
+      },
+      "funFact": "Mariah Carey's classic became the first holiday song ever to cross 2 billion Spotify streams—and still earns millions in royalties every December."
+    },
+    {
+      "id": "hl-02",
+      "type": "higher_lower",
+      "category": "Holiday Cinema",
+      "prompt": "Which holiday movie has a HIGHER IMDb rating?",
+      "metricLabel": "IMDb Rating",
+      "left": {
+        "title": "Home Alone",
+        "subtitle": "1990 · Chris Columbus",
+        "value": 7.7,
+        "displayValue": "7.7 / 10",
+        "media": {
+          "wikiTitle": "Home Alone",
+          "fallbackIcon": "🏠",
+          "fallbackSubtitle": "Home Alone · 1990"
+        }
+      },
+      "right": {
+        "title": "Die Hard",
+        "subtitle": "1988 · John McTiernan",
+        "value": 8.2,
+        "displayValue": "8.2 / 10",
+        "media": {
+          "wikiTitle": "Die Hard",
+          "fallbackIcon": "💥",
+          "fallbackSubtitle": "Die Hard · 1988"
+        }
+      },
+      "funFact": "Yes, Die Hard takes place at a Christmas Eve office party—and holds an 8.2 IMDb score from nearly a million votes."
+    },
+    {
+      "id": "hl-03",
+      "type": "higher_lower",
+      "category": "Food Mythbusters",
+      "prompt": "Which has MORE calories per 100 grams?",
+      "metricLabel": "Calories / 100g",
+      "left": {
+        "title": "Raw Almonds",
+        "subtitle": "Healthy snack",
+        "value": 579,
+        "displayValue": "579 kcal",
+        "media": {
+          "wikiTitle": "Almond",
+          "fallbackIcon": "🌰",
+          "fallbackSubtitle": "Almonds"
+        }
+      },
+      "right": {
+        "title": "Milk Chocolate",
+        "subtitle": "Sweet treat",
+        "value": 535,
+        "displayValue": "535 kcal",
+        "media": {
+          "wikiTitle": "Milk chocolate",
+          "fallbackIcon": "🍫",
+          "fallbackSubtitle": "Milk Chocolate"
+        }
+      },
+      "funFact": "Because almonds are packed with calorie-dense healthy fats, 100g of almonds actually beats 100g of milk chocolate by 44 calories!"
+    },
+    {
+      "id": "hl-04",
+      "type": "higher_lower",
+      "category": "World Landmarks",
+      "prompt": "Which Paris icon gets MORE annual visitors?",
+      "metricLabel": "Annual Visitors",
+      "left": {
+        "title": "The Louvre Museum",
+        "subtitle": "Paris, France",
+        "value": 8900000,
+        "displayValue": "8.9M / year",
+        "media": {
+          "wikiTitle": "Louvre",
+          "fallbackIcon": "🖼️",
+          "fallbackSubtitle": "The Louvre"
+        }
+      },
+      "right": {
+        "title": "The Eiffel Tower",
+        "subtitle": "Paris, France",
+        "value": 6300000,
+        "displayValue": "6.3M / year",
+        "media": {
+          "wikiTitle": "Eiffel Tower",
+          "fallbackIcon": "🗼",
+          "fallbackSubtitle": "Eiffel Tower"
+        }
+      },
+      "funFact": "The Louvre is the most visited museum on Earth—pulling in about 2.6 million more ticketed visitors a year than the Eiffel Tower!"
+    },
+    {
+      "id": "hl-05",
+      "type": "higher_lower",
+      "category": "History Twist",
+      "prompt": "Which famous company is OLDER (age in years)?",
+      "metricLabel": "Company Age",
+      "left": {
+        "title": "Nintendo",
+        "subtitle": "Kyoto, Japan",
+        "value": 137,
+        "displayValue": "137 yrs (1889)",
+        "media": {
+          "wikiTitle": "Nintendo",
+          "fallbackIcon": "🎮",
+          "fallbackSubtitle": "Nintendo"
+        }
+      },
+      "right": {
+        "title": "Ford Motor Company",
+        "subtitle": "Dearborn, Michigan",
+        "value": 123,
+        "displayValue": "123 yrs (1903)",
+        "media": {
+          "wikiTitle": "Ford Motor Company",
+          "fallbackIcon": "🚗",
+          "fallbackSubtitle": "Ford"
+        }
+      },
+      "funFact": "Nintendo was founded in 1889 making handmade Japanese hanafuda playing cards—14 years before Henry Ford launched Ford Motor Company!"
+    },
+    {
+      "id": "hl-06",
+      "type": "higher_lower",
+      "category": "Geography Shock",
+      "prompt": "Which has a LARGER total land area?",
+      "metricLabel": "Land Area",
+      "left": {
+        "title": "Greenland",
+        "subtitle": "North Atlantic",
+        "value": 2166086,
+        "displayValue": "2.17M km²",
+        "media": {
+          "wikiTitle": "Greenland",
+          "fallbackIcon": "🧊",
+          "fallbackSubtitle": "Greenland"
+        }
+      },
+      "right": {
+        "title": "Mexico",
+        "subtitle": "North America",
+        "value": 1964375,
+        "displayValue": "1.96M km²",
+        "media": {
+          "wikiTitle": "Mexico",
+          "fallbackIcon": "🌵",
+          "fallbackSubtitle": "Mexico"
+        }
+      },
+      "funFact": "Flat world maps stretch Greenland to look as huge as Africa, yet it's only about 10% larger than Mexico!"
+    },
+    {
+      "id": "hl-07",
+      "type": "higher_lower",
+      "category": "Box Office Clash",
+      "prompt": "Which 2023 blockbuster earned MORE worldwide at the box office?",
+      "metricLabel": "Global Box Office",
+      "left": {
+        "title": "Barbie",
+        "subtitle": "Greta Gerwig · 2023",
+        "value": 1446000000,
+        "displayValue": "$1.45B",
+        "media": {
+          "wikiTitle": "Barbie (film)",
+          "fallbackIcon": "🎀",
+          "fallbackSubtitle": "Barbie"
+        }
+      },
+      "right": {
+        "title": "The Super Mario Bros. Movie",
+        "subtitle": "Illumination · 2023",
+        "value": 1362000000,
+        "displayValue": "$1.36B",
+        "media": {
+          "wikiTitle": "The Super Mario Bros. Movie",
+          "fallbackIcon": "🍄",
+          "fallbackSubtitle": "Super Mario Bros."
+        }
+      },
+      "funFact": "A photo-finish year! Barbie edged out Mario by just $84 million to finish as the #1 movie of 2023."
+    },
+    {
+      "id": "hl-08",
+      "type": "higher_lower",
+      "category": "People & Cities",
+      "prompt": "Which has a LARGER population?",
+      "metricLabel": "Population",
+      "left": {
+        "title": "Greater Tokyo Area",
+        "subtitle": "Japan's capital metro",
+        "value": 37100000,
+        "displayValue": "37.1 Million",
+        "media": {
+          "wikiTitle": "Tokyo",
+          "fallbackIcon": "🏙️",
+          "fallbackSubtitle": "Greater Tokyo"
+        }
+      },
+      "right": {
+        "title": "All of Canada",
+        "subtitle": "World's 2nd largest country",
+        "value": 41000000,
+        "displayValue": "41.0 Million",
+        "media": {
+          "wikiTitle": "Canada",
+          "fallbackIcon": "🍁",
+          "fallbackSubtitle": "Canada"
+        }
+      },
+      "funFact": "For decades Tokyo beat Canada, until Canada's recent population boom nudged it past 41 million!"
+    },
+    {
+      "id": "hl-09",
+      "type": "higher_lower",
+      "category": "Skyline Battle",
+      "prompt": "Which iconic structure is TALLER (to its tip)?",
+      "metricLabel": "Total Height",
+      "left": {
+        "title": "The Eiffel Tower",
+        "subtitle": "Paris, France",
+        "value": 330,
+        "displayValue": "330 meters",
+        "media": {
+          "wikiTitle": "Eiffel Tower",
+          "fallbackIcon": "🗼",
+          "fallbackSubtitle": "Eiffel Tower"
+        }
+      },
+      "right": {
+        "title": "Chrysler Building",
+        "subtitle": "New York City",
+        "value": 319,
+        "displayValue": "319 meters",
+        "media": {
+          "wikiTitle": "Chrysler Building",
+          "fallbackIcon": "🏛️",
+          "fallbackSubtitle": "Chrysler Building"
+        }
+      },
+      "funFact": "In 2022 a helicopter hoisted a new 6-meter radio antenna onto the Eiffel Tower, stretching it to 330m—11m taller than the Chrysler Building."
+    },
+    {
+      "id": "hl-10",
+      "type": "higher_lower",
+      "category": "Music Legends",
+      "prompt": "Which track has MORE all-time Spotify streams?",
+      "metricLabel": "Spotify Streams",
+      "left": {
+        "title": "Bohemian Rhapsody",
+        "subtitle": "Queen (1975)",
+        "value": 2700000000,
+        "displayValue": "2.7B streams",
+        "media": {
+          "wikiTitle": "Bohemian Rhapsody",
+          "fallbackIcon": "👑",
+          "fallbackSubtitle": "Queen"
+        }
+      },
+      "right": {
+        "title": "Blinding Lights",
+        "subtitle": "The Weeknd (2019)",
+        "value": 4700000000,
+        "displayValue": "4.7B streams",
+        "media": {
+          "wikiTitle": "Blinding Lights",
+          "fallbackIcon": "✨",
+          "fallbackSubtitle": "The Weeknd"
+        }
+      },
+      "funFact": "Bohemian Rhapsody is the most-streamed song of the 20th century, while Blinding Lights holds the all-time Spotify crown at over 4.7 billion plays."
+    }
+  ],
+  "guess_price": [
+    {
+      "id": "gp-01",
+      "type": "guess_price",
+      "category": "Real Estate",
+      "title": "17th-Century Canal Apartment",
+      "locationOrBrand": "Jordaan, Amsterdam · Netherlands",
+      "specs": ["54 m² Living Space", "1 Bedroom", "1 Bath", "Direct Canal View"],
+      "description": "Charming top-floor heritage apartment with exposed timber beams, steep Dutch staircase, and postcard views over one of Amsterdam's most famous canals.",
+      "actualPrice": 585000,
+      "minHint": 150000,
+      "maxHint": 2000000,
+      "media": {
+        "wikiTitle": "Jordaan",
+        "fallbackIcon": "🏡",
+        "fallbackSubtitle": "Amsterdam Canal House"
+      },
+      "funFact": "Central Amsterdam averages over €10,000 per square meter—meaning a cozy 54 m² canal flat easily clears half a million euros."
+    },
+    {
+      "id": "gp-02",
+      "type": "guess_price",
+      "category": "Real Estate",
+      "title": "16th-Century Stone Château with Moat",
+      "locationOrBrand": "Loire Valley · France",
+      "specs": ["650 m² Living Space", "12 Bedrooms", "8 Hectares Private Park", "Turrets & Moat"],
+      "description": "A literal fairytale French castle complete with stone towers, grand banquet hall, formal gardens, and outbuildings—just 2.5 hours south of Paris.",
+      "actualPrice": 1450000,
+      "minHint": 400000,
+      "maxHint": 12000000,
+      "media": {
+        "wikiTitle": "Château de Chambord",
+        "fallbackIcon": "🏰",
+        "fallbackSubtitle": "Loire Valley Château"
+      },
+      "funFact": "Surprisingly, historic rural French châteaux often sell for less than a 3-bedroom apartment in London or Stockholm—the catch is the heating and roof upkeep!"
+    },
+    {
+      "id": "gp-03",
+      "type": "guess_price",
+      "category": "Weird & Wonderful",
+      "title": "Pair of Yubari King Melons",
+      "locationOrBrand": "Sapporo Wholesale Auction · Japan",
+      "specs": ["2 Cantaloupe Melons", "Perfectly Spherical", "Hokkaido Grown", "Record Auction Pair"],
+      "description": "In Japan, luxury gift fruit is serious business. What was the record auction price paid for this single pair of perfectly sweet Yubari King cantaloupes?",
+      "actualPrice": 41000,
+      "minHint": 500,
+      "maxHint": 250000,
+      "media": {
+        "wikiTitle": "Yubari King",
+        "fallbackIcon": "🍈",
+        "fallbackSubtitle": "Luxury Japanese Melons"
+      },
+      "funFact": "They hammered for ¥5,000,000 (~€41,000)—about €20,500 per melon—bought by a Japanese beverage company for publicity!"
+    },
+    {
+      "id": "gp-04",
+      "type": "guess_price",
+      "category": "Luxury & Auction",
+      "title": "1999 1st Edition Charizard Card (PSA 10)",
+      "locationOrBrand": "PWCC Collectibles Auction",
+      "specs": ["1999 Base Set", "Shadowless Holo", "Gem Mint PSA 10", "1 of ~120 Worldwide"],
+      "description": "The holy grail of 90s childhood bedrooms. A single immaculate, unplayed 1st Edition Pokémon Charizard card sold at auction for how much?",
+      "actualPrice": 385000,
+      "minHint": 5000,
+      "maxHint": 2000000,
+      "media": {
+        "wikiTitle": "Charizard",
+        "fallbackIcon": "🔥",
+        "fallbackSubtitle": "1st Edition Holo Card"
+      },
+      "funFact": "In 2022 a Gem Mint PSA 10 1st Edition Shadowless Charizard sold for $420,000 (~€385,000). Time to check your parents' attic!"
+    },
+    {
+      "id": "gp-05",
+      "type": "guess_price",
+      "category": "Real Estate",
+      "title": "Luxury Alpine Ski Chalet",
+      "locationOrBrand": "Zermatt · Switzerland",
+      "specs": ["260 m² Chalet", "4 Bedrooms · 4 Baths", "Matterhorn Panorama", "Private Sauna & Wine Cellar"],
+      "description": "Ski-in luxury timber chalet overlooking the Matterhorn in Switzerland's famous car-free alpine resort village.",
+      "actualPrice": 6200000,
+      "minHint": 1000000,
+      "maxHint": 20000000,
+      "media": {
+        "wikiTitle": "Zermatt",
+        "fallbackIcon": "🏔️",
+        "fallbackSubtitle": "Zermatt Alpine Chalet"
+      },
+      "funFact": "Strict Swiss limits on second homes make Zermatt one of the priciest mountain markets on Earth, routinely exceeding €23,000 per square meter."
+    },
+    {
+      "id": "gp-06",
+      "type": "guess_price",
+      "category": "Luxury & Auction",
+      "title": "Rolex Cosmograph Daytona (Retail)",
+      "locationOrBrand": "Official Authorized Dealer Price",
+      "specs": ["Ref. 126500LN", "Stainless Steel", "40mm Ceramic Bezel", "5+ Year Waitlist"],
+      "description": "Not the grey-market resale price—what is the OFFICIAL retail sticker price if an authorized Rolex boutique actually sells you a steel Daytona?",
+      "actualPrice": 15500,
+      "minHint": 2000,
+      "maxHint": 120000,
+      "media": {
+        "wikiTitle": "Rolex Daytona",
+        "fallbackIcon": "⌚",
+        "fallbackSubtitle": "Rolex Daytona Steel"
+      },
+      "funFact": "Retail is around €15,500, yet waitlist scarcity means the exact same watch flips on the secondary market for roughly double!"
+    },
+    {
+      "id": "gp-07",
+      "type": "guess_price",
+      "category": "Vehicles",
+      "title": "Bugatti Tourbillon Hypercar",
+      "locationOrBrand": "Molsheim, France · Base Price",
+      "specs": ["V16 Hybrid Engine", "1,800 Horsepower", "0–100 km/h in 2.0s", "250 Units Worldwide"],
+      "description": "Features a Swiss-made mechanical skeletonized watch cluster inside the steering wheel and a top speed of 445 km/h. What is the base price before options?",
+      "actualPrice": 3800000,
+      "minHint": 500000,
+      "maxHint": 15000000,
+      "media": {
+        "wikiTitle": "Bugatti Tourbillon",
+        "fallbackIcon": "🏎️",
+        "fallbackSubtitle": "Bugatti Hypercar"
+      },
+      "funFact": "At €3.8 million base price, all 250 build slots sold out immediately—and an oil change on a Bugatti alone costs around €20,000."
+    },
+    {
+      "id": "gp-08",
+      "type": "guess_price",
+      "category": "Luxury & Auction",
+      "title": "Hermès Himalaya Birkin 25 Bag",
+      "locationOrBrand": "Sotheby's Luxury Auction",
+      "specs": ["Matte Niloticus Crocodile", "18k White Gold Hardware", "Diamond Encrusted Lock", "Hand-Stitched in Paris"],
+      "description": "Widely considered the rarest handbag in the world. What did a pristine Himalaya Birkin hammer for at auction?",
+      "actualPrice": 350000,
+      "minHint": 15000,
+      "maxHint": 1500000,
+      "media": {
+        "wikiTitle": "Birkin bag",
+        "fallbackIcon": "👜",
+        "fallbackSubtitle": "Hermès Himalaya Birkin"
+      },
+      "funFact": "The subtle grey-to-white dye gradient is meant to evoke the snow-capped Himalayas—and costs about the same as a European house."
+    }
+  ],
+  "geoguessr": [
+    {
+      "id": "geo-01",
+      "type": "geoguessr",
+      "title": "Hallstatt",
+      "country": "Austria",
+      "lat": 47.5622,
+      "lng": 13.6493,
+      "media": {
+        "wikiTitle": "Hallstatt",
+        "fallbackIcon": "⛰️",
+        "fallbackSubtitle": "Lakeside Alpine Village"
+      },
+      "funFact": "Hallstatt is home to the world's oldest salt mine (7,000 years old)—and was so famous a full-scale replica village was built in China!"
+    },
+    {
+      "id": "geo-02",
+      "type": "geoguessr",
+      "title": "Chefchaouen (The Blue Pearl)",
+      "country": "Morocco",
+      "lat": 35.1688,
+      "lng": -5.2636,
+      "media": {
+        "wikiTitle": "Chefchaouen",
+        "fallbackIcon": "💙",
+        "fallbackSubtitle": "Mountain Alleyways"
+      },
+      "funFact": "Tucked in Morocco's Rif Mountains, locals repaint the entire old medina in shades of sky and cobalt blue every year."
+    },
+    {
+      "id": "geo-03",
+      "type": "geoguessr",
+      "title": "Reine, Lofoten Islands",
+      "country": "Norway",
+      "lat": 67.9325,
+      "lng": 13.0886,
+      "media": {
+        "wikiTitle": "Lofoten",
+        "fallbackIcon": "🏔️",
+        "fallbackSubtitle": "Arctic Fishing Village"
+      },
+      "funFact": "Located well above the Arctic Circle, Reine only has ~300 residents yet gets photographed millions of times a year."
+    },
+    {
+      "id": "geo-04",
+      "type": "geoguessr",
+      "title": "Shirakawa-go",
+      "country": "Japan",
+      "lat": 36.2578,
+      "lng": 136.9062,
+      "media": {
+        "wikiTitle": "Historic Villages of Shirakawa-go and Gokayama",
+        "fallbackIcon": "❄️",
+        "fallbackSubtitle": "Thatched Mountain Village"
+      },
+      "funFact": "Its steep thatched roofs are engineered like praying hands to shed up to 4 meters of heavy winter snowfall without collapsing."
+    },
+    {
+      "id": "geo-05",
+      "type": "geoguessr",
+      "title": "Oia, Santorini",
+      "country": "Greece",
+      "lat": 36.4618,
+      "lng": 25.3753,
+      "media": {
+        "wikiTitle": "Oia, Greece",
+        "fallbackIcon": "🏛️",
+        "fallbackSubtitle": "Cliffside White Village"
+      },
+      "funFact": "The crescent-shaped island is actually the rim of a massive collapsed volcanic caldera that erupted around 1600 BC."
+    },
+    {
+      "id": "geo-06",
+      "type": "geoguessr",
+      "title": "Cappadocia (Göreme)",
+      "country": "Turkey",
+      "lat": 38.6431,
+      "lng": 34.8289,
+      "media": {
+        "wikiTitle": "Cappadocia",
+        "fallbackIcon": "🎈",
+        "fallbackSubtitle": "Volcanic Valley"
+      },
+      "funFact": "Ancient inhabitants carved entire multi-story underground cities into Cappadocia's soft volcanic rock—some big enough for 20,000 people."
+    },
+    {
+      "id": "geo-07",
+      "type": "geoguessr",
+      "title": "Pena Palace, Sintra",
+      "country": "Portugal",
+      "lat": 38.7876,
+      "lng": -9.3906,
+      "media": {
+        "wikiTitle": "Pena Palace",
+        "fallbackIcon": "🏰",
+        "fallbackSubtitle": "Hilltop Castle"
+      },
+      "funFact": "Perched in the misty hills 30 km west of Lisbon, its wild red and yellow paint fades so much in sea fog it had to be fully restored in the 1990s."
+    },
+    {
+      "id": "geo-08",
+      "type": "geoguessr",
+      "title": "Valparaíso",
+      "country": "Chile",
+      "lat": -33.0472,
+      "lng": -71.6127,
+      "media": {
+        "wikiTitle": "Valparaíso",
+        "fallbackIcon": "🎨",
+        "fallbackSubtitle": "Colorful Coastal Hills"
+      },
+      "funFact": "Before the Panama Canal opened, sailors painted Valparaíso's steep hillside homes with leftover colorful ship paint from the harbor."
+    }
+  ],
+  "callout": [
+    {
+      "id": "co-01",
+      "type": "callout",
+      "category": "Survival",
+      "prompt": "Who in this room would survive the LONGEST in a zombie apocalypse?"
+    },
+    {
+      "id": "co-02",
+      "type": "callout",
+      "category": "Chaos",
+      "prompt": "Who in this room is most likely to accidentally join a cult?"
+    },
+    {
+      "id": "co-03",
+      "type": "callout",
+      "category": "Everyday Habits",
+      "prompt": "Who in this room takes the LONGEST to decide what to order at a restaurant?"
+    },
+    {
+      "id": "co-04",
+      "type": "callout",
+      "category": "Holiday Spirit",
+      "prompt": "Who in this room is secretly the MOST competitive person on this couch?"
+    },
+    {
+      "id": "co-05",
+      "type": "callout",
+      "category": "Travel",
+      "prompt": "Who in this room is most likely to dramatically overpack for a 2-night trip?"
+    },
+    {
+      "id": "co-06",
+      "type": "callout",
+      "category": "Desert Island",
+      "prompt": "If we were all stranded on a desert island, who would try to take charge within 10 minutes?"
+    },
+    {
+      "id": "co-07",
+      "type": "callout",
+      "category": "Internet Fame",
+      "prompt": "Who in this room is most likely to go accidentally viral on the internet?"
+    },
+    {
+      "id": "co-08",
+      "type": "callout",
+      "category": "Wildcard",
+      "prompt": "Who in this room would be the FIRST to adopt a stray raccoon and give it a human name?"
+    },
+    {
+      "id": "co-09",
+      "type": "callout",
+      "category": "Shopping",
+      "prompt": "Who in this room would get kicked out of an IKEA first?"
+    },
+    {
+      "id": "co-10",
+      "type": "callout",
+      "category": "Digital Life",
+      "prompt": "Who in this room has the most chaotic unread notifications & browser tabs right now?"
+    }
+  ],
+  "timeline": [
+    {
+      "id": "tl-01",
+      "type": "timeline",
+      "category": "Tech Milestone",
+      "title": "The First iPhone Goes on Sale",
+      "subtitle": "Steve Jobs introduces a widescreen iPod, phone, and internet communicator",
+      "actualYear": 2007,
+      "minYear": 1970,
+      "maxYear": 2025,
+      "media": {
+        "wikiTitle": "iPhone (1st generation)",
+        "fallbackIcon": "📱",
+        "fallbackSubtitle": "Original iPhone"
+      },
+      "funFact": "The original 2007 iPhone had no App Store, no copy-and-paste, and couldn't even record video!"
+    },
+    {
+      "id": "tl-02",
+      "type": "timeline",
+      "category": "World History",
+      "title": "Fall of the Berlin Wall",
+      "subtitle": "Celebrations erupt as East and West Berlin reunite",
+      "actualYear": 1989,
+      "minYear": 1970,
+      "maxYear": 2025,
+      "media": {
+        "wikiTitle": "Berlin Wall",
+        "fallbackIcon": "🧱",
+        "fallbackSubtitle": "Berlin Wall"
+      },
+      "funFact": "It opened on November 9, 1989—partly triggered by an East German official accidentally saying travel rules took effect 'immediately' at a press conference."
+    },
+    {
+      "id": "tl-03",
+      "type": "timeline",
+      "category": "Cinema",
+      "title": "Shrek Premieres in Theaters",
+      "subtitle": "DreamWorks changes animated comedy forever",
+      "actualYear": 2001,
+      "minYear": 1970,
+      "maxYear": 2025,
+      "media": {
+        "wikiTitle": "Shrek",
+        "fallbackIcon": "🧅",
+        "fallbackSubtitle": "Shrek"
+      },
+      "funFact": "Shrek won the very first Academy Award ever created for Best Animated Feature in 2002."
+    },
+    {
+      "id": "tl-04",
+      "type": "timeline",
+      "category": "European History",
+      "title": "Euro Coins & Banknotes Launch",
+      "subtitle": "12 European countries switch their wallets overnight",
+      "actualYear": 2002,
+      "minYear": 1970,
+      "maxYear": 2025,
+      "media": {
+        "wikiTitle": "Euro",
+        "fallbackIcon": "💶",
+        "fallbackSubtitle": "Euro Currency"
+      },
+      "funFact": "While the euro existed electronically in 1999, physical euro notes and coins officially entered people's pockets on January 1, 2002."
+    },
+    {
+      "id": "tl-05",
+      "type": "timeline",
+      "category": "Cinema",
+      "title": "Jurassic Park Hits Theaters",
+      "subtitle": "Steven Spielberg brings dinosaurs to life",
+      "actualYear": 1993,
+      "minYear": 1970,
+      "maxYear": 2025,
+      "media": {
+        "wikiTitle": "Jurassic Park (film)",
+        "fallbackIcon": "🦖",
+        "fallbackSubtitle": "Jurassic Park"
+      },
+      "funFact": "Across the entire 2-hour movie, dinosaurs are actually on screen for only 15 minutes total—yet it still looks better than many modern blockbusters!"
+    },
+    {
+      "id": "tl-06",
+      "type": "timeline",
+      "category": "Internet Culture",
+      "title": "YouTube Launches",
+      "subtitle": "The first video 'Me at the zoo' is uploaded",
+      "actualYear": 2005,
+      "minYear": 1970,
+      "maxYear": 2025,
+      "media": {
+        "wikiTitle": "YouTube",
+        "fallbackIcon": "▶️",
+        "fallbackSubtitle": "YouTube"
+      },
+      "funFact": "YouTube was originally pitched as a video dating website before pivoting to general video uploads in 2005."
+    },
+    {
+      "id": "tl-07",
+      "type": "timeline",
+      "category": "Books & Pop Culture",
+      "title": "First Harry Potter Book Published",
+      "subtitle": "Philosopher's Stone arrives in UK bookshops",
+      "actualYear": 1997,
+      "minYear": 1970,
+      "maxYear": 2025,
+      "media": {
+        "wikiTitle": "Harry Potter and the Philosopher's Stone",
+        "fallbackIcon": "⚡",
+        "fallbackSubtitle": "Harry Potter"
+      },
+      "funFact": "The initial 1997 hardcover print run was only 500 copies—today one of those first editions can sell for over €80,000!"
+    },
+    {
+      "id": "tl-08",
+      "type": "timeline",
+      "category": "Music Tech",
+      "title": "Sony Releases the Original Walkman",
+      "subtitle": "Portable personal music hits the streets of Tokyo",
+      "actualYear": 1979,
+      "minYear": 1970,
+      "maxYear": 2025,
+      "media": {
+        "wikiTitle": "Walkman",
+        "fallbackIcon": "🎧",
+        "fallbackSubtitle": "Sony Walkman"
+      },
+      "funFact": "Early prototypes included TWO headphone jacks because Sony worried listening to music alone in public might seem antisocial!"
+    }
+  ],
+  "bet_room": [
+    {
+      "id": "br-01",
+      "type": "bet_room",
+      "category": "World Wonders",
+      "prompt": "How many steps does it take to walk from the ground all the way to the top of the Eiffel Tower?",
+      "unit": "steps",
+      "actualValue": 1665,
+      "displayActual": "1,665 steps",
+      "funFact": "Visitors are only allowed to climb the first 674 steps to the second floor—from there, elevators take you the rest of the way to the summit."
+    },
+    {
+      "id": "br-02",
+      "type": "bet_room",
+      "category": "Epic Cinema",
+      "prompt": "How many total MINUTES long are all 3 Lord of the Rings Extended Edition movies combined?",
+      "unit": "mins",
+      "actualValue": 683,
+      "displayActual": "683 minutes (11h 23m)",
+      "funFact": "Fellowship (208m) + Two Towers (223m) + Return of the King (252m) = 683 glorious minutes—almost half a full day!"
+    },
+    {
+      "id": "br-03",
+      "type": "bet_room",
+      "category": "Wild History",
+      "prompt": "How many MINUTES did the shortest war in recorded history (Anglo-Zanzibar War, 1896) last?",
+      "unit": "mins",
+      "actualValue": 38,
+      "displayActual": "38 minutes",
+      "funFact": "It started at 9:02 AM and the ceasefire was declared at 9:40 AM—shorter than a single episode of most TV shows!"
+    },
+    {
+      "id": "br-04",
+      "type": "bet_room",
+      "category": "Geography",
+      "prompt": "How many official islands does Sweden have?",
+      "unit": "islands",
+      "actualValue": 267570,
+      "displayActual": "267,570 islands",
+      "funFact": "According to Statistics Sweden, Sweden has more islands than any other country on Earth—though fewer than 1,000 of them are inhabited!"
+    },
+    {
+      "id": "br-05",
+      "type": "bet_room",
+      "category": "Ocean Depths",
+      "prompt": "How many METERS deep is the Mariana Trench (Challenger Deep), the deepest point in Earth's oceans?",
+      "unit": "meters",
+      "actualValue": 10935,
+      "displayActual": "10,935 meters",
+      "funFact": "If you dropped Mount Everest (8,849 m) into the bottom of the Mariana Trench, its peak would still be more than 2 kilometers underwater!"
+    },
+    {
+      "id": "br-06",
+      "type": "bet_room",
+      "category": "Sports Speed",
+      "prompt": "How fast (in km/h) was the fastest official tennis serve ever recorded?",
+      "unit": "km/h",
+      "actualValue": 263,
+      "displayActual": "263 km/h",
+      "funFact": "Australian player Sam Groth blasted a 263.4 km/h (163.7 mph) serve in Busan in 2012—faster than a Formula 1 car entering most corners."
+    },
+    {
+      "id": "br-07",
+      "type": "bet_room",
+      "category": "Aviation",
+      "prompt": "How many KILOMETERS long is the world's longest nonstop commercial flight (Singapore to New York)?",
+      "unit": "km",
+      "actualValue": 15349,
+      "displayActual": "15,349 km",
+      "funFact": "Flight SQ24 takes nearly 19 hours in the air and uses a special Airbus A350 with zero regular economy seats—only Business and Premium Economy."
+    },
+    {
+      "id": "br-08",
+      "type": "bet_room",
+      "category": "Quick Brainteaser",
+      "prompt": "How many total individual dots (pips) are printed on a standard PAIR of six-sided dice?",
+      "unit": "dots",
+      "actualValue": 42,
+      "displayActual": "42 dots",
+      "funFact": "One die has 1+2+3+4+5+6 = 21 dots, so a pair has exactly 42—the answer to life, the universe, and everything!"
+    }
+  ]
+}
