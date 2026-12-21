@@ -2,6 +2,10 @@
 
 ## Landmark photography
 
+The championship uses seven photorealistic images generated with ImageGen and bundled as landmark-1.jpg through landmark-7.jpg. Pins mark the structure itself, independent of the camera position. The final two targets are [Big Ben](https://en.wikipedia.org/wiki/Big_Ben) and the [Eiffel Tower](https://en.wikipedia.org/wiki/Eiffel_Tower).
+
+### Previous image set
+
 Wikimedia Commons 1280 px versions. Original framing retained. Map targets use the landmark coordinates from the corresponding English Wikipedia articles.
 
 - [Colosseo 2020](https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg) by FeaturedPics · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

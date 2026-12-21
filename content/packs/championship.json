@@ -471,7 +471,7 @@
   ],
   "geoguessr": [
     {
-      "id": "world-1",
+      "id": "landmark-1",
       "type": "geoguessr",
       "title": "Colosseum, Rome",
       "country": "Italy",
@@ -479,11 +479,11 @@
       "lng": 12.4922,
       "funFact": "",
       "media": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg"
+        "localFile": "landmark-1.jpg"
       }
     },
     {
-      "id": "world-2",
+      "id": "landmark-2",
       "type": "geoguessr",
       "title": "Sydney Opera House",
       "country": "Australia",
@@ -491,11 +491,11 @@
       "lng": 151.21514,
       "funFact": "",
       "media": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Sydney_opera_house_side_view.jpg/1280px-Sydney_opera_house_side_view.jpg"
+        "localFile": "landmark-2.jpg"
       }
     },
     {
-      "id": "world-3",
+      "id": "landmark-3",
       "type": "geoguessr",
       "title": "Golden Gate Bridge, San Francisco",
       "country": "USA",
@@ -503,11 +503,11 @@
       "lng": -122.47861111,
       "funFact": "",
       "media": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/1280px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg"
+        "localFile": "landmark-3.jpg"
       }
     },
     {
-      "id": "world-4",
+      "id": "landmark-4",
       "type": "geoguessr",
       "title": "Great Pyramid of Giza",
       "country": "Egypt",
@@ -515,11 +515,11 @@
       "lng": 31.13416667,
       "funFact": "",
       "media": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/1280px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg"
+        "localFile": "landmark-4.jpg"
       }
     },
     {
-      "id": "world-5",
+      "id": "landmark-5",
       "type": "geoguessr",
       "title": "Burj Khalifa, Dubai",
       "country": "UAE",
@@ -527,33 +527,31 @@
       "lng": 55.2742,
       "funFact": "",
       "media": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg/1280px-Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg"
+        "localFile": "landmark-5.jpg"
       }
     },
     {
-      "id": "geo-03",
+      "id": "landmark-6",
       "type": "geoguessr",
-      "title": "Rockefeller Center",
-      "country": "United States",
-      "lat": 40.7587,
-      "lng": -73.9787,
+      "title": "Big Ben, London",
+      "country": "United Kingdom",
+      "lat": 51.5007,
+      "lng": -0.1245,
       "funFact": "",
       "media": {
-        "wikiTitle": "Rockefeller Center Christmas Tree",
-        "fallbackSubtitle": "Famous Winter Plaza"
+        "localFile": "landmark-6.jpg"
       }
     },
     {
-      "id": "geo-05",
+      "id": "landmark-7",
       "type": "geoguessr",
-      "title": "Reine, Lofoten Islands",
-      "country": "Norway",
-      "lat": 67.9325,
-      "lng": 13.0886,
+      "title": "Eiffel Tower, Paris",
+      "country": "France",
+      "lat": 48.858222,
+      "lng": 2.2945,
       "funFact": "",
       "media": {
-        "wikiTitle": "Lofoten",
-        "fallbackSubtitle": "Arctic Fishing Village"
+        "localFile": "landmark-7.jpg"
       }
     }
   ],

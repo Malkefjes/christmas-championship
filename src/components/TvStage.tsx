@@ -863,7 +863,7 @@ function QuestionStageView({
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 animate-pop-in">
+    <div className={'mx-auto flex w-full flex-col gap-5 animate-pop-in '+(q.type==='geoguessr' && !solo ? 'max-w-[min(124vh,1774px)]' : 'max-w-7xl')}>
       {/* Top Question Meta + Timer Pill */}
       <div className={q.type==='memory' && q.studying && q.id.startsWith('family-') ? 'absolute right-6 top-4 z-10' : 'flex items-center justify-between'}>
         <div className="flex items-center gap-3">
@@ -1008,7 +1008,7 @@ function QuestionStageView({
 
       {q.type === 'geoguessr' && (
         <div className={solo?'grid grid-cols-2 gap-4':'flex flex-col items-center gap-4'}>
-          <div className="relative h-[min(52vh,510px)] w-full max-w-5xl overflow-hidden rounded-3xl border-2 border-[#f0c46c]/35 shadow-2xl">
+          <div className={'relative w-full overflow-hidden rounded-3xl border-2 border-[#f0c46c]/35 shadow-2xl '+(solo ? 'h-[min(52vh,510px)]' : 'aspect-[2/1]')}>
             <MediaCard
               mediaUrl={q.mediaUrl}
               fallbackIcon={q.fallbackIcon}
