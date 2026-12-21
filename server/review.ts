@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import type {Express} from 'express';
 import type {LoadedContent} from './contentLoader.js';
 import {archives,roadTrip} from './family.js';
-import {cast,pricePairs} from '../shared/familyShow.js';
+import {pricePairs} from '../shared/familyShow.js';
 import type {ReviewItem,Mark} from '../shared/review.js';
 
 export function reviewItems(content:LoadedContent) {
@@ -44,7 +44,7 @@ export function reviewItems(content:LoadedContent) {
 
   const start='Åpningen';
   scene('opening',start,'Fra sceneteppet til første låt','Start presentasjonen. Se alle seks og sjekk at bjella og første låt kommer på riktig tidspunkt.',{},
-    ['public/theatre.png','public/players-a.png','public/players-b.png','public/julie-stage.png',...cast.map(p=>'public/ringside/'+p.name.toLowerCase()+'.wav')]);
+    ['public/theatre.png','public/players-a.png','public/players-b.png','public/julie-stage.png']);
   pack.song_blitz.forEach((q,index)=>add({id:q.id,group:'Julelåter',title:q.songTitle,
     task:q.prompt,options:q.options,answer:q.options[q.correctIndex],preview:{round:q.type,index}},q,['content/cache/audio_'+q.id+'.bin']));
   scene('standing','Julelåter','Stillingen etter låtene','Spill siste låt. Vis fasiten og gå videre. Sjekk stillingen og overgangen til kartet.',{round:'song_blitz',index:pack.song_blitz.length-1});

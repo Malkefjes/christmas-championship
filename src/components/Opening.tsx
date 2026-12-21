@@ -5,8 +5,6 @@ import {useLanguage} from '../language';
 import {cast} from './Cast';
 import './opening.css';
 
-const spokenEntrances = false;
-
 type Props={
   state:ServerStateSnapshot;
   send:(msg:ClientMessage)=>void;
@@ -43,10 +41,8 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   const offline=state.players.filter(p=>!p.connected).map(p=>p.name);
   const elapsed=useRef(0);
   const called=useRef(false);
-  const stopVoice=useRef<(()=>void)|undefined>(undefined);
 
   useEffect(()=>{
-    if(spokenEntrances) for(const person of cast) void soundEngine.preloadEntrance(person.name);
     for(const src of ['/theatre.png','/players-a.png','/players-b.png','/julie-stage.png']){
       const image=new Image();
       image.src=src;
@@ -55,7 +51,6 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   useEffect(()=>{
     elapsed.current=0;
     called.current=false;
-    return ()=>{stopVoice.current?.();stopVoice.current=undefined};
   },[index]);
   useEffect(()=>{
     if(state.players.length<cast.length){
@@ -76,21 +71,16 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   useEffect(()=>{
     if(stopped || finished)return;
     const began=performance.now();
-    const cue=window.setTimeout(()=>{
-      if(called.current)return;
+    const cue=index===-1 && !called.current ? window.setTimeout(()=>{
       called.current=true;
-      if(index===-1)soundEngine.playCue('round_start');
-      else if(spokenEntrances && player){
-        const clip=cast.find(p=>p.name.toLowerCase()===player.name.toLowerCase());
-        if(clip)stopVoice.current=soundEngine.announce(clip.name);
-      }
-    },Math.max(0,(index===-1?180:820)-elapsed.current));
+      soundEngine.playCue('round_start');
+    },Math.max(0,180-elapsed.current)) : undefined;
     const end=window.setTimeout(()=>setIndex(i=>i+1),Math.max(0,(index===-1?2550:5200)-elapsed.current));
     return ()=>{
       elapsed.current+=performance.now()-began;
       clearTimeout(cue);clearTimeout(end);
     };
-  },[index,player?.name,stopped,finished]);
+  },[index,stopped,finished]);
   useEffect(()=>{
     if(!finished)return;
     const cue=setTimeout(()=>soundEngine.playCue('leaderboard'),220);
