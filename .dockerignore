@@ -4,3 +4,5 @@ dist-server
 .git
 .env
 *.log
+private-family
+.hotel-tools

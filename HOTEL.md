@@ -9,7 +9,15 @@
 
 ## Styr tempoet
 
-Når tiden går ut eller alle har svart, låses svarene. Trykk **mellomrom** for å vise fasiten. Spillerne ser poengene på mobilen helt til du går videre. Etter familiearkivet viser du én plass om gangen med **mellomrom**. Velg **Gå til lagkampen** når dere er klare. Alle lag begynner på null. Klokken gir lagene to minutter per pris. Ved tilleggstid kan de fortsatt svare. Under priskampen viser første trykk budene, neste trykk fasiten. Du styrer også når vinneren skal vises. Unngå å trykke mens folk fortsatt svarer. **P** setter spillet på pause. Mister en spiller forbindelsen før svaret er låst, stopper klokken når serveren oppdager det. Vent på spilleren og trykk **Fortsett**, eller velg **Fortsett likevel**. Et låst svar beholdes, og spørsmålet fortsetter.
+Når tiden går ut eller alle har svart, låses svarene. Trykk **mellomrom** for å vise fasiten. Spillerne ser poengene på mobilen helt til du går videre. Etter familiearkivet viser **mellomrom** hele seierspallen. Velg **Gå til lagkampen** når dere er klare. Alle lag begynner på null. Klokken gir lagene to minutter per pris. Ved tilleggstid kan de fortsatt svare. Under priskampen viser første trykk budene, neste trykk fasiten. Du styrer også når vinneren skal vises. Unngå å trykke mens folk fortsatt svarer. **P** setter spillet på pause. Mister en spiller forbindelsen før svaret er låst, stopper klokken når serveren oppdager det. Vent på spilleren og trykk **Fortsett**, eller velg **Fortsett likevel**. Et låst svar beholdes, og spørsmålet fortsetter.
+
+## Gjennomgang før avreise
+
+Åpne [Gjennomgang](http://127.0.0.1:3017/review) fra **Q** på TV-en. Trykk **Prøvespill** og deretter **G** for å komme tilbake. Øvingen har egne spillere og poeng. Slå av lyden i den vanlige TV-fanen hvis du hører dobbel musikk.
+
+**Godkjenn** lagrer valget. Skriv et notat og velg **Må justeres** for å samle endringene til senere. **Hopp over** lar punktet stå åpent. Velg **Alle** for å gå tilbake. Endret innhold merkes for ny gjennomgang ved neste innlasting etter omstart. Ved endringer i spillereglene bør verten åpne de relevante mobiltestene på nytt.
+
+Ta med hele **private-family** til Mac, også **Review.json**. Den filen inneholder vurderinger og notater. Den ligger utenfor GitHub. Bare aktive spill lagres i den separate gjenopprettingsfilen.
 
 ## Testmeny på TV-en
 

@@ -1,0 +1,57 @@
+.review {min-height:100%;background:radial-gradient(ellipse at top left,#143d3b,transparent 48%),#08151d;color:#f5f1e6;padding:clamp(22px,4vw,68px);font-size:16px;--gold:#ffda92;--dim:#afc5c5;--line:#ffffff20}
+.review header,.review main {max-width:1180px;margin:auto;display:flex;align-items:center;gap:3vw}
+.review header {padding-bottom:26px;border-bottom:1px solid var(--line);margin-bottom:30px}
+.review h1,.review h2 {font:700 clamp(30px,3.25vw,48px)/1.13 var(--font-display);letter-spacing:-.03em}
+.review small {color:var(--gold);font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+.review a {color:var(--gold);font-size:14px;font-weight:700}
+.review-progress {margin-left:auto;width:min(24vw,300px);font-size:14px}
+.review progress {display:block;width:100%;height:7px;accent-color:#64d9ab;margin-top:10px}
+.review main {align-items:start;display:grid;grid-template-columns:minmax(295px,31%) 1fr}
+.review aside {max-height:77vh;overflow:auto;scrollbar-width:thin;padding-right:10px}
+.review nav,.review footer,.review-meta {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.review button,.review summary,.review-play,.review-back {cursor:pointer}
+.review button:disabled {opacity:.45;cursor:wait}
+.review nav button {padding:7px 9px;border-radius:7px;color:var(--dim);font-size:13px;font-weight:650}
+.review nav button[aria-pressed=true] {background:#ffffff16;color:white}
+.review details {border-bottom:1px solid var(--line);padding:6px 0}
+.review summary {padding:10px 4px;font-weight:700}
+.review summary span {float:right;font-size:14px;color:var(--dim)}
+.review details button {width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:9px 14px;font-size:14px;line-height:1.35;color:var(--dim);border-radius:9px}
+.review details button span {min-width:18px;color:var(--gold)}
+.review button:hover,.review details button[aria-current=true] {background:#ffffff12;color:white}
+.review [data-status=fix],.review [data-status=changed],.review [role=alert] {color:#ffb18b}
+.review [data-status=approved] {color:#80e2bc}
+.review section {background:linear-gradient(120deg,#152e34,#111f2c);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3vw,44px);box-shadow:0 20px 80px #0003}
+.review-meta {justify-content:space-between;color:var(--dim);font-size:14px}
+.review h2 {margin:17px 0;font-size:clamp(28px,2.8vw,42px)}
+.review section p {font-size:18px;line-height:1.52}
+.review ol {display:grid;gap:9px;grid-template-columns:1fr 1fr;margin-top:20px}
+.review li,.review-answer {background:#030e1844;border-radius:10px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.review li[data-right=true],.review-answer {background:#17695355;color:#aaf5cb;font-weight:750}
+.review-answer {margin-top:16px;font-size:20px}
+.review footer button,.review-play,.review-back {display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:12px 17px;font-size:15px;font-weight:750;border:1px solid var(--line)}
+.review .review-play {margin:20px 0 8px;color:var(--gold);border-color:#ffda9288}
+.review section .review-hint,.review label {font-size:14px;color:var(--dim)}
+.review label {display:block;margin:20px 0 6px}
+.review textarea {width:100%;border-radius:12px;padding:12px 16px;background:#04141da8;border:1px solid var(--line);resize:vertical}
+.review footer {margin-top:17px}
+.review footer button:first-child {background:#9df0c7;color:#092d28}
+.review footer button:nth-child(2) {color:#ffcf9d}
+.review-back {position:fixed;left:12px;bottom:12px;background:#061828de;color:#ffe1a7;z-index:1000;font-size:13px;padding:8px 12px}
+@media(max-width:810px){.review main{grid-template-columns:1fr}.review aside{max-height:29vh}.review header{flex-wrap:wrap}.review-progress{width:40%}.review ol{grid-template-columns:1fr}}
+
+@media(min-width:811px) and (max-height:840px) {
+  .review {padding:20px 4vw}
+  .review header {margin-bottom:18px;padding-bottom:15px}
+  .review h1 {font-size:34px}
+  .review section {padding:22px 28px}
+  .review h2 {margin:12px 0;font-size:30px}
+  .review section p {font-size:16px}
+  .review ol {margin-top:13px}
+  .review li,.review-answer {padding:9px 14px}
+  .review .review-play {margin-top:13px}
+  .review label {margin-top:12px}
+  .review textarea {padding:8px 12px}
+  .review footer {margin-top:10px}
+  .review aside {max-height:calc(100vh - 140px)}
+}

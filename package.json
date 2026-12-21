@@ -13,6 +13,7 @@
     "prefetch": "tsx scripts/prefetch-media.ts",
     "test:hotel": "tsx scripts/simulate-game.ts --family --hotel",
     "test:recovery": "tsx scripts/recovery-check.ts",
+    "test:review": "tsx scripts/review-check.ts",
     "test:show": "tsx scripts/show-check.ts",
     "test:sim": "tsx scripts/simulate-game.ts"
   },

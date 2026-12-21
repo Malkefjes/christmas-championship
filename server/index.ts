@@ -1,4 +1,5 @@
 import {archiveKeys,travelKeys,cast} from '../shared/familyShow.js';
+import {installReview} from './review.js';
 import {Recovery} from './recovery.js';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -186,13 +187,19 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
   });
 
   // Only the hotel TV listener has this route. The tunnel uses a separate app.
-  if (hotelKey) app.get('/api/tv-family',async (req,res)=>{
-    if(req.socket.remoteAddress!=='127.0.0.1' ||
-       !['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host??'') ||
-       req.get('X-TV-Local')!=='1' ||
-       (req.get('Sec-Fetch-Site') && req.get('Sec-Fetch-Site')!=='same-origin'))
-      return res.sendStatus(403);
-    res.set({'Cache-Control':'no-store','Cross-Origin-Resource-Policy':'same-origin'});
+  if (hotelKey) {
+    app.use(['/api/tv-family','/api/tv-review'],(req,res,next)=>{
+      if(req.socket.remoteAddress!=='127.0.0.1' ||
+         !['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host??'') ||
+         req.get('X-TV-Local')!=='1' ||
+         (req.get('Sec-Fetch-Site') && req.get('Sec-Fetch-Site')!=='same-origin'))
+        return res.sendStatus(403);
+      res.set({'Cache-Control':'no-store','Cross-Origin-Resource-Policy':'same-origin'});
+      next();
+    });
+    installReview(app,loadedContent);
+  }
+  if (hotelKey) app.get('/api/tv-family',async (_req,res)=>{
     const photos:Record<string,string>={};
     const keys=['christmas','bestefar','homecoming',...archiveKeys,...travelKeys];
     await Promise.all(keys.map(async key=>{

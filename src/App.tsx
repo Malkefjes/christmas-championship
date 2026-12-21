@@ -1,8 +1,10 @@
-import {useEffect} from 'react';
+import {lazy,Suspense,useEffect} from 'react';
 import {Language} from './language';
 import { useGameSocket } from './hooks/useGameSocket';
 import { TvStage } from './components/TvStage';
 import { PlayerController } from './components/PlayerController';
+
+const ReviewDesk=lazy(()=>import('./components/ReviewDesk'));
 
 export function App() {
   const isPlayerRoute = window.location.pathname.startsWith('/play');
@@ -26,6 +28,13 @@ export function App() {
         </div>
       </div>
     );
+  }
+
+  if (location.pathname==='/review') {
+    if(!state.hostPractice)return <p>Åpne gjennomgangen på vertsmaskinen.</p>;
+    return <Language.Provider value={locale}><Suspense fallback={null}>
+      <ReviewDesk state={state} connected={connected} send={send}/>
+    </Suspense></Language.Provider>;
   }
 
   if (isPlayerRoute) {

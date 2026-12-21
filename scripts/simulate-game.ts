@@ -74,6 +74,10 @@ async function runSimulation() {
     const local='http://127.0.0.1:'+PORT+'/api/tv-family';
     const headers={'X-TV-Local':'1'};
     assert.equal((await fetch(local)).status,403);
+    const desk=local.replace('tv-family','tv-review');
+    assert.equal((await fetch(desk)).status,403);
+    assert.equal((await fetch(desk,{headers})).status,200);
+    assert.equal((await fetch('http://'+phoneBase+'/api/tv-review',{headers:{...headers,cookie:invitation}})).status,404);
     const photos=await fetch(local,{headers});
     assert.equal(photos.status,200);
     assert.equal(photos.headers.get('cache-control'),'no-store');

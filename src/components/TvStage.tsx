@@ -33,10 +33,11 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 interface TvStageProps {
   state: ServerStateSnapshot;
   connected: boolean;
+  initialAudio?:boolean;
   send: (msg: ClientMessage) => void;
 }
 
-export function TvStage({ state, connected, send }: TvStageProps) {
+export function TvStage({ state, connected, send, initialAudio=false }: TvStageProps) {
   const {tr,locale}=useLanguage();
   const part=segment(state);
   const [photos,setPhotos]=useState<Record<string,string>>({});
@@ -87,7 +88,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       send({type:'host_update_config',patch});
   },[photosReady,photos,state.phase,connected,send]);
   useEffect(()=>{setClosing(false)},[state.phase]);
-  const [audioUnlocked, setAudioUnlocked] = useState(false);
+  const [audioUnlocked, setAudioUnlocked] = useState(initialAudio);
   const [previewId,newPreview]=useState(0);
   const [browse,setBrowse]=useState(false);
   const lastSoundIdRef = useRef<number>(0);
@@ -627,6 +628,8 @@ export function TvStage({ state, connected, send }: TvStageProps) {
         <section role="dialog" aria-label="Testmeny" className="question-picker glass-panel max-h-[92vh] overflow-auto rounded-3xl p-8">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-display text-4xl">Testmeny</h2>
+            {!state.hostPractice && ['127.0.0.1','localhost'].includes(location.hostname) &&
+              <a className="font-bold text-amber-200 underline" href="/review" target="_blank" rel="noopener">Gjennomgang</a>}
             <button aria-label={tr("Close")} onClick={toggleTestMenu}><X/></button>
           </div>
           {atStart && !state.hostPractice && <div className="mb-5 flex items-center gap-3">
