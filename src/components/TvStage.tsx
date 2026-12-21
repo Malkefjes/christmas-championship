@@ -892,7 +892,6 @@ function LobbyView({
   send: (msg: ClientMessage) => void;
 }) {
   const {tr}=useLanguage();
-  const shortUrl = state.joinUrl.replace(/^https?:\/\//, '');
 
   return (
     <div className="lobby-grid mx-auto grid w-full grid-cols-12 items-center gap-8 animate-pop-in">
@@ -903,18 +902,10 @@ function LobbyView({
         <><h2 className="font-display text-3xl font-extrabold text-white">{tr("Scan to Join")}</h2>
 
         <div className="my-6 rounded-3xl border-4 border-[#f0c46c]/70 bg-[#f7f4ec] p-4 shadow-2xl">
-          <img src={state.qrDataUrl} alt={tr("Join QR Code")} className="h-64 w-64" />
-        </div>
-
-        <a
-          href={state.isCloudHosted ? state.joinUrl : "/play"}
-          target="_blank"
-          rel="noreferrer"
-          className="font-mono-num text-sm font-bold tracking-tight text-[#f0c46c]/90 hover:text-[#fff0c2] hover:underline break-all"
-          title={tr("Open a player controller tab")}
-        >
-          {shortUrl}
-        </a></>}
+          <a href={state.isCloudHosted ? state.joinUrl : "/play"} target="_blank" rel="noreferrer" className="block">
+            <img src={state.qrDataUrl} alt={tr("Join QR Code")} className="h-64 w-64" />
+          </a>
+        </div></>}
       </div>
 
       <div className="roster col-span-7 flex flex-col justify-between">

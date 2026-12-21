@@ -34,7 +34,7 @@ class SoundEngine {
   private wantsLobby=false;
   private stopLobby?:()=>void;
   private joinIndex=0;
-  private lobbyBus?:GainNode;
+  private announcer?:GainNode;
   private entrances=new Map<string,Promise<ArrayBuffer|null>>();
 
   preloadEntrance(name:string){
@@ -58,8 +58,8 @@ class SoundEngine {
     body.frequency.value=155;
     body.Q.value=.86;
     body.gain.value=3.2;
-    level.gain.value=.8;
-    voice.connect(body).connect(level).connect(this.master!);
+    level.gain.value=1;
+    voice.connect(body).connect(level).connect(this.announcer!);
 
     // Keep the first consonant dry, then let a darker reflection reach the hall.
     if(this.room){
@@ -69,22 +69,15 @@ class SoundEngine {
       warmth.type='lowpass';
       warmth.frequency.value=4100;
       const send=ctx.createGain();
-      send.gain.value=1.95;
+      send.gain.value=1.56;
       level.connect(delay).connect(warmth).connect(send).connect(this.room);
     }
 
-    const bed=this.lobbyBus;
     const start=ctx.currentTime;
-    const duck=(amount:number)=>{
-      if(!bed || this.lobbyBus!==bed)return;
-      bed.gain.cancelScheduledValues(ctx.currentTime);
-      bed.gain.setTargetAtTime(amount,ctx.currentTime,.085);
-    };
     this.preloadEntrance(name).then(bytes=>{
       if(bytes && !stopped)return ctx.decodeAudioData(bytes.slice(0));
     }).then(buffer=>{
       if(!buffer || stopped || ctx.currentTime-start>.55)return;
-      duck(.29);
       voice.buffer=buffer;
       voice.start(Math.max(ctx.currentTime,start+.045));
     }).catch(()=>this.entrances.delete(name));
@@ -92,7 +85,6 @@ class SoundEngine {
       stopped=true;
       if(voice.buffer)voice.stop();
       level.disconnect();
-      duck(1);
     };
   }
   private spectrum?:AnalyserNode;
@@ -126,7 +118,19 @@ class SoundEngine {
       const limiter=ctx.createDynamicsCompressor();
       limiter.threshold.value=-13;
       limiter.ratio.value=4;
-      this.master.connect(limiter).connect(ctx.destination);
+      // Compress the dry voice independently so each entrance leaves the music level alone.
+      this.announcer=ctx.createGain();
+      const voiceCompressor=ctx.createDynamicsCompressor();
+      voiceCompressor.threshold.value=-13;
+      voiceCompressor.ratio.value=4;
+      const output=ctx.createDynamicsCompressor();
+      output.threshold.value=-1;
+      output.knee.value=0;
+      output.ratio.value=20;
+      output.attack.value=.002;
+      this.master.connect(limiter).connect(output);
+      this.announcer.connect(voiceCompressor).connect(output);
+      output.connect(ctx.destination);
       // Short stereo hall, generated once on the TV.
       const impulse=ctx.createBuffer(2,Math.round(ctx.sampleRate*1.9),ctx.sampleRate);
       for(let c=0;c<2;c++){
@@ -138,7 +142,7 @@ class SoundEngine {
       const wet=ctx.createGain();
       wet.gain.value=.23;
       this.room.connect(wet).connect(this.master);
-      this.master.gain.value=this.enabled?1:0;
+      this.announcer.gain.value=this.master.gain.value=this.enabled?1:0;
     }
     if(!this.paused && this.ctx.state==='suspended') void this.ctx.resume().catch(()=>{});
     if(this.wantsLobby) this.startLobbyMusic();
@@ -152,6 +156,7 @@ class SoundEngine {
   setEnabled(value:boolean){
     this.enabled=value;
     if(this.master && this.ctx) this.master.gain.setTargetAtTime(value?1:0,this.ctx.currentTime,.03);
+    if(this.announcer && this.ctx) this.announcer.gain.setTargetAtTime(value?1:0,this.ctx.currentTime,.03);
     if(!value) {this.stopLobby?.();this.stopLobby=undefined;}
     else if(this.wantsLobby) this.startLobbyMusic();
   }
@@ -189,7 +194,6 @@ class SoundEngine {
   private score(mode:'travel'|'lobby'|'podium'|'suspense'|'countdown'|RoundType,offset=0){
     if(!this.ctx || !this.enabled) return;
     const ctx=this.ctx,bus=this.bus();
-    if(mode==='lobby')this.lobbyBus=bus;
     const bright=mode==='lobby'||mode==='podium';
     const build=mode==='suspense'||mode==='countdown';
     const urgent=mode==='mystery'||mode==='travel'||build;
@@ -232,7 +236,6 @@ class SoundEngine {
     const id=setInterval(schedule,70);
     return ()=>{
       clearInterval(id);
-      if(this.lobbyBus===bus)this.lobbyBus=undefined;
       bus.gain.setTargetAtTime(0,ctx.currentTime,.075);
       setTimeout(()=>bus.disconnect(),530);
     };
