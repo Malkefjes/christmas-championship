@@ -10,42 +10,28 @@
 .standings [data-rank="1"] figcaption {background:linear-gradient(#69451e,#261909);border-color:#ffc953;box-shadow:0 0 4vh #ffb12844}
 .standings small {display:grid;place-items:center;position:absolute;top:0;left:50%;transform:translate(-50%,-50%);border-radius:50%;height:4.2vh;aspect-ratio:1;background:var(--metal);color:#132138;font-size:2.5vh;z-index:2}
 .standings b {display:block;color:var(--metal);font-size:min(3.5vw,5.8vh);line-height:1.25;font-variant-numeric:tabular-nums}
-.medals {--metal:#ffdb83;text-align:center}
-.medals[data-rank="2"] {--metal:#def1ff}
-.medals[data-rank="3"] {--metal:#ffc18e}
-.medals .velvet {animation-duration:1s;animation-delay:.52s}
-.tv-show .medals header {background:none;position:absolute;top:11vh;width:100%;z-index:4;text-shadow:0 .5vh 1vh #190802}
-.medals header span {font-size:2.2vh;letter-spacing:.25em;text-transform:uppercase;font-weight:800}
-.medals h2 {font-size:8vh;line-height:1.15;font-weight:900;color:var(--metal);animation:arrive .55s both}
-.medal-row {position:absolute;bottom:28vh;left:0;right:0;display:flex;justify-content:center;gap:3vw;animation:arrive .85s .75s both}
-.medal-row figure {position:relative;display:flex;justify-content:center;filter:drop-shadow(0 0 2vh #ffe59738)}
-.medal-row figcaption,.medal-total {position:absolute;left:50%;transform:translateX(-50%);font-weight:900;white-space:nowrap;text-shadow:0 .3vh .8vh #1d0800,0 0 2vh #100300}
-.medal-row figcaption {top:100%;font:900 min(4vw,6.8vh)/1.2 var(--font-display);color:#fff4d6}
-.medal-total {top:80.5vh;font-size:3.7vh;color:var(--metal);background:#211103ce;border:1px solid #ffdc885e;border-radius:6vh;padding:0 2vw}
 .medal-action {position:absolute;bottom:3vh;width:100%;animation:arrive .5s 1.9s both}
 .medal-action button {font-weight:800;font-size:2.2vh;background:linear-gradient(#ffeab4,#d8a248);padding:.45em 1.6em;border-radius:2em;color:#291b09}
 .tv-show:is([data-phase=countdown],[data-phase=podium])>header:not(:hover):not(:focus-within):not(:has([role=alert])) {opacity:0}
 
-.medal-row:has(figure:nth-child(3)) figcaption {font-size:min(3.1vw,5.7vh)}
-.medal-row:has(figure:nth-child(2)) figure:has(.stage-figure + .stage-figure) figcaption {font-size:min(3.15vw,5.8vh)}
 
-.solo-podium {text-align:center;background-color:#061329}
-.solo-podium::before {content:'';position:absolute;inset:0;background:linear-gradient(#060c1fb0,transparent 35%,#030b1a2e 56%,#040c1cf5 85%)}
-.solo-podium h2 {position:absolute;top:6vh;width:100%;color:#ffe5a6;text-shadow:0 .3vh 1vh #180700;font-size:min(6vh,5vw);font-weight:900}
-.solo-steps {position:absolute;inset:16vh 10vw 29vh;display:flex;align-items:end;justify-content:center;gap:.5vw}
-.solo-steps figure {flex-basis:0;min-width:0;--metal:#ffdc81;--shade:#774008;--step:17vh;animation:step-up .65s cubic-bezier(.2,.75,.2,1) .32s both}
-.solo-steps [data-place="2"] {--metal:#dfedff;--shade:#445873;--step:13vh;animation-delay:.16s}
-.solo-steps [data-place="3"] {--metal:#ffba85;--shade:#723517;--step:10vh;animation-delay:0s}
-.solo-winners {display:flex;justify-content:space-around;position:relative;z-index:1;margin-bottom:-.65vh}
-.solo-steps figcaption {height:var(--step);border-radius:1.2vh 1.2vh .4vh .4vh;border:1px solid var(--metal);border-top:.75vh solid var(--metal);display:flex;align-items:center;justify-content:space-around;position:relative;padding-top:3vh;
+.winners-stage {text-align:center;background-color:#061329}
+.winners-stage::before {content:'';position:absolute;inset:0;background:linear-gradient(#060c1fb0,transparent 35%,#030b1a2e 56%,#040c1cf5 85%)}
+.winners-stage h2 {position:absolute;top:6vh;width:100%;color:#ffe5a6;text-shadow:0 .3vh 1vh #180700;font-size:min(6vh,5vw);font-weight:900}
+.podium-steps {position:absolute;inset:16vh 10vw 29vh;display:flex;align-items:end;justify-content:center;gap:.5vw}
+.podium-steps figure {flex-basis:0;min-width:0;--metal:#ffdc81;--shade:#774008;--step:17vh;animation:step-up .65s cubic-bezier(.2,.75,.2,1) .32s both}
+.podium-steps [data-place="2"] {--metal:#dfedff;--shade:#445873;--step:13vh;animation-delay:.16s}
+.podium-steps [data-place="3"] {--metal:#ffba85;--shade:#723517;--step:10vh;animation-delay:0s}
+.podium-winners {display:flex;justify-content:space-around;position:relative;z-index:1;margin-bottom:-.65vh}
+.podium-steps figcaption {height:var(--step);border-radius:1.2vh 1.2vh .4vh .4vh;border:1px solid var(--metal);border-top:.75vh solid var(--metal);display:flex;align-items:center;justify-content:space-around;position:relative;padding-top:3vh;
   background:linear-gradient(110deg,transparent 15%,#ffffff18 44%,transparent 63%),linear-gradient(var(--shade),#0c1120);box-shadow:inset 0 .4vh 1vh #ffedce40,0 1vh 3vh #02051499}
-.solo-steps strong {position:absolute;top:0;font-size:3.6vh;font-weight:900;line-height:1.1;color:var(--metal)}
-.solo-steps span:not(.stage-figure) {flex:1;font-weight:900;font-size:min(3.4vh,2.65vw);text-shadow:0 .2vh .6vh #150e09}
-.solo-podium .score-race {position:absolute;inset:auto 0 12vh;width:min(92vw,155vh);height:11vh;margin:auto;border-block:1px solid #f5d18a50;background:#041327cc;border-radius:1.8vh;animation:arrive .45s .8s backwards}
-.solo-podium .racer {height:100%;justify-content:center;gap:.7em}
-.solo-podium .race-stats {flex:initial;text-align:left;margin:0}
-.solo-podium .racer:before {display:none}
+.podium-steps strong {position:absolute;top:0;font-size:3.6vh;font-weight:900;line-height:1.1;color:var(--metal)}
+.podium-steps span:not(.stage-figure) {flex:1;font-weight:900;font-size:min(3.4vh,2.65vw);text-shadow:0 .2vh .6vh #150e09}
+.winners-stage .score-race {position:absolute;inset:auto 0 12vh;width:min(92vw,155vh);height:11vh;margin:auto;border-block:1px solid #f5d18a50;background:#041327cc;border-radius:1.8vh;animation:arrive .45s .8s backwards}
+.winners-stage .racer {height:100%;justify-content:center;gap:.7em}
+.winners-stage .race-stats {flex:initial;text-align:left;margin:0}
+.winners-stage .racer:before {display:none}
 .final-place {font-size:1.45em;font-weight:900;color:#cbdaee}
 .racer[data-leading=true] .final-place {color:#ffda7a}
-.solo-podium .medal-action {animation-delay:1s}
+.winners-stage .medal-action {animation-delay:1s}
 @keyframes step-up {from {opacity:0;transform:translateY(6vh)} to {opacity:1;transform:translateY(0)}}

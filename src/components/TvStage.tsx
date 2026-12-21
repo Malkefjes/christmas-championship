@@ -1,5 +1,5 @@
 import {DiscussionClock} from './DiscussionClock';
-import {Ceremony,SoloPodium,Standings} from './Ceremony';
+import {Podium,Standings} from './Ceremony';
 import {Opening} from './Opening';
 import {useLanguage} from '../language';
 import {pricePairs, segment, travelKeys, archiveKeys} from '../../shared/familyShow';
@@ -146,14 +146,15 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     soundEngine.setPaused(state.paused);
   }, [state.paused]);
 
-  const individualPodium = state.phase==='podium' && state.config.enabledRounds[state.roundIndex+1]==='guess_price';
+  const onPodium = state.phase==='podium';
+  const individualPodium = onPodium && state.config.enabledRounds[state.roundIndex+1]==='guess_price';
   useEffect(()=>{
-    if(!individualPodium || !audioUnlocked || !state.config.soundEnabled)return;
+    if(!onPodium || !audioUnlocked || !state.config.soundEnabled)return;
     const ovation=new Audio('/solo-ovation.mp3');
     ovation.volume=.58;
     void ovation.play().catch(()=>{});
     return ()=>ovation.pause();
-  },[individualPodium,audioUnlocked,state.config.soundEnabled]);
+  },[onPodium,audioUnlocked,state.config.soundEnabled]);
 
   // Keep one continuous arrangement through the standings and the next intro.
   const interlude = ['lobby','round_intro','leaderboard'].includes(state.phase) ||
@@ -183,10 +184,10 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     if (!state.soundCue) return;
     if (state.soundCue.id !== lastSoundIdRef.current) {
       lastSoundIdRef.current = state.soundCue.id;
-      if(individualPodium || (firstIntro && state.soundCue.cue==='round_start'))return;
+      if(onPodium || (firstIntro && state.soundCue.cue==='round_start'))return;
       if(state.phase!=='lobby'||state.soundCue.cue!=='join')soundEngine.playCue(state.soundCue.cue);
     }
-  }, [state.soundCue,state.phase,firstIntro,individualPodium]);
+  }, [state.soundCue,state.phase,firstIntro,onPodium]);
 
   // Play real Christmas Songs audio clips on TV speakers with smooth fade-in / fade-out
   useEffect(() => {
@@ -574,15 +575,14 @@ export function TvStage({ state, connected, send }: TvStageProps) {
         )}
 
         {state.phase === 'leaderboard' && <Standings state={state}/>}
-        {individualPodium && <SoloPodium state={state}>
+        {onPodium && <Podium state={state}>
           <ScoreRace state={state} final/>
-          <div className="medal-action"><button onClick={()=>send({type:'host_next'})}>{tr('Reveal teams')}</button></div>
-        </SoloPodium>}
-        {!individualPodium && (state.phase==='countdown' || state.phase==='podium') &&
-          <Ceremony key={state.medalists?.[0]?.rank??1} state={state}>
-            {state.phase==='podium' && closingPhotos.length>0 &&
-              <button onClick={()=>{setSlide(0);setClosing(true)}}>{tr('Christmas greeting')}</button>}
-          </Ceremony>}
+          <div className="medal-action">
+            {individualPodium
+              ? <button onClick={()=>send({type:'host_next'})}>{tr('Reveal teams')}</button>
+              : closingPhotos.length>0 && <button onClick={()=>{setSlide(0);setClosing(true)}}>{tr('Christmas greeting')}</button>}
+          </div>
+        </Podium>}
       </main>
       </FamilyPhotos.Provider>
 

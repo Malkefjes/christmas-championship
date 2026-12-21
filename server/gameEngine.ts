@@ -118,7 +118,6 @@ export class GameEngine {
   private earlyEndHandle: ReturnType<typeof setTimeout> | null = null;
 
   private priceDrafts = new Map<string,NonNullable<ServerStateSnapshot['priceDraft']>>();
-  private medalRank=4;
   private individualWinners: PublicPlayer[] = [];
 
   private priceTeams() {
@@ -163,7 +162,7 @@ export class GameEngine {
         roundIndex:this.roundIndex, questionIndex:this.questionIndex, currentQuestionRaw:this.currentQuestionRaw,
         step:this.step, stepId:this.stepId, doubled:this.doubled, graceMs:this.graceMs,
         discussionBudget:this.discussionLeft(), timerDurationMs:this.timerDurationMs, questionStartedAt:this.questionStartedAt,
-        priceDrafts:this.priceDrafts, medalRank:this.medalRank, individualWinners:this.individualWinners,
+        priceDrafts:this.priceDrafts, individualWinners:this.individualWinners,
         submissions:this.submissions, betSubmissions:this.betSubmissions, betBoard:this.betBoard,
         revealData:this.revealData, awards:this.awards, displayOffsets:this.displayOffsets,
       }
@@ -553,7 +552,7 @@ export class GameEngine {
   hostNext(): void {
     if (this.recovering || this.paused) return this.togglePause();
     if (this.phase === 'suspense') return this.evaluateAndReveal();
-    if (this.phase === 'countdown') return this.nextMedal();
+    if (this.phase === 'countdown') return this.enterPodium(); // Older saved medal reveals
     if (this.phase === 'lobby') {
       this.startGame();
       return;
@@ -582,12 +581,10 @@ export class GameEngine {
           return this.enterRoundIntro();
         this.startQuestion();
       } else {
-        if (this.config.enabledRounds[this.roundIndex+1]==='guess_price') return this.enterPodium();
-        if (this.isFinaleQuestion()) {
-          this.medalRank=4;
-          this.nextMedal();
+        if (this.isFinaleQuestion() || this.config.enabledRounds[this.roundIndex+1]==='guess_price') {
+          return this.enterPodium();
         }
-        else this.enterLeaderboard();
+        this.enterLeaderboard();
       }
       return;
     }
@@ -1663,17 +1660,6 @@ export class GameEngine {
     this.broadcast();
   }
 
-  private nextMedal() {
-    // Competition ranks skip places after ties. Never invent a tie-break by join order.
-    const ranks=this.getRankedPlayers().map(p=>p.rank);
-    this.medalRank=Math.max(1,...ranks.filter(rank=>rank<this.medalRank));
-    if(this.medalRank===1)return this.enterPodium();
-    this.clearTimers();
-    this.phase='countdown';
-    this.emitSound('reveal_drama');
-    this.broadcast();
-  }
-
   private enterPodium(): void {
     this.clearTimers();
     this.phase = 'podium';
@@ -1991,7 +1977,6 @@ export class GameEngine {
     const teams = price && this.phase!=='lobby' ? this.priceTeams() : [];
     const partnerId=viewerId && this.phase==='question' ? teams.find(t=>t.ids.includes(viewerId))?.ids.find(id=>id!==viewerId) : undefined;
     return {
-      medalists: !viewerId && this.phase==='countdown' ? players.filter(p=>p.rank===this.medalRank) : undefined,
       individualWinners:this.individualWinners,
       standingsHidden,
       priceTeams:standingsHidden ? teams.map(t=>({...t,points:0})) : teams,

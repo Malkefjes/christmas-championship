@@ -140,25 +140,6 @@ async function runSimulation() {
   // Start the Championship from the TV without a seventh player.
   send(tvWs, { type: 'host_start_game' });
 
-  async function finishMedals(){
-    let previous=4;
-    for(let attempt=0;attempt<150;attempt++){
-      await sleep(40);
-      const state=tv.latestState;
-      if(state?.phase==='podium')return state;
-      if(state?.phase!=='countdown')continue;
-      const rank=state.medalists?.[0]?.rank;
-      assert(rank && rank>1 && rank<=previous);
-      assert(state.medalists!.every(p=>p.rank===rank));
-      assert(state.players.every(p=>!p.rank && !p.score));
-      if(rank<previous){
-        previous=rank;
-        send(tvWs,{type:'host_next'});
-      }
-    }
-    throw Error('Missing medal reveal');
-  }
-
   for (let roundIdx = 0; roundIdx < 4; roundIdx++) {
     const intro = await waitForPhase(tv, 'round_intro');
     const roundType = intro.currentRoundType!;
@@ -343,15 +324,18 @@ async function runSimulation() {
     send(tvWs, { type: 'host_next' });
   }
 
-  const podiumState = await finishMedals();
+  const podiumState = await waitForPhase(tv,'podium');
+  assert(!podiumState.standingsHidden);
+  assert.equal(podiumState.priceTeams.length,3);
+  assert(podiumState.priceTeams.every(team=>team.ids.length===2));
   for(const team of podiumState.priceTeams) {
     const rank = 1+podiumState.priceTeams.filter(t=>t.points>team.points).length;
     assert(podiumState.players.filter(p=>team.ids.includes(p.id)).every(p=>p.rank===rank && p.score===team.points));
   }
   console.log('Team podium',podiumState.priceTeams);
   console.log('\n🏆 PODIUM REACHED!');
-  podiumState.players.slice(0, 3).forEach((p, i) => {
-    console.log(`  #${i + 1} ${p.avatar} ${p.name} — ${p.score} pts`);
+  podiumState.players.forEach(p => {
+    console.log(`  #${p.rank} ${p.name} — ${p.score} pts`);
   });
   console.log(`🏅 Telemetry Awards generated: ${podiumState.awards.map((a) => `${a.title} (${a.playerName})`).join(', ')}`);
 

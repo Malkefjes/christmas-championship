@@ -437,7 +437,6 @@ export interface ServerStateSnapshot {
   isCloudHosted: boolean;
   tvSoloMode: boolean;
   hostPractice: boolean;
-  medalists?: PublicPlayer[];
   individualWinners: PublicPlayer[];
   standingsHidden: boolean;
   priceTeams: {ids:string[];name:string;locked:boolean;points:number}[];
