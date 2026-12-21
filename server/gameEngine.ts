@@ -236,40 +236,22 @@ export class GameEngine {
   joinPlayer(
     name: string,
     avatar: string,
-    color: string,
-    existingToken?: string
+    color: string
   ): { player: Player; isReconnect: boolean } {
     const cleanName = name.trim().slice(0, 18);
 
     if(this.phase==='lobby'){
-      const bots=[...this.players.values()].filter(p=>p.simulated);
-      const existing=[...this.players.values()].some(p=>p.token===existingToken || (!p.simulated && p.name.toLowerCase()===cleanName.toLowerCase()));
-      const bot=bots.find(p=>p.name.toLowerCase()===cleanName.toLowerCase())
-        ?? (!existing && this.players.size>=cast.length ? bots.at(-1) : undefined);
+      const bot=[...this.players.values()].find(p=>p.simulated && p.name.toLowerCase()===cleanName.toLowerCase());
       if(bot){
         this.players.delete(bot.id);
         this.telemetry.delete(bot.id);
       }
     }
 
-    if (existingToken) {
-      for (const p of this.players.values()) {
-        if (p.token === existingToken) {
-          p.connected = true;
-          if (this.phase === 'lobby') {
-            p.name = cleanName;
-            p.avatar = avatar || p.avatar;
-            p.color = color || p.color;
-          }
-          this.broadcast();
-          return { player: p, isReconnect: true };
-        }
-      }
-    }
-
-    // Also reconnect by case-insensitive name if disconnected
+    // A fresh claim of a disconnected seat retires the previous phone's token.
     for (const p of this.players.values()) {
       if (!p.connected && p.name.toLowerCase() === cleanName.toLowerCase()) {
+        p.token=crypto.randomBytes(12).toString('hex');
         p.connected = true;
         this.broadcast();
         return { player: p, isReconnect: true };

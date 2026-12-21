@@ -128,6 +128,43 @@ try {
   assert.equal(await identity,previous.id);
   ws.close();
   await once(ws,'close');
+  second.engine.restartToLobby();
+  second.engine.kickPlayer(previous.id);
+  const phone=()=>new WebSocket('ws://'+base+'/ws',{origin:'https://'+base,headers:{cookie:invite.headers.get('set-cookie')!.split(';')[0]}});
+  const a=phone(),b=phone();
+  await Promise.all([once(a,'open'),once(b,'open')]);
+  function reply(socket:WebSocket,request:object){
+    return new Promise<{type:string;message?:string;token:string;playerId:string}>((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(Error('Missing seat reply')),2500);
+      const handle=(raw:WebSocket.RawData)=>{
+        const msg=JSON.parse(raw.toString());
+        if(msg.type==='state')return;
+        socket.off('message',handle);clearTimeout(timeout);resolve(msg);
+      };
+      socket.on('message',handle);
+      socket.send(JSON.stringify(request));
+    });
+  }
+  const pick=(name:string)=>({type:'join_player',name,avatar:name,color:''});
+  const claims=await Promise.all([reply(a,pick('Jessica')),reply(b,pick(' jEsSiCa '))]);
+  const winner=claims.findIndex(c=>c.type==='player_identity');
+  assert(winner>=0);
+  assert.equal(claims[1-winner].message,'NAME_TAKEN');
+  const [owner,other]=winner===0?[a,b]:[b,a];
+  owner.send(JSON.stringify(pick('Brian')));
+  owner.close();
+  await once(owner,'close');
+  await new Promise(r=>setTimeout(r,60));
+  assert.equal(second.engine.getSnapshot().players.length,1);
+  const reclaimed=await reply(other,pick('Jessica'));
+  assert.equal(reclaimed.playerId,claims[winner].playerId);
+  assert.notEqual(reclaimed.token,claims[winner].token);
+  const stale=phone();
+  await once(stale,'open');
+  assert.equal((await reply(stale,{type:'reconnect_player',token:claims[winner].token})).message,'SESSION_EXPIRED');
+  assert.equal(second.engine.getSnapshot().players.length,1);
+  stale.close();other.close();
+  console.log('Concurrent name selection, double tap and stale reconnect passed.');
   console.log('Hotel server restart and rejoining via the replacement invitation passed.');
 } finally {
   second.engine.restartToLobby();

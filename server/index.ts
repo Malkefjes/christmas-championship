@@ -297,6 +297,9 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
       if (remotePhone && !['join_player','reconnect_player','question_ready','answer_shown','submit_answer','submit_bets'].includes(msg?.type)) return;
       const canHostControl = () => !remotePhone && (meta.role === 'tv' || meta.isAuthedHost);
 
+      // Ignore a second tap on an already assigned phone, unless its seat was removed.
+      if((msg.type==='join_player'||msg.type==='reconnect_player') && meta.playerId &&
+          engine.getSnapshot().players.some(p=>p.id===meta.playerId))return;
       switch (msg.type) {
         case 'register_tv':
           meta.role = 'tv';
@@ -316,7 +319,7 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
             send(ws, {type:'error', message:'NAME_TAKEN'});
             break;
           }
-          const { player } = engine.joinPlayer(seat.name, seat.name, seat.color, msg.token);
+          const { player } = engine.joinPlayer(seat.name, seat.name, seat.color);
           meta.role = 'player';
           meta.playerId = player.id;
           meta.isAuthedHost = player.isHost;
@@ -333,6 +336,13 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
         case 'reconnect_player': {
           const player = engine.reconnectByToken(msg.token);
           if (player) {
+            // A reconnect supersedes a stale socket without adding a seat.
+            for(const c of clients){
+              if(c===meta || c.playerId!==player.id)continue;
+              c.playerId=undefined;
+              c.isAuthedHost=false;
+              send(c.ws,{type:'error',message:'SESSION_EXPIRED'});
+            }
             meta.role = 'player';
             meta.playerId = player.id;
             meta.isAuthedHost = player.isHost;

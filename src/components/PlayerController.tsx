@@ -28,6 +28,7 @@ import { GeoPinController } from './GeoPinController';
 interface PlayerControllerProps {
   state: ServerStateSnapshot;
   connected: boolean;
+  nameTaken:boolean;
   identity: PlayerIdentity | null;
   hostAuthError: string | null;
   send: (msg: ClientMessage) => void;
@@ -38,6 +39,7 @@ export function PlayerController({
   state,
   connected,
   identity,
+  nameTaken,
   hostAuthError,
   send,
   joinAsPlayer,
@@ -104,6 +106,7 @@ export function PlayerController({
 
           <div className="text-center">
             <h2 className="mb-5 text-xl font-bold">{tr("Who are you?")}</h2>
+            {nameTaken && <p role="status" className="mb-4 text-amber-100">{tr("That name is already taken.")}</p>}
             <div className="grid grid-cols-2 gap-3">
               {cast.map(person=>{
                 const taken=state.players.some(p=>p.connected && !(p.simulated && state.phase==="lobby") && p.name.toLowerCase()===person.name.toLowerCase());

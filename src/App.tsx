@@ -6,7 +6,7 @@ import { PlayerController } from './components/PlayerController';
 
 export function App() {
   const isPlayerRoute = window.location.pathname.startsWith('/play');
-  const { state, connected, identity, hostAuthError, send, joinAsPlayer } = useGameSocket(
+  const { state, connected, identity, hostAuthError, nameTaken, send, joinAsPlayer } = useGameSocket(
     isPlayerRoute ? 'player' : 'tv'
   );
 
@@ -34,6 +34,7 @@ export function App() {
         state={state}
         connected={connected}
         identity={identity}
+        nameTaken={nameTaken}
         hostAuthError={hostAuthError}
         send={send}
         joinAsPlayer={joinAsPlayer}

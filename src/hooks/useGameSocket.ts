@@ -23,6 +23,7 @@ export function useGameSocket(role: 'tv' | 'player') {
   const [state, setState] = useState<ServerStateSnapshot | null>(null);
   const [connected, setConnected] = useState(false);
   const [identity, setIdentity] = useState<PlayerIdentity | null>(null);
+  const [nameTaken,setNameTaken]=useState(false);
   const [hostAuthError, setHostAuthError] = useState<string | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -85,6 +86,7 @@ export function useGameSocket(role: 'tv' | 'player') {
           setState(snapshot);
         } else if (msg.type === 'player_identity') {
           setConnected(true);
+          setNameTaken(false);
           sessionStorage.setItem(TOKEN_STORAGE_KEY, msg.token);
           setIdentity({ playerId: msg.playerId, token: msg.token, isHost: msg.isHost });
         } else if (msg.type === 'host_auth_result') {
@@ -94,6 +96,8 @@ export function useGameSocket(role: 'tv' | 'player') {
           } else {
             setHostAuthError(msg.error || 'Incorrect Host PIN');
           }
+        } else if(msg.type==='error' && msg.message==='NAME_TAKEN'){
+          setNameTaken(true);
         } else if (msg.type === 'error' && msg.message === 'SESSION_EXPIRED') {
           setConnected(true);
           sessionStorage.removeItem(TOKEN_STORAGE_KEY);
@@ -147,8 +151,8 @@ export function useGameSocket(role: 'tv' | 'player') {
 
   const joinAsPlayer = useCallback(
     (name: string, avatar: string, color: string) => {
-      const savedToken = sessionStorage.getItem(TOKEN_STORAGE_KEY) || undefined;
-      send({ type: 'join_player', name, avatar, color, token: savedToken });
+      setNameTaken(false);
+      send({ type: 'join_player', name, avatar, color });
     },
     [send]
   );
@@ -163,6 +167,7 @@ export function useGameSocket(role: 'tv' | 'player') {
     connected,
     identity,
     hostAuthError,
+    nameTaken,
     send,
     joinAsPlayer,
     clearSession,
