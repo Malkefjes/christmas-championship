@@ -197,6 +197,7 @@ export interface Player {
   bestStreak: number;
   connected: boolean;
   simulated?: boolean;
+  standIn?: boolean;
   isHost: boolean;
   joinedAt: number;
 }
@@ -213,6 +214,7 @@ export interface PublicPlayer {
   bestStreak: number;
   connected: boolean;
   simulated?: boolean;
+  standIn?: boolean;
   isHost: boolean;
   doubleUsed: boolean;
   hasSubmitted: boolean;
@@ -490,7 +492,7 @@ export type ClientMessage =
   | { type: 'authenticate_host'; pin: string }
   | { type: 'host_update_config'; patch: Partial<GameConfig> }
   | { type: 'host_start_game' }
-  | { type: 'tv_fill'; enabled:boolean }
+  | { type: 'tv_fill'; enabled:boolean; standIn?:boolean; name?:string }
   | { type: 'tv_preview'; round: RoundType; index: number; intro?:boolean }
   | { type: 'host_next' }
   | { type: 'host_skip_timer' }

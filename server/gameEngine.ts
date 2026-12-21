@@ -270,20 +270,26 @@ export class GameEngine {
     return { player, isReconnect: false };
   }
 
-  fillSeats(enabled:boolean) {
+  fillSeats(enabled:boolean,standIn=false,name?:string) {
     if(this.phase!=='lobby' || this.hostPractice)return;
     if(enabled){
       for(const member of cast){
-        if(this.players.size>=cast.length)break;
-        if([...this.players.values()].some(p=>p.name.toLowerCase()===member.name.toLowerCase()))continue;
-        this.addPlayer(member.name,member.name,member.color,true);
+        if(name!==undefined && member.name!==name)continue;
+        const seat=[...this.players.values()].find(p=>p.name.toLowerCase()===member.name.toLowerCase());
+        if(seat?.connected && !seat.simulated)continue;
+        // Keep a disconnected phone's identity so it can reclaim its seat in the lobby.
+        const p=seat??this.addPlayer(member.name,member.name,member.color,true);
+        p.connected=true;
+        p.simulated=true;
+        p.standIn=standIn;
+        p.isHost=false;
       }
     }else this.removeStandIns();
     this.broadcast();
   }
 
-  private removeStandIns(){
-    for(const p of this.players.values())if(p.simulated){
+  private removeStandIns(passiveOnly=false){
+    for(const p of this.players.values())if(p.simulated && (!passiveOnly || p.standIn)){
       this.players.delete(p.id);
       this.telemetry.delete(p.id);
     }
@@ -314,6 +320,11 @@ export class GameEngine {
   reconnectByToken(token: string): Player | null {
     for (const p of this.players.values()) {
       if (p.token === token) {
+        if(p.simulated){
+          if(this.phase!=='lobby')return null;
+          p.simulated=false;
+          p.standIn=false;
+        }
         p.connected = true;
         this.broadcast();
         return p;
@@ -401,6 +412,8 @@ export class GameEngine {
 
   startGame(from?: {roundIndex:number;index:number;intro:boolean}): void {
     if (this.phase !== 'lobby') return;
+    // Presentation-only seats never enter scoring, teams or answer barriers.
+    this.removeStandIns(true);
     this.doubled.clear();
     this.individualWinners = [];
     this.clearTimers();
@@ -1842,6 +1855,7 @@ export class GameEngine {
       bestStreak: p.bestStreak,
       connected: p.connected,
       simulated:p.simulated,
+      standIn:p.standIn,
       isHost: p.isHost,
       doubleUsed: this.doubled.has(p.id),
       hasSubmitted: submittedSet.has(p.id),

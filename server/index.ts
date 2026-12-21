@@ -315,7 +315,7 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
             break;
           }
           const roster=engine.getSnapshot();
-          if (roster.players.some(p=>p.connected && !(p.simulated && roster.phase==='lobby') && p.name.toLowerCase()===requested && p.id!==meta.playerId)) {
+          if (roster.players.some(p=>p.connected && !(p.simulated && roster.phase==='lobby') && p.name.toLowerCase()===requested)) {
             send(ws, {type:'error', message:'NAME_TAKEN'});
             break;
           }
@@ -384,7 +384,7 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
           break;
 
         case 'tv_fill':
-          if (meta.role==='tv' && !practice && typeof msg.enabled==='boolean') engine.fillSeats(msg.enabled);
+          if (meta.role==='tv' && !practice && typeof msg.enabled==='boolean') engine.fillSeats(msg.enabled,msg.standIn===true,typeof msg.name==='string'?msg.name:undefined);
           break;
         case 'tv_preview':
           if (meta.role === 'tv') engine.preview(msg.round,msg.index,msg.intro===true);

@@ -13,7 +13,7 @@ Når tiden går ut eller alle har svart, låses svarene. Trykk **mellomrom** for
 
 ## Testmeny på TV-en
 
-Skann QR-koden og velg en spiller på mobilen. Trykk **Q** eller **Testmeny** på TV-en. I lobbyen kan du velge **Fyll ledige plasser**. En mobil kan overta plassen til en øvingsspiller frem til spillet starter.
+Skann QR-koden og velg en spiller på mobilen. Trykk **Q** eller **Testmeny** på TV-en. Velg **Fyll med motspillere** for å spille mot øvingsspillere, eller **Fyll med statister** for å fylle presentasjonen uten ekstra konkurrenter. Åpne menyen igjen og trykk på rollen ved et navn for å bytte. Mobilene kan overta begge typer plasser i lobbyen.
 
 Velg rundens navn for å vise introduksjonen eller et tall for å gå rett til spørsmålet. Hvert hopp nullstiller poengene og beholder spillerne. Når du avslutter spillet og går tilbake til lobbyen, fjernes øvingsspillerne.
 

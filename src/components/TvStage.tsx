@@ -381,6 +381,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
   }
   const testButton=<button className="rounded-full border border-amber-200/50 px-3 py-2 text-sm font-bold text-amber-100"
     onClick={toggleTestMenu} title="Testmeny (Q)">Testmeny</button>;
+  const realCount=state.players.filter(p=>p.connected&&!p.simulated).length;
   const simulatedCount=state.players.filter(p=>p.simulated).length;
   const missingAnswers=state.phase==='question' && !state.answersClosed
     ? state.players.filter(p=>!p.connected && !p.simulated && !p.hasSubmitted).map(p=>p.name) : [];
@@ -619,9 +620,13 @@ export function TvStage({ state, connected, send }: TvStageProps) {
             <button aria-label={tr("Close")} onClick={toggleTestMenu}><X/></button>
           </div>
           {atStart && !state.hostPractice && <div className="mb-5 flex items-center gap-3">
-            {state.players.length<cast.length && <button className="rounded-xl bg-amber-200 px-4 py-3 font-bold text-slate-950"
-              onClick={()=>{send({type:'tv_fill',enabled:true});setBrowse(false)}}>Fyll ledige plasser</button>}
-            {simulatedCount>0 && <button className="rounded-xl bg-white/10 px-4 py-3 font-bold" onClick={()=>send({type:'tv_fill',enabled:false})}>Fjern øvingsspillere ({simulatedCount})</button>}
+            {realCount<cast.length && <>
+              <button className="rounded-xl bg-amber-200 px-4 py-3 font-bold text-slate-950"
+                onClick={()=>{send({type:'tv_fill',enabled:true});setBrowse(false)}}>Fyll med motspillere<small className="block font-normal">Svarer og får poeng</small></button>
+              <button className="rounded-xl bg-white/10 px-4 py-3 font-bold"
+                onClick={()=>{send({type:'tv_fill',enabled:true,standIn:true});setBrowse(false)}}>Fyll med statister<small className="block font-normal">Kun med i presentasjonen</small></button>
+            </>}
+            {simulatedCount>0 && <button className="rounded-xl bg-white/10 px-4 py-3 font-bold" onClick={()=>send({type:'tv_fill',enabled:false})}>Fjern alle ekstra ({simulatedCount})</button>}
             <span>{state.players.filter(p=>p.connected).length} / 6</span>
           </div>}
           {atStart && <div className="flex items-center gap-5 mb-4 text-sm text-amber-100">
@@ -630,7 +635,14 @@ export function TvStage({ state, connected, send }: TvStageProps) {
             </label>
             {state.hostPractice && <a href="/">{tr('Back to live lobby')}</a>}
           </div>}
-          {atStart && !state.hostPractice && state.players.map(p=><button key={p.id} className="mb-4 mr-3" onClick={()=>send({type:'host_kick_player',playerId:p.id})}>Fjern {p.name}{p.connected?'':' (frakoblet)'}</button>)}
+          {atStart && !state.hostPractice && <div className="mb-4 flex flex-wrap gap-3">
+            {state.players.map(p=><div key={p.id} className="flex items-center gap-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
+              <strong>{p.name}</strong>
+              {p.simulated ? <button className="text-amber-200 underline" title="Bytt rolle"
+                onClick={()=>send({type:'tv_fill',enabled:true,name:p.name,standIn:!p.standIn})}>{p.standIn?'Statist':'Motspiller'}</button> : !p.connected && 'Frakoblet'}
+              <button aria-label={'Fjern '+p.name} onClick={()=>send({type:'host_kick_player',playerId:p.id})}>Fjern</button>
+            </div>)}
+          </div>}
           <p className="mb-5 text-amber-100">Velg en runde eller et spørsmål. Spillerne blir med videre, og poengene nullstilles.</p>
           {state.config.enabledRounds.flatMap(round=>{
             const count=state.showLengths[round]??0;

@@ -47,6 +47,47 @@ for(const id of media.getAllAudioIds()) {
   const item=await media.resolveAudio(id);
   assert(item && item.buffer.toString('ascii',4,8)==='ftyp' && item.buffer.length>100000,id);
 }
+const rosterNames=['Julie','Brian','Svenni','Jessica','Malin','Silje'];
+for(let count=0;count<=6;count++){
+  const lobby=new GameEngine(content,'https://example.org/play','',true,'demo',()=>{});
+  const phones=rosterNames.slice(0,count).map(name=>lobby.joinPlayer(name,'','').player);
+  const sleeping=count<6 ? lobby.joinPlayer(rosterNames[count],'','').player : undefined;
+  if(sleeping)lobby.setPlayerDisconnected(sleeping.id);
+  for(const passive of [false,true]){
+    lobby.fillSeats(true,passive);
+    const seats=lobby.getSnapshot().players;
+    assert.equal(seats.length,6);
+    assert.equal(new Set(seats.filter(p=>p.connected).map(p=>p.name)).size,6);
+    assert.equal(seats.filter(p=>p.simulated && p.standIn===passive).length,6-count);
+    assert(phones.every(phone=>seats.some(p=>p.id===phone.id && !p.simulated)));
+  }
+  if(sleeping){
+    assert.equal(lobby.reconnectByToken(sleeping.token)?.simulated,false);
+    lobby.setPlayerDisconnected(sleeping.id);
+    lobby.fillSeats(true,false,sleeping.name);
+  }
+  lobby.startGame();
+  assert.equal(lobby.getSnapshot().players.length,Math.min(count+1,6));
+  if(sleeping)assert.equal(lobby.reconnectByToken(sleeping.token),null);
+  lobby.restartToLobby();
+  assert.equal(lobby.getSnapshot().players.length,count);
+}
+{
+  const lobby=new GameEngine(content,'https://example.org/play','',true,'demo',()=>{});
+  lobby.fillSeats(true,true);
+  const julie=lobby.joinPlayer('Julie','','').player;
+  assert.equal(lobby.getSnapshot().players.length,6);
+  lobby.preview('guess_price',0);
+  assert.deepEqual(lobby.getSnapshot().players.map(p=>p.name),['Julie']);
+  lobby.submitAnswer(julie.id,{questionId:lobby.getSnapshot().currentQuestion!.id,price:129});
+  lobby.hostNext();
+  assert.equal(lobby.getSnapshot().phase,'suspense');
+  lobby.hostNext();
+  assert.equal(lobby.getSnapshot().revealData!.results[0].pointsEarned,100);
+  lobby.restartToLobby();
+}
+console.log('Verified 0-6 phones, sleeping seats, mixed fill and solo price play.');
+
 const pins=new GameEngine(content,'https://example.org/play','',true,'demo',()=>{});
 pins.updateConfig({enabledRounds:['geoguessr']});
 const competitors=['Malin','Julie','Jessica','Svenni'].map(name=>pins.joinPlayer(name,'','').player);
