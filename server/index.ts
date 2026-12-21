@@ -75,12 +75,12 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
   let engine: GameEngine;
   const recovery = hotelKey ? new Recovery(path.resolve('.hotel-tools','show-'+port+'.bin')) : null;
 
-  const broadcastState = (draftTeam?:string[],motion=false) => {
-    if(!motion && !engine.stacking) recovery?.write(engine);
+  const broadcastState = (draftTeam?:string[]) => {
+    recovery?.write(engine);
     // Only the two teammates need updates while a price is being typed.
     for (const c of clients) {
       if (c.practice || c.ws.readyState !== WebSocket.OPEN) continue;
-      if (draftTeam && !(motion && c.role==='tv') && (!c.playerId || !draftTeam.includes(c.playerId))) continue;
+      if (draftTeam && (!c.playerId || !draftTeam.includes(c.playerId))) continue;
       const state = engine.getSnapshot(c.playerId);
       if (c.role !== 'tv') state.qrDataUrl = '';
       send(c.ws,{type:'state',state});
@@ -273,20 +273,10 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
         return;
       }
 
-      if (remotePhone && !['join_player','reconnect_player','stack_move','question_ready','answer_shown','submit_answer','submit_bets'].includes(msg?.type)) return;
+      if (remotePhone && !['join_player','reconnect_player','question_ready','answer_shown','submit_answer','submit_bets'].includes(msg?.type)) return;
       const canHostControl = () => !remotePhone && (meta.role === 'tv' || meta.isAuthedHost);
 
-      if(engine.stacking && (!['join_player','reconnect_player','register_tv','stack_host','stack_move'].includes(msg.type))) {
-        if(msg.type==='host_pause' && canHostControl()) engine.pauseForOutage();
-        return;
-      }
       switch (msg.type) {
-        case 'stack_host':
-          if (meta.role==='tv') engine.stackHost(msg.action,msg.wave);
-          break;
-        case 'stack_move':
-          if (meta.playerId || practice) engine.stackMove(meta.playerId,msg.wave,msg,msg.lock===true);
-          break;
         case 'register_tv':
           meta.role = 'tv';
           meta.isAuthedHost = true;
@@ -296,7 +286,7 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
         case 'join_player': {
           const requested = msg.name.trim().slice(0,18).toLowerCase();
           const roster=engine.getSnapshot();
-          if (roster.players.some(p=>p.connected && !(p.simulated && roster.phase==='lobby' && !engine.stacking) && p.name.toLowerCase()===requested && p.id!==meta.playerId)) {
+          if (roster.players.some(p=>p.connected && !(p.simulated && roster.phase==='lobby') && p.name.toLowerCase()===requested && p.id!==meta.playerId)) {
             send(ws, {type:'error', message:'NAME_TAKEN'});
             break;
           }

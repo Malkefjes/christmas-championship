@@ -11,7 +11,6 @@
     "build": "vite build && tsc -p tsconfig.server.json",
     "start": "node dist-server/server/index.js",
     "prefetch": "tsx scripts/prefetch-media.ts",
-    "test:stack": "tsx scripts/stack-check.ts",
     "test:hotel": "tsx scripts/simulate-game.ts --family --hotel",
     "test:recovery": "tsx scripts/recovery-check.ts",
     "test:show": "tsx scripts/show-check.ts",

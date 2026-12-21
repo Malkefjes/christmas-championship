@@ -17,19 +17,6 @@ Skann QR-koden og velg en spiller på mobilen. Trykk **Q** eller **Testmeny** p�
 
 Velg rundens navn for å vise introduksjonen eller et tall for å gå rett til spørsmålet. Hvert hopp nullstiller poengene og beholder spillerne. Når du avslutter spillet og går tilbake til lobbyen, fjernes øvingsspillerne.
 
-## Gavekaos
-
-Skann QR-koden i TV-lobbyen på **/**. Med én mobil i lobbyen kan du prøve mot fem simulerte spillere. **/host** er en separat øvelse med tastatur uten mobiltilkobling.
-
-Trykk **B** i lobbyen, på resultatlisten eller før en runde starter. Trykk **mellomrom** for å starte.
-
-- Trykk på brettet eller bruk pilene for å flytte pakken. Trykk **Slipp** eller **↓** for å slippe den. Den stiplede firkanten viser hvor den lander.
-- Hele rader forsvinner og gir 100 poeng hver. Fargen spiller ingen rolle. Alle får samme pakker.
-- Går stabelen over toppen, er du ute. Siste spiller igjen vinner. Ryker alle samtidig, avgjør poengene blant de siste spillerne. Ved lik poengsum blir det omspill.
-
-- **P** setter spillet på pause og starter det igjen. Ved brutt forbindelse til en aktiv spiller stopper spillet. Vent til spilleren er tilbake før du fortsetter.
-- **Tilbake** tar dere tilbake til mesterskapet. Poengene gjelder bare i bonusspillet. Ved omstart av serveren må bonusspillet startes på nytt.
-
 ## Hvis noen mister forbindelsen
 
 Sett spillet på pause. La spilleren beholde fanen åpen og bytte til mobildata. Hvis fanen ble lukket, skann på nytt og velg samme navn så snart det er ledig. Hvis alle faller ut samtidig, sjekk PC-ens nett først. Bytt til internettdeling ved behov. Hvis mobillenken stopper, prøver spillet å opprette en ny. Skann den nye QR-koden når den vises. Hvis serveren stopper, åpner du **START_HOTEL.bat** på nytt på samme PC. Spillet gjenopprettes på pause. Skann den nye QR-koden og velg samme navn. Last inn bildene fra **private-family** på nytt ved behov. Vent på alle seks før du trykker **Fortsett**.

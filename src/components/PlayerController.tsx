@@ -1,4 +1,3 @@
-import {Stack} from './Stack';
 import { useLayoutEffect } from 'react';
 import {useLanguage} from '../language';
 import {segment} from '../../shared/familyShow';
@@ -103,7 +102,7 @@ export function PlayerController({
 
   // If not yet joined -> Registration screen
   if (!identity || !me) {
-    const takenName=state.players.some(p=>p.connected && !(p.simulated && state.phase==="lobby" && !state.stack) && p.name.toLowerCase()===name.trim().toLowerCase());
+    const takenName=state.players.some(p=>p.connected && !(p.simulated && state.phase==="lobby") && p.name.toLowerCase()===name.trim().toLowerCase());
     return (
       <div className="winter-phone flex min-h-screen flex-col justify-center bg-[#06110e] px-5 py-7 text-[#f7f4ec]">
         <div className="mx-auto w-full max-w-md space-y-6 animate-pop-in">
@@ -122,7 +121,7 @@ export function PlayerController({
             <h2 className="mb-5 text-xl font-bold">{tr("Who are you?")}</h2>
             <div className="grid grid-cols-2 gap-3">
               {cast.map(person=>{
-                const taken=state.players.some(p=>p.connected && !(p.simulated && state.phase==="lobby" && !state.stack) && p.name.toLowerCase()===person.name.toLowerCase());
+                const taken=state.players.some(p=>p.connected && !(p.simulated && state.phase==="lobby") && p.name.toLowerCase()===person.name.toLowerCase());
                 return <button key={person.name} disabled={taken || !connected}
                   className="glass-panel flex flex-col items-center gap-1 rounded-3xl py-3 text-lg font-bold active:scale-95 disabled:opacity-40"
                   style={{borderBottomColor:person.color}}
@@ -188,7 +187,6 @@ export function PlayerController({
     );
   }
 
-  if(state.stack) return <Stack state={state} connected={connected} send={send} phone={me.id}/>;
   const team=state.priceTeams.find(t=>t.ids.includes(me.id));
   const secret = state.phase === 'countdown' || state.standingsHidden;
   const myReveal = state.revealData?.results.find((r) => r.playerId === me.id) ?? null;

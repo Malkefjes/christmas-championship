@@ -454,7 +454,6 @@ export interface ServerStateSnapshot {
   saveFailed: boolean;
   serverNow: number;
   stepId: number;
-  stack?: import('./stack.js').StackGame;
   answersClosed: boolean;
   preparing: boolean;
   timerEndsAt: number | null;
@@ -481,8 +480,6 @@ export type SoundCueType =
   | 'podium';
 
 export type ClientMessage =
-  | { type: 'stack_host'; action:'open'|'next'|'close'|'pause'|'restart'; wave?: number }
-  | { type: 'stack_move'; wave:number; x:number; lock:boolean }
   | { type: 'register_tv' }
   | { type: 'join_player'; name: string; avatar: string; color: string; token?: string }
   | { type: 'reconnect_player'; token: string }

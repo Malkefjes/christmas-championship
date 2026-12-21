@@ -1,4 +1,3 @@
-import {Stack} from './Stack';
 import {useLanguage} from '../language';
 import {pricePairs, segment, travelKeys, archiveKeys} from '../../shared/familyShow';
 import { cast, Portrait } from './Cast';
@@ -375,11 +374,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
   // Keyboard shortcuts for host (Space / ArrowRight = Next, P = Pause/Resume)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if(state.stack) return;
-      if(e.code==='KeyB' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !showSettings && !browse && !closing){
-        send({type:'stack_host',action:'open'});
-        return;
-      }
       if (closing) {
         if(e.key==='Escape') setClosing(false);
         if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();if(!e.repeat) advanceGreeting()}
@@ -419,7 +413,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [send, state.stack, missingPhoto, state.phase, state.paused,state.hostPractice,state.tvSoloMode,state.players.length,individualPodium,browse,showSettings,closing,slide,photos]);
+  }, [send, missingPhoto, state.phase, state.paused,state.hostPractice,state.tvSoloMode,state.players.length,individualPodium,browse,showSettings,closing,slide,photos]);
 
   const toggleRound = (id: RoundType) => {
     const current = state.config.enabledRounds;
@@ -436,7 +430,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     }
   };
 
-  if(state.stack) return <Stack state={state} connected={connected} send={send}/>;
   const race = !state.tvSoloMode && state.players.length > 0 &&
     !state.standingsHidden && !['lobby','countdown','podium','leaderboard','round_intro'].includes(state.phase);
 
@@ -676,8 +669,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
                 <button key={i} aria-label={label+' '+(i+1)} onClick={()=>jump(round,start+i)}>{round==='guess_price'?start+i+1:i+1}</button>)}</div>
             </div>);
           })}
-          {['lobby','round_intro','leaderboard'].includes(state.phase) && state.players.some(p=>p.connected) &&
-            <button className="rounded-xl bg-white/10 px-4 py-3 font-bold" onClick={()=>{setBrowse(false);send({type:'stack_host',action:'open'})}}>Gavekaos</button>}
         </section>
       </div>}
       {/* Discreet Host Settings Modal (hidden from home screen until clicked) */}
@@ -923,10 +914,6 @@ function LobbyView({
 
       <div className="roster col-span-7 flex flex-col justify-between">
         <CastSpotlight state={state} send={send} audioUnlocked={audioUnlocked}/>
-        {state.players.some(p=>p.connected) && <button className="font-bold text-amber-100" onClick={()=>{
-          soundEngine.unlock();
-          send({type:'stack_host',action:'open'});
-        }}>{state.players.filter(p=>p.connected).length===1 || state.hostPractice?'Prøv Gavekaos':'Gavekaos'}</button>}
         <button
           onClick={() => {
             soundEngine.unlock();

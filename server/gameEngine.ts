@@ -1,4 +1,3 @@
-import {type StackGame, type Pose, newStack, beginWave, move, settle, botPose} from '../shared/stack.js';
 import {practiceAnswers} from './hostPractice.js';
 import {pricePairs,cast} from '../shared/familyShow.js';
 import { archives, roadTrip } from './family.js';
@@ -146,80 +145,6 @@ export class GameEngine {
   private soundCueCounter = 0;
   private soundCue: { id: number; cue: SoundCueType } | null = null;
 
-  private stack?:StackGame;
-  get stacking(){return !!this.stack}
-  private wave=0;
-
-  stackHost(action:string,wave?:number) {
-    const g=this.stack;
-    if(action==='open' && !g && !this.paused && ['lobby','round_intro','leaderboard'].includes(this.phase)){
-      const ids=[...this.players.values()].filter(p=>p.connected).map(p=>p.id);
-      if(ids.length===1 && this.phase==='lobby'){
-        const name=this.players.get(ids[0])!.name.toLowerCase();
-        ids.push(...cast.filter(c=>c.name.toLowerCase()!==name).slice(0,5).map(c=>'bot-'+c.name));
-      }
-      if(ids.length<2 || ids.length>6) return;
-      this.stack=newStack(ids,++this.wave);
-    } else if(!g) return;
-    else if(action==='close'){
-      this.cancelPractice();
-      this.stack=undefined;
-    } else if(action==='restart' && g.stage==='winner' && wave===g.wave){
-      this.stack=newStack(g.boards.map(t=>t.id),++this.wave);
-    } else if(action==='next' && g.stage==='ready' && wave===g.wave){
-      beginWave(g,++this.wave);
-      this.emitSound('question_start');
-      this.scheduleStack(g);
-    } else if(action==='pause' && (g.stage==='moving'||g.stage==='settled')){
-      if(g.frozenMs===undefined){
-        this.cancelPractice();
-        g.frozenMs=Date.now()-g.startedAt;
-      }else{
-        g.startedAt=Date.now()-g.frozenMs;
-        delete g.frozenMs;
-        this.scheduleStack(g);
-      }
-    } else return;
-    this.broadcast();
-  }
-
-  stackMove(id:string|undefined,wave:number,p:Pose,lock:boolean) {
-    const g=this.stack;
-    const seat=id??(this.hostPractice?g?.boards[0].id:undefined);
-    if(!g||!seat||!move(g,seat,wave,p,lock))return;
-    this.onStateChange(lock?[seat]:[],true);
-    if(lock && g.boards.every(b=>b.out||b.locked)) this.scheduleStack(g);
-  }
-
-  private scheduleStack(g:StackGame){
-    this.cancelPractice();
-    const elapsed=Date.now()-g.startedAt;
-    const wave=g.wave;
-    const moving=g.stage==='moving';
-    const complete=g.boards.every(b=>b.out||b.locked);
-    const end=moving?(complete?Math.min(1750,g.duration):g.duration+300):g.duration;
-    if(moving) g.boards.forEach((b,index)=>{
-      const automated=this.hostPractice ? index!==0 : b.id.startsWith('bot-') || this.players.get(b.id)?.simulated;
-      if(!automated||b.out||b.locked)return;
-      const pose=botPose(g,b,index);
-      const at=g.duration*(.4+index*.09);
-      this.practiceTimers.push(setTimeout(()=>this.stackMove(b.id,wave,pose,false),Math.max(0,at-650-elapsed)));
-      this.practiceTimers.push(setTimeout(()=>this.stackMove(b.id,wave,pose,true),Math.max(0,at-elapsed)));
-    });
-    this.practiceTimers.push(setTimeout(()=>{
-      if(this.stack!==g || wave!==g.wave || g.frozenMs!==undefined)return;
-      if(moving){
-        settle(g);
-        if(g.stage==='winner')this.emitSound('podium');
-        else if(g.boards.some(b=>b.eliminatedAt===g.level))this.emitSound('reveal_drama');
-        else if(g.boards.some(b=>!b.out&&b.chain))this.emitSound('reveal_good');
-        else this.emitSound('lock_in');
-      }else beginWave(g,++this.wave);
-      if(g.stage!=='winner')this.scheduleStack(g);
-      this.broadcast();
-    },Math.max(0,end-elapsed)));
-  }
-
   private answersClosed = false;
   private recovering = false;
   private saveFailed = false;
@@ -263,13 +188,12 @@ export class GameEngine {
   setSaveFailed(value:boolean) { this.saveFailed = value; }
 
   pauseForOutage() {
-    if(this.stack && this.stack.frozenMs===undefined) return this.stackHost('pause',this.stack.wave);
     if (!this.paused && (this.phase === 'question' || this.phase === 'betting')) this.togglePause();
   }
 
   get clockRunning() { return this.timerEndsAt !== null; }
 
-  private onStateChange: (draftTeam?: string[], motion?:boolean) => void;
+  private onStateChange: (draftTeam?: string[]) => void;
 
   constructor(
     content: LoadedContent,
@@ -277,7 +201,7 @@ export class GameEngine {
     qrDataUrl: string,
     isCloudHosted: boolean,
     hostPin: string,
-    onStateChange: (draftTeam?: string[], motion?:boolean) => void,
+    onStateChange: (draftTeam?: string[]) => void,
     private readonly hostPractice=false
   ) {
     this.content = content;
@@ -322,7 +246,7 @@ export class GameEngine {
   ): { player: Player; isReconnect: boolean } {
     const cleanName = name.trim().slice(0, 18) || 'Guest';
 
-    if(this.phase==='lobby' && !this.stack){
+    if(this.phase==='lobby'){
       const bots=[...this.players.values()].filter(p=>p.simulated);
       const existing=[...this.players.values()].some(p=>p.token===existingToken || (!p.simulated && p.name.toLowerCase()===cleanName.toLowerCase()));
       const bot=bots.find(p=>p.name.toLowerCase()===cleanName.toLowerCase())
@@ -364,7 +288,7 @@ export class GameEngine {
   }
 
   fillSeats(enabled:boolean) {
-    if(this.phase!=='lobby' || this.stack || this.hostPractice)return;
+    if(this.phase!=='lobby' || this.hostPractice)return;
     if(enabled){
       for(const member of cast){
         if(this.players.size>=cast.length)break;
@@ -419,7 +343,6 @@ export class GameEngine {
     const p = this.players.get(playerId);
     if (!p) return;
     p.connected = false;
-    if(this.stack?.boards.some(b=>b.id===playerId && !b.out)) this.pauseForOutage();
     this.releasePhone(playerId);
     this.broadcast();
   }
@@ -529,7 +452,6 @@ export class GameEngine {
 
   restartToLobby(keepStandIns=false): void {
     if(!keepStandIns)this.removeStandIns();
-    this.stack=undefined;
     this.recovering = false;
     this.clearTimers();
     this.resetPauseState();
@@ -2088,7 +2010,6 @@ export class GameEngine {
       saveFailed:this.saveFailed,
       serverNow: Date.now(),
       stepId: this.stepId,
-      stack:this.stack,
       answersClosed:this.phase==='question' && this.answersClosed,
       preparing: this.pendingPhones !== null,
       timerEndsAt: this.timerEndsAt,
