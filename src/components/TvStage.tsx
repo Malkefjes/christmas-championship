@@ -382,6 +382,8 @@ export function TvStage({ state, connected, send }: TvStageProps) {
   const testButton=<button className="rounded-full border border-amber-200/50 px-3 py-2 text-sm font-bold text-amber-100"
     onClick={toggleTestMenu} title="Testmeny (Q)">Testmeny</button>;
   const simulatedCount=state.players.filter(p=>p.simulated).length;
+  const missingAnswers=state.phase==='question' && !state.answersClosed
+    ? state.players.filter(p=>!p.connected && !p.simulated && !p.hasSubmitted).map(p=>p.name) : [];
   const beforeTeams = state.config.enabledRounds[state.roundIndex+1]==='guess_price';
   const individualPodium = beforeTeams && state.phase==='podium';
   // Keyboard shortcuts for host (Space / ArrowRight = Next, P = Pause/Resume)
@@ -577,7 +579,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       {state.paused && (
         <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-[#040c0a]/80 backdrop-blur-md animate-pop-in">
           <div className="font-display text-6xl font-extrabold tracking-tight text-white">
-            {missingPhoto ? tr("Missing photo") : state.recovering ? tr("Show restored") : tr("Paused")}
+            {missingPhoto ? tr("Missing photo") : state.recovering ? tr("Show restored") : missingAnswers.length ? tr("Waiting for")+" "+missingAnswers.join(", ") : tr("Paused")}
           </div>
           {reviewButton}{testButton}
           {!state.tvSoloMode && !state.hostPractice && <div className="flex items-center gap-8">
@@ -605,7 +607,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
             className="gold-glow disabled:opacity-40 flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#f5d27e] to-[#d99b38] px-10 py-4 text-xl font-extrabold text-[#06110e] transition hover:brightness-110 active:scale-95"
           >
             <Play className="h-5 w-5" />
-            {tr("Resume")}
+            {tr(missingAnswers.length && !state.recovering?"Continue anyway":"Resume")}
           </button>
         </div>
       )}
@@ -707,24 +709,28 @@ export function TvStage({ state, connected, send }: TvStageProps) {
 /* =========================== ROUND INTRO =========================== */
 
 function ScoreRace({state}:{state:ServerStateSnapshot}) {
-  const {locale}=useLanguage();
+  const {locale,tr}=useLanguage();
   const {phase}=state;
   const players=state.priceTeams.length ? state.priceTeams.map(t=>({
     id:t.ids[0],name:t.name,score:t.points,hasSubmitted:t.locked,
     faces:t.ids.map(id=>state.players.find(p=>p.id===id)!.name)
   })).sort((a,b)=>b.score-a.score) : state.players.map(p=>({...p,faces:[p.name]}));
   const best=Math.max(0,...players.map(p=>p.score));
+  const leaders=players.filter(p=>p.score===best).length;
+  const ranked=leaders<players.length;
   const answering=phase==='question' || phase==='betting';
   // Keep each portrait mounted in a stable order as it moves to its new slot.
   const entrants=[...players].sort((a,b)=>a.id.localeCompare(b.id));
-  return <div className="score-race" aria-live="polite">
+  return <div className="score-race" aria-label={tr("Standings")} aria-live="polite">
     {entrants.map(p=>{
       const slot=players.findIndex(other=>other.id===p.id);
-      const leading=best>0 && p.score===best;
+      const rank=players.findIndex(other=>other.score===p.score)+1;
+      const leading=ranked && rank===1;
       return <div key={p.id} className="racer" data-leading={leading}
         data-locked={answering && p.hasSubmitted}
         style={{width:100/players.length+'%', transform:'translateX('+slot*100+'%)', zIndex:players.length-slot}}>
-        <div className="race-face">{p.faces.map(name=><Portrait key={name} name={name} size="2.85em"/>)}</div>
+        {leading && <span className="race-lead">{tr(leaders===1?'In the lead':'Joint leaders')}</span>}
+        <div className="race-face">{ranked && <b className="race-place">#{rank}</b>}{p.faces.map(name=><Portrait key={name} name={name} size="2.85em"/>)}</div>
         <div className="race-stats">
           <strong>{p.name}</strong>
           <span className="font-mono-num">{p.score.toLocaleString(locale)}</span>

@@ -453,7 +453,6 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
       if (meta.playerId) {
         const stillConnected = Array.from(clients).some((c) => c.playerId === meta.playerId);
         if (!stillConnected) {
-          if (hotelKey && ![...clients].some(c=>c.playerId && !c.practice)) engine.pauseForOutage();
           engine.setPlayerDisconnected(meta.playerId);
         }
       }

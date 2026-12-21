@@ -9,7 +9,7 @@
 
 ## Styr tempoet
 
-Når tiden går ut eller alle har svart, låses svarene. Trykk **mellomrom** for å vise fasiten. Spillerne ser poengene på mobilen helt til du går videre. Etter familiearkivet viser du én plass om gangen med **mellomrom**. Velg **Gå til lagkampen** når dere er klare. Alle lag begynner på null. Klokken gir lagene to minutter per pris. Ved tilleggstid kan de fortsatt svare. Under priskampen viser første trykk budene, neste trykk fasiten. Du styrer også når vinneren skal vises. Unngå å trykke mens folk fortsatt svarer. **P** setter spillet på pause.
+Når tiden går ut eller alle har svart, låses svarene. Trykk **mellomrom** for å vise fasiten. Spillerne ser poengene på mobilen helt til du går videre. Etter familiearkivet viser du én plass om gangen med **mellomrom**. Velg **Gå til lagkampen** når dere er klare. Alle lag begynner på null. Klokken gir lagene to minutter per pris. Ved tilleggstid kan de fortsatt svare. Under priskampen viser første trykk budene, neste trykk fasiten. Du styrer også når vinneren skal vises. Unngå å trykke mens folk fortsatt svarer. **P** setter spillet på pause. Mister en spiller forbindelsen før svaret er låst, stopper klokken når serveren oppdager det. Vent på spilleren og trykk **Fortsett**, eller velg **Fortsett likevel**. Et låst svar beholdes, og spørsmålet fortsetter.
 
 ## Testmeny på TV-en
 

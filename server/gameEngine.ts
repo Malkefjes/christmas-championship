@@ -154,7 +154,7 @@ export class GameEngine {
   checkpoint() {
     if (this.hostPractice || this.tvSoloPlayerId || this.phase === 'lobby') return null;
     const remaining = this.timerEndsAt === null ? this.pausedRemainingMs
-      : Math.max(500, Math.min(this.timerDurationMs, this.timerEndsAt - Date.now()));
+      : Math.max(1, Math.min(this.timerDurationMs, this.timerEndsAt - Date.now()));
     return {
       version: 1, savedAt: Date.now(), preparing: !!this.pendingPhones, remaining,
       roster: [...this.players.values()].map(({token, isHost, connected, ...player}) => player),
@@ -326,6 +326,12 @@ export class GameEngine {
     const p = this.players.get(playerId);
     if (!p) return;
     p.connected = false;
+    // Pause before removing a missing phone from the readiness barrier.
+    // A locked answer is safe, and a disconnect must never reopen an expired window.
+    if (!p.simulated && !this.paused && this.phase==='question' && !this.answersClosed &&
+        !this.submissions.has(playerId) && (!this.timerEndsAt || Date.now()<this.timerEndsAt)) {
+      return this.togglePause();
+    }
     this.releasePhone(playerId);
     this.broadcast();
   }
@@ -480,11 +486,6 @@ export class GameEngine {
         this.paused = false;
         return this.broadcast();
       }
-      if (this.pendingPhones) {
-        this.pendingPhones = new Set([...this.players.values()]
-          .filter(p=>p.connected && !p.simulated && !this.submissions.has(p.id)).map(p=>p.id));
-        this.stepId++;
-      }
     }
     if (this.phase === 'suspense' || this.phase === 'countdown') return;
     if (this.phase === 'lobby' || this.phase === 'podium') return;
@@ -497,7 +498,7 @@ export class GameEngine {
       if ((this.phase === 'question' || this.phase === 'betting') && this.timerEndsAt !== null) {
         this.pausedRemainingMs = Math.min(
           this.timerDurationMs,
-          Math.max(500, this.timerEndsAt - Date.now())
+          Math.max(1, this.timerEndsAt - Date.now())
         );
         this.clearTimers();
       } else {
@@ -510,7 +511,13 @@ export class GameEngine {
     // Resume from pause
     if(this.currentQuestionRaw?.type==='guess_price') this.questionStartedAt=Date.now();
     this.paused = false;
-    if (this.pendingPhones) return this.waitForPhones();
+    if (this.pendingPhones) {
+      // Recheck all participating screens, including the one that just rejoined.
+      this.pendingPhones=new Set([...this.players.values()]
+        .filter(p=>p.connected && !p.simulated && !this.submissions.has(p.id)).map(p=>p.id));
+      this.stepId++;
+      return this.waitForPhones();
+    }
     const resumeMs = this.pausedRemainingMs;
     this.pausedRemainingMs = null;
 
@@ -531,11 +538,7 @@ export class GameEngine {
   }
 
   hostNext(): void {
-    if (this.recovering) return this.togglePause();
-    if (this.paused) {
-      this.paused = false;
-      this.pausedRemainingMs = null;
-    }
+    if (this.recovering || this.paused) return this.togglePause();
     if (this.phase === 'suspense') return this.evaluateAndReveal();
     if (this.phase === 'countdown') return this.nextMedal();
     if (this.phase === 'lobby') {
@@ -812,6 +815,8 @@ export class GameEngine {
     this.betBoard = null;
     this.revealData = null;
     const now = Date.now();
+    // A phone may have left after locking the previous answer, or during a reveal.
+    const missing=[...this.players.values()].some(p=>!p.connected && !p.simulated);
     if(q.type==='guess_price') {
       this.stepId++;
       this.graceMs = 0;
@@ -820,6 +825,7 @@ export class GameEngine {
       this.timerDurationMs=0;
       this.timerEndsAt=null;
       this.questionStartedAt=now;
+      if(missing)return this.togglePause();
       this.emitSound('question_start');
       this.schedulePractice();
       this.broadcast();
@@ -827,13 +833,13 @@ export class GameEngine {
     }
     if(q.type==='memory' && q.rapid) {
       this.step = 1;
-      return this.beginStep(8000);
+      return this.beginStep(8000,missing);
     }
     this.step = 0;
-    this.beginStep(q.type === 'song_blitz' ? 2000 : BASE_TIMERS_MS[roundType]);
+    this.beginStep(q.type === 'song_blitz' ? 2000 : BASE_TIMERS_MS[roundType],missing);
   }
 
-  private beginStep(ms: number): void {
+  private beginStep(ms: number, missing=false): void {
     const song = this.currentQuestionRaw?.type === 'song_blitz';
     const delay = song && !this.step ? ms : Math.round(ms * this.config.timerMultiplier);
     this.stepId++;
@@ -846,7 +852,13 @@ export class GameEngine {
     if (this.graceMs) {
       this.pendingPhones = new Set([...this.players.values()]
         .filter(p => p.connected && !p.simulated && !this.submissions.has(p.id)).map(p => p.id));
+      if(missing)return this.togglePause();
       return this.waitForPhones();
+    }
+    if(missing){
+      this.paused=true;
+      this.pausedRemainingMs=delay;
+      return this.broadcast();
     }
     this.openStep();
   }
