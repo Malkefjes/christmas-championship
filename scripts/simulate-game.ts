@@ -74,6 +74,12 @@ async function runSimulation() {
     const local='http://127.0.0.1:'+PORT+'/api/tv-family';
     const headers={'X-TV-Local':'1'};
     assert.equal((await fetch(local)).status,403);
+    assert.equal((await fetch(local+'/entrances')).status,403);
+    assert.equal((await fetch('http://'+phoneBase+'/api/tv-family/entrances',{headers:{...headers,cookie:invitation}})).status,404);
+    if(fs.existsSync('private-family/Entrances.json')){
+      const names=await (await fetch(local+'/entrances',{headers})).json();
+      assert.deepEqual(names,JSON.parse(fs.readFileSync('private-family/Entrances.json','utf8')));
+    }
     const desk=local.replace('tv-family','tv-review');
     assert.equal((await fetch(desk)).status,403);
     assert.equal((await fetch(desk,{headers})).status,200);

@@ -28,6 +28,7 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   const players=state.players.filter(p=>p.connected);
   // Hold the same running order when a phone replaces a stand-in.
   const [order,setOrder]=useState<string[]>([]);
+  const [entrances,setEntrances]=useState<Record<string,string>>({});
   const full=players.length===cast.length;
   const [started,setStarted]=useState(false);
   const [index,setIndex]=useState(-1);
@@ -43,10 +44,14 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   const called=useRef(false);
 
   useEffect(()=>{
+    const controller=new AbortController();
+    fetch('/api/tv-family/entrances',{headers:{'X-TV-Local':'1'},signal:controller.signal})
+      .then(r=>r.ok?r.json():{}).then(setEntrances).catch(()=>{});
     for(const src of ['/theatre.png','/players-a.png','/players-b.png','/julie-stage.png']){
       const image=new Image();
       image.src=src;
     }
+    return ()=>controller.abort();
   },[]);
   useEffect(()=>{
     elapsed.current=0;
@@ -130,7 +135,7 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
     {player && <div className="walk-on" key={player.id}>
       <div className="footlight"/>
       <div className="solo-star"><Contestant name={player.name}/></div>
-      <h2>{player.name}</h2>
+      <h2>{entrances[player.name] || player.name}</h2>
     </div>}
     {finished && <div className="company">
       <h1>{state.i18n['app.title']}</h1>

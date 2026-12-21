@@ -198,6 +198,13 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
       next();
     });
     installReview(app,loadedContent);
+    app.get('/api/tv-family/entrances',(_req,res)=>{
+      try {
+        const file=path.resolve('private-family','Entrances.json');
+        const names=JSON.parse(fs.readFileSync(file,'utf8'));
+        res.json(Object.fromEntries(cast.map(({name})=>[name,typeof names[name]==='string' ? names[name].trim() : name])));
+      } catch { res.json({}); }
+    });
   }
   if (hotelKey) app.get('/api/tv-family',async (_req,res)=>{
     const photos:Record<string,string>={};

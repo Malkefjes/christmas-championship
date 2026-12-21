@@ -17,7 +17,7 @@ Når tiden går ut eller alle har svart, låses svarene. Trykk **mellomrom** for
 
 **Godkjenn** lagrer valget. Skriv et notat og velg **Må justeres** for å samle endringene til senere. **Hopp over** lar punktet stå åpent. Velg **Alle** for å gå tilbake. Endret innhold merkes for ny gjennomgang ved neste innlasting etter omstart. Ved endringer i spillereglene bør verten åpne de relevante mobiltestene på nytt.
 
-Ta med hele **private-family** til Mac, også **Review.json**. Den filen inneholder vurderinger og notater. Den ligger utenfor GitHub. Bare aktive spill lagres i den separate gjenopprettingsfilen.
+Ta med hele **private-family** til Mac, også **Entrances.json** med fulle navn til presentasjonen og **Review.json** med vurderinger og notater. Begge ligger utenfor GitHub. Bare aktive spill lagres i den separate gjenopprettingsfilen.
 
 ## Testmeny på TV-en
 
