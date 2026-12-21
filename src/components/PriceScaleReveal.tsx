@@ -1,3 +1,4 @@
+import {useLanguage} from '../language';
 import type { PlayerRevealResult } from '../../shared/types';
 import { formatCurrency } from '../../shared/scoring';
 
@@ -12,6 +13,7 @@ export function PriceScaleReveal({
   currencySymbol,
   results,
 }: PriceScaleRevealProps) {
+  const {tr,locale}=useLanguage();
   const validGuesses = results.filter((r) => typeof r.priceGuess === 'number' && r.priceGuess > 0);
   const allValues = [actualPrice, ...validGuesses.map((r) => r.priceGuess!)];
   const minVal = Math.min(...allValues) * 0.72;
@@ -30,13 +32,8 @@ export function PriceScaleReveal({
   const sortedGuesses = [...validGuesses].sort((a, b) => a.priceGuess! - b.priceGuess!);
 
   return (
-    <div className="glass-panel rounded-3xl p-6">
-      <div className="mb-3 flex items-center justify-between text-xs font-semibold uppercase tracking-widest text-[#f0c46c]/80">
-        <span>Room Estimates vs. Actual Price</span>
-        <span>Logarithmic Scale</span>
-      </div>
-
-      <div className="relative my-4 h-44 w-full">
+    <div className="glass-panel rounded-3xl px-6 py-4">
+      <div className="relative my-2 h-32 w-full">
         {/* Horizontal golden track */}
         <div className="absolute top-1/2 left-3 right-3 h-2 -translate-y-1/2 rounded-full bg-white/10">
           <div
@@ -52,38 +49,18 @@ export function PriceScaleReveal({
         >
           <div className="flex flex-col items-center">
             <div className="mb-2 rounded-full border-2 border-[#06110e] bg-gradient-to-r from-[#f7d88b] to-[#d99b38] px-3.5 py-1 text-sm font-extrabold text-[#06110e] shadow-[0_0_25px_rgba(240,196,108,0.75)] whitespace-nowrap font-mono-num">
-              ACTUAL: {formatCurrency(actualPrice, currencySymbol)}
+              {tr("ACTUAL:")} {formatCurrency(actualPrice, currencySymbol, locale)}
             </div>
             <div className="h-14 w-1 rounded-full bg-[#f0c46c] shadow-[0_0_16px_#f0c46c]" />
           </div>
         </div>
 
-        {/* Player Markers staggered above/below */}
-        {sortedGuesses.map((r, idx) => {
-          const pct = toPct(r.priceGuess!);
-          const isTop = idx % 2 === 0;
-          return (
-            <div
-              key={r.playerId}
-              className="absolute z-10 -translate-x-1/2 transition-all duration-700"
-              style={{
-                left: `${pct}%`,
-                top: isTop ? '14%' : '62%',
-              }}
-            >
-              <div
-                className="flex items-center gap-1.5 rounded-full border bg-[#071712]/95 px-2.5 py-1 text-xs font-bold shadow-lg whitespace-nowrap"
-                style={{ borderColor: r.color }}
-              >
-                <span>{r.avatar}</span>
-                <span>{r.name}</span>
-                <span className="font-mono-num text-[#f0c46c]">
-                  {formatCurrency(r.priceGuess!, currencySymbol)}
-                </span>
-              </div>
-            </div>
-          );
-        })}
+        {/* Stack coincident estimates without hiding names in the ranked list below. */}
+        {sortedGuesses.map((r, idx) => (
+          <div key={r.playerId} title={r.name + ' · ' + formatCurrency(r.priceGuess!, currencySymbol, locale)}
+            className="absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-white"
+            style={{left:toPct(r.priceGuess!)+'%', top:(58+idx*5)+'%',backgroundColor:r.color}} />
+        ))}
       </div>
     </div>
   );

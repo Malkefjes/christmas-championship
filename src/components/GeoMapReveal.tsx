@@ -1,3 +1,4 @@
+import {useLanguage} from '../language';
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import type { PlayerRevealResult } from '../../shared/types';
@@ -17,6 +18,7 @@ export function GeoMapReveal({
   targetCountry,
   results,
 }: GeoMapRevealProps) {
+  const {tr}=useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -29,15 +31,28 @@ export function GeoMapReveal({
       worldCopyJump: true,
     }).setView([targetLat, targetLng], 4);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      subdomains: 'abcd',
-      maxZoom: 18,
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-    }).addTo(map);
+    const primaryLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 18,
+        attribution: tr("Tiles &copy; Esri"),
+      }
+    );
+
+    let switched = false;
+    primaryLayer.on('tileerror', () => {
+      if (switched) return;
+      switched = true;
+      map.removeLayer(primaryLayer);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap',
+      }).addTo(map);
+    });
+    primaryLayer.addTo(map);
 
     const boundsPoints: L.LatLngExpression[] = [[targetLat, targetLng]];
 
-    // Draw player pins & geodesic dashed lines
     for (const r of results) {
       if (r.lat === undefined || r.lng === undefined) continue;
       boundsPoints.push([r.lat, r.lng]);
@@ -50,7 +65,7 @@ export function GeoMapReveal({
         {
           color: r.color || '#f0c46c',
           weight: 3,
-          opacity: 0.85,
+          opacity: 0.9,
           dashArray: '8 8',
         }
       ).addTo(map);
@@ -58,20 +73,19 @@ export function GeoMapReveal({
       const icon = L.divIcon({
         className: 'custom-player-pin',
         html: `<div style="
-          display:flex;align-items:center;gap:5px;
+          display:flex;align-items:center;gap:6px;
           background:#071712;border:2px solid ${r.color || '#f0c46c'};
-          color:#f7f4ec;padding:3px 8px;border-radius:999px;
+          color:#f7f4ec;padding:4px 10px;border-radius:999px;
           font-weight:700;font-size:12px;white-space:nowrap;
           box-shadow:0 6px 18px rgba(0,0,0,0.55);
           transform:translate(-50%,-50%);
-        "><span>${r.avatar}</span><span>${escapeHtml(r.name)}</span></div>`,
+        "><span style="width:8px;height:8px;border-radius:999px;background:${r.color || '#f0c46c'};display:inline-block;"></span><span>${escapeHtml(r.name)}</span></div>`,
         iconSize: [0, 0],
       });
 
       L.marker([r.lat, r.lng], { icon }).addTo(map);
     }
 
-    // Target glowing gold star marker on top
     const targetIcon = L.divIcon({
       className: 'custom-target-pin',
       html: `<div style="
@@ -95,17 +109,26 @@ export function GeoMapReveal({
     });
     L.marker([targetLat, targetLng], { icon: targetIcon, zIndexOffset: 1000 }).addTo(map);
 
-    if (boundsPoints.length > 1) {
-      map.fitBounds(L.latLngBounds(boundsPoints), { padding: [55, 55], maxZoom: 6 });
-    } else {
-      map.setView([targetLat, targetLng], 5);
-    }
+    const fit = () => {
+      map.invalidateSize();
+      if (boundsPoints.length > 1) {
+        map.fitBounds(L.latLngBounds(boundsPoints), { padding: [63, 65], maxZoom: 17 });
+      } else {
+        map.setView([targetLat, targetLng], 5);
+      }
+    };
 
-    // Ensure proper layout inside flex container
-    const resizeTimer = setTimeout(() => map.invalidateSize(), 150);
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(el);
+
+    fit();
+    const t1 = setTimeout(fit, 150);
+    const t2 = setTimeout(fit, 480);
 
     return () => {
-      clearTimeout(resizeTimer);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      ro.disconnect();
       map.remove();
     };
   }, [targetLat, targetLng, targetTitle, targetCountry, results]);
@@ -113,7 +136,8 @@ export function GeoMapReveal({
   return (
     <div
       ref={containerRef}
-      className="h-full w-full overflow-hidden rounded-2xl border border-[#f0c46c]/30 shadow-2xl"
+      style={{ height: 'min(440px, 49vh)', width: '100%' }}
+      className="relative overflow-hidden rounded-2xl border border-[#f0c46c]/30 shadow-2xl"
     />
   );
 }

@@ -1,0 +1,700 @@
+{
+  "name": "The Christmas Championship",
+  "currencySymbol": "kr",
+  "song_blitz": [
+    {
+      "id": "sb-09",
+      "type": "song_blitz",
+      "category": "Christmas Songs",
+      "prompt": "Who sings this?",
+      "songTitle": "All I Want for Christmas Is You",
+      "artist": "Mariah Carey",
+      "year": 1994,
+      "options": [
+        "Mary Carey",
+        "Mariah Carey",
+        "Mariah Carrey",
+        "Jim Carrey"
+      ],
+      "correctIndex": 1,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "All I Want for Christmas Is You Mariah Carey"
+      }
+    },
+    {
+      "id": "sb-08",
+      "type": "song_blitz",
+      "category": "Christmas Songs",
+      "prompt": "Who sings this?",
+      "songTitle": "Last Christmas",
+      "artist": "Wham!",
+      "year": 1984,
+      "options": [
+        "Skam!",
+        "Bam!",
+        "Wham!",
+        "Wam!"
+      ],
+      "correctIndex": 2,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Last Christmas Wham"
+      }
+    },
+    {
+      "id": "sb-01",
+      "type": "song_blitz",
+      "category": "Christmas Songs",
+      "prompt": "Who sings this?",
+      "songTitle": "Santa Tell Me",
+      "artist": "Ariana Grande",
+      "year": 2014,
+      "options": [
+        "Ariana Grande",
+        "Ariana Gandhi",
+        "Ariana Grandi",
+        "Ariana Venti"
+      ],
+      "correctIndex": 0,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Santa Tell Me Ariana Grande"
+      }
+    },
+    {
+      "id": "sb-04",
+      "type": "song_blitz",
+      "category": "Christmas Songs",
+      "prompt": "Who sings this?",
+      "songTitle": "Mistletoe",
+      "artist": "Justin Bieber",
+      "year": 2011,
+      "options": [
+        "Justin Timberlake",
+        "Justin Beaver",
+        "Justin Biber",
+        "Justin Bieber"
+      ],
+      "correctIndex": 3,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Mistletoe Justin Bieber"
+      }
+    },
+    {
+      "id": "sb-05",
+      "type": "song_blitz",
+      "category": "Christmas Songs",
+      "prompt": "Who sings this?",
+      "songTitle": "Driving Home for Christmas",
+      "artist": "Chris Rea",
+      "year": 1986,
+      "options": [
+        "Chris Martin",
+        "Chris Rea",
+        "Chris Isaak",
+        "Chris de Burgh"
+      ],
+      "correctIndex": 1,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Driving Home for Christmas Chris Rea"
+      }
+    },
+    {
+      "id": "sb-03",
+      "type": "song_blitz",
+      "category": "Christmas Songs",
+      "prompt": "Who sings this?",
+      "songTitle": "Snowman",
+      "artist": "Sia",
+      "year": 2017,
+      "options": [
+        "SZA",
+        "Sia",
+        "Kia",
+        "Mia"
+      ],
+      "correctIndex": 1,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Snowman Sia Everyday Is Christmas"
+      }
+    },
+    {
+      "id": "sb-11",
+      "type": "song_blitz",
+      "category": "Christmas Songs",
+      "prompt": "Who sings this?",
+      "songTitle": "Feliz Navidad",
+      "artist": "José Feliciano",
+      "year": 1970,
+      "options": [
+        "José Mourinho",
+        "Julio Iglesias",
+        "José Feliciano",
+        "José Jalapeño"
+      ],
+      "correctIndex": 2,
+      "startSec": 0,
+      "audio": {
+        "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f3/d0/ba/f3d0ba5b-10d3-5c9c-1d08-c995412e0ff8/mzaf_9340026112499486674.plus.aac.p.m4a"
+      }
+    }
+  ],
+  "higher_lower": [
+    {
+      "type": "higher_lower",
+      "category": "Higher or Lower",
+      "prompt": "Who is older?",
+      "metricLabel": "Who is older?",
+      "left": {
+        "title": "Rihanna",
+        "subtitle": "Umbrella",
+        "value": 38,
+        "displayValue": "Born in 1988"
+      },
+      "right": {
+        "title": "Taylor Swift",
+        "subtitle": "Shake It Off",
+        "value": 37,
+        "displayValue": "Born in 1989"
+      },
+      "funFact": "",
+      "id": "duel-1"
+    },
+    {
+      "type": "higher_lower",
+      "id": "duel-2",
+      "prompt": "Same price. Which gets you more pizza?",
+      "category": "Higher or Lower",
+      "metricLabel": "Same price. Which gets you more pizza?",
+      "left": {
+        "title": "Two 30 cm pizzas",
+        "subtitle": "30 cm across each",
+        "value": 1413.7166941154069,
+        "displayValue": "1,414 cm²"
+      },
+      "right": {
+        "title": "One 45 cm pizza",
+        "subtitle": "45 cm across",
+        "value": 1590.4312808798327,
+        "displayValue": "1,590 cm²"
+      },
+      "funFact": ""
+    },
+    {
+      "type": "higher_lower",
+      "category": "Higher or Lower",
+      "prompt": "Which are there more of?",
+      "metricLabel": "Which are there more of?",
+      "left": {
+        "title": "UN member states",
+        "subtitle": "",
+        "value": 193,
+        "displayValue": "193"
+      },
+      "right": {
+        "title": "Episodes of Friends",
+        "subtitle": "All seasons",
+        "value": 236,
+        "displayValue": "236"
+      },
+      "funFact": "",
+      "id": "duel-3"
+    },
+    {
+      "type": "higher_lower",
+      "category": "Higher or Lower",
+      "prompt": "Which contains more pure alcohol?",
+      "metricLabel": "Which contains more pure alcohol?",
+      "left": {
+        "title": "Half a litre of beer",
+        "subtitle": "50 cl · 4.7%",
+        "value": 23.5,
+        "displayValue": "23.5 ml"
+      },
+      "right": {
+        "title": "A shot of vodka",
+        "subtitle": "4 cl · 40 %",
+        "value": 16,
+        "displayValue": "16 ml"
+      },
+      "funFact": "",
+      "id": "duel-4"
+    },
+    {
+      "type": "higher_lower",
+      "category": "Higher or Lower",
+      "prompt": "Which measures more metres?",
+      "metricLabel": "Which measures more metres?",
+      "left": {
+        "title": "Fløibanen upper station",
+        "subtitle": "Above sea level",
+        "value": 320,
+        "displayValue": "320 m"
+      },
+      "right": {
+        "title": "Eiffel Tower",
+        "subtitle": "Ground to antenna tip",
+        "value": 330,
+        "displayValue": "330 m"
+      },
+      "funFact": "",
+      "id": "duel-5"
+    },
+    {
+      "type": "higher_lower",
+      "category": "Higher or Lower",
+      "prompt": "When are you older?",
+      "metricLabel": "When are you older?",
+      "left": {
+        "title": "After one billion seconds",
+        "subtitle": "",
+        "value": 1000000000,
+        "displayValue": "31.7 years"
+      },
+      "right": {
+        "title": "On your 30th birthday",
+        "subtitle": "",
+        "value": 946728000,
+        "displayValue": "30 years"
+      },
+      "funFact": "",
+      "id": "duel-6"
+    },
+    {
+      "type": "higher_lower",
+      "category": "Higher or Lower",
+      "prompt": "Paper is 0.1 mm thick. Double the thickness 42 times. Which is longer?",
+      "metricLabel": "Paper is 0.1 mm thick. Double the thickness 42 times. Which is longer?",
+      "left": {
+        "title": "The paper stack",
+        "subtitle": "",
+        "value": 439804.651,
+        "displayValue": "439,805 km"
+      },
+      "right": {
+        "title": "Distance to the Moon",
+        "subtitle": "Average from Earth",
+        "value": 384400,
+        "displayValue": "384,400 km"
+      },
+      "funFact": "",
+      "id": "duel-7"
+    }
+  ],
+  "guess_price": [
+    {
+      "id": "number-1",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "BLÅVINGAD the turtle",
+      "description": "What does IKEA charge for the green 44 cm plush turtle?",
+      "unit": "kr",
+      "actualPrice": 129,
+      "minHint": 1,
+      "maxHint": 100000,
+      "locationOrBrand": "IKEA",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-5",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Marco non-iron shirt",
+      "description": "White, slim fit, 100% cotton. What is the regular price at MATCH before discounts?",
+      "unit": "kr",
+      "actualPrice": 999,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "MATCH · Mario Conti",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-7",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Malin has a flight to catch",
+      "description": "Her passport has expired. How much is a Norwegian emergency passport?",
+      "unit": "kr",
+      "actualPrice": 1320,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Politiet · 2026",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-9",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Rolex Submariner Date",
+      "description": "What did Bjerke list this 2020 Rolex Certified Pre-Owned steel watch for? 41 mm.",
+      "unit": "kr",
+      "actualPrice": 190000,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Urmaker Bjerke · 126610LN",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-6",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Silje casts on",
+      "description": "How much for ten 50 g balls of Peer Gynt yarn, before shipping?",
+      "unit": "kr",
+      "actualPrice": 590,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Norske Garn · Sandnes Garn",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-3",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Dom Pérignon Brut 2018",
+      "description": "The winner wants champagne. What does one 75 cl bottle cost?",
+      "unit": "kr",
+      "actualPrice": 2650,
+      "minHint": 1,
+      "maxHint": 100000,
+      "locationOrBrand": "Vinmonopolet",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-11",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Julie goes to a viewing",
+      "description": "One bedroom, 35 m² internal area, sixth floor, lift and balcony. What was the asking price before fees?",
+      "unit": "kr",
+      "actualPrice": 3390000,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Strandgaten 201 · Bergen",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-8",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "A room for the car",
+      "description": "Malin checks in at The Thief. What does parking cost for 24 hours?",
+      "unit": "kr",
+      "actualPrice": 525,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "The Thief · Oslo",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-13",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Kihlstrømpa the trotter",
+      "description": "The second most expensive horse sold for 360,000 kr. What was the winning bid for Kihlstrømpa, the top lot?",
+      "unit": "kr",
+      "actualPrice": 600000,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Klasseløpsauksjonen · 2023",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-10",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Dyson Airwrap i.d.",
+      "description": "What did Dyson Norway list the Plum/Copper set for in December 2026?",
+      "unit": "kr",
+      "actualPrice": 4099,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Dyson · Straight+Wavy",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-4",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Model 3 Performance",
+      "description": "What was Tesla Norway’s December 2026 base price before VAT, fees and options?",
+      "unit": "kr",
+      "actualPrice": 499990,
+      "minHint": 1,
+      "maxHint": 2000000,
+      "locationOrBrand": "Tesla Norway",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-12",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "Erling Haaland",
+      "description": "What transfer fee did VG report in Norwegian kroner, excluding wages and bonuses?",
+      "unit": "kr",
+      "actualPrice": 600000000,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Dortmund → Manchester City · 2022",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-2",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "An entire Bergen tram",
+      "description": "What did Bergen’s first 42-metre tram cost on delivery in 2015?",
+      "unit": "kr",
+      "actualPrice": 31000000,
+      "minHint": 1,
+      "maxHint": 1000000000,
+      "locationOrBrand": "Bergen · 2015",
+      "specs": [],
+      "funFact": ""
+    }
+  ],
+  "geoguessr": [
+    {
+      "id": "world-1",
+      "type": "geoguessr",
+      "title": "Colosseum, Rome",
+      "country": "Italy",
+      "lat": 41.8903,
+      "lng": 12.4922,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg"
+      }
+    },
+    {
+      "id": "world-2",
+      "type": "geoguessr",
+      "title": "Sydney Opera House",
+      "country": "Australia",
+      "lat": -33.85681,
+      "lng": 151.21514,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Sydney_opera_house_side_view.jpg/1280px-Sydney_opera_house_side_view.jpg"
+      }
+    },
+    {
+      "id": "world-3",
+      "type": "geoguessr",
+      "title": "Golden Gate Bridge, San Francisco",
+      "country": "USA",
+      "lat": 37.81972222,
+      "lng": -122.47861111,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/1280px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg"
+      }
+    },
+    {
+      "id": "world-4",
+      "type": "geoguessr",
+      "title": "Great Pyramid of Giza",
+      "country": "Egypt",
+      "lat": 29.97916667,
+      "lng": 31.13416667,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/1280px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg"
+      }
+    },
+    {
+      "id": "world-5",
+      "type": "geoguessr",
+      "title": "Burj Khalifa, Dubai",
+      "country": "UAE",
+      "lat": 25.1972,
+      "lng": 55.2742,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg/1280px-Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg"
+      }
+    }
+  ],
+  "memory": [
+    {
+      "type": "memory",
+      "id": "memory-1",
+      "style": "chat",
+      "heading": "Christmas at the hotel",
+      "rows": [
+        "Mum|Dinner at seven. Please be on time.",
+        "Jonas|Define “at seven”",
+        "Ida|Has anyone seen my black heels?",
+        "Dad|We’re in the bar.",
+        "Jonas|Found Dad. No sign of the heels."
+      ],
+      "prompt": "Who said they were in the bar?",
+      "options": [
+        "Ida",
+        "Mum",
+        "Dad",
+        "Jonas"
+      ],
+      "correctIndex": 2,
+      "highlight": 3
+    },
+    {
+      "type": "memory",
+      "id": "memory-2",
+      "style": "ticket",
+      "heading": "NORD AIR",
+      "rows": [
+        "Bergen|Tromsø",
+        "Flight|ND 2412",
+        "Gate|B17",
+        "Seat|14C",
+        "Boarding|18:45"
+      ],
+      "prompt": "They’ve just changed your seat. What was the old one?",
+      "options": [
+        "14C",
+        "17B",
+        "14A",
+        "12C"
+      ],
+      "correctIndex": 0,
+      "highlight": 3
+    },
+    {
+      "type": "memory",
+      "id": "memory-3",
+      "style": "receipt",
+      "heading": "Fjellstua",
+      "rows": [
+        "2 × Gløgg|178 kr",
+        "1 × Aquavit|129 kr",
+        "3 × Waffles|225 kr",
+        "1 × Coffee|49 kr",
+        "1 × Lost key card|250 kr"
+      ],
+      "prompt": "What cost more than the three waffles put together?",
+      "options": [
+        "The gløgg",
+        "The key card",
+        "The aquavit",
+        "The coffee"
+      ],
+      "correctIndex": 1,
+      "highlight": 4
+    },
+    {
+      "type": "memory",
+      "id": "memory-4",
+      "style": "board",
+      "heading": "Lost property",
+      "rows": [
+        "204|One ski boot",
+        "311|Black tie",
+        "404|Wedding ring",
+        "512|Inflatable flamingo",
+        "606|Dentures"
+      ],
+      "prompt": "Which room lost a wedding ring?",
+      "options": [
+        "512",
+        "606",
+        "311",
+        "404"
+      ],
+      "correctIndex": 3,
+      "highlight": 2
+    },
+    {
+      "type": "memory",
+      "id": "memory-5",
+      "style": "bags",
+      "heading": "Baggage claim",
+      "rows": [
+        "OSL|#ae273c",
+        "TOS|#007463",
+        "TRD|#d89724",
+        "BGO|#394890",
+        "SVG|#7e3b70"
+      ],
+      "prompt": "Which bag was headed for Trondheim (TRD)?",
+      "options": [
+        "Purple",
+        "Yellow",
+        "Red",
+        "Blue"
+      ],
+      "correctIndex": 1,
+      "highlight": 2
+    }
+  ],
+  "mystery": [
+    {
+      "type": "mystery",
+      "id": "final-1",
+      "category": "Name the film",
+      "answers": [
+        "Titanic",
+        "Titanic 1997"
+      ],
+      "clues": [
+        "An elderly passenger tells a group of treasure hunters about a man she met on a trip.",
+        "A very expensive piece of jewellery goes missing.",
+        "A man wins his ticket in a poker game.",
+        "Jack and Rose meet on a ship with an iceberg problem."
+      ]
+    },
+    {
+      "type": "mystery",
+      "id": "final-2",
+      "category": "Name the Norwegian city",
+      "answers": [
+        "Bergen",
+        "Bergen Norway"
+      ],
+      "clues": [
+        "I was the start of a seven-hour train journey broadcast on Norwegian TV in 2009.",
+        "You can ride the Fløibanen from the city centre up a mountain.",
+        "My old harbour has a row of colourful wooden buildings called Bryggen.",
+        "My name starts with B. My football team is Brann."
+      ]
+    },
+    {
+      "type": "mystery",
+      "id": "final-3",
+      "category": "Name the song",
+      "answers": [
+        "Last Christmas",
+        "Wham Last Christmas",
+        "Last Christmas Wham",
+        "Last Christmas by Wham",
+        "Last Xmas",
+        "Last Christmas George Michael"
+      ],
+      "clues": [
+        "The singer gave an ex a present and regretted it almost immediately.",
+        "The original recording waited 39 years for its first UK Christmas number one.",
+        "In the music video, a group of friends spends Christmas at a ski chalet.",
+        "The singer gave someone their heart on this holiday. The very next day, things went badly."
+      ]
+    }
+  ],
+  "timeline": [],
+  "callout": [],
+  "bet_room": []
+}

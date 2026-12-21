@@ -1,0 +1,702 @@
+{
+  "name": "Julemesterskapet",
+  "currencySymbol": "kr",
+  "song_blitz": [
+    {
+      "id": "sb-09",
+      "type": "song_blitz",
+      "category": "Julelåter",
+      "prompt": "Hvem synger?",
+      "songTitle": "All I Want for Christmas Is You",
+      "artist": "Mariah Carey",
+      "year": 1994,
+      "options": [
+        "Mary Carey",
+        "Mariah Carey",
+        "Mariah Carrey",
+        "Jim Carrey"
+      ],
+      "correctIndex": 1,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "All I Want for Christmas Is You Mariah Carey"
+      }
+    },
+    {
+      "id": "sb-08",
+      "type": "song_blitz",
+      "category": "Julelåter",
+      "prompt": "Hvem synger?",
+      "songTitle": "Last Christmas",
+      "artist": "Wham!",
+      "year": 1984,
+      "options": [
+        "Skam!",
+        "Bam!",
+        "Wham!",
+        "Wam!"
+      ],
+      "correctIndex": 2,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Last Christmas Wham"
+      }
+    },
+    {
+      "id": "sb-01",
+      "type": "song_blitz",
+      "category": "Julelåter",
+      "prompt": "Hvem synger?",
+      "songTitle": "Santa Tell Me",
+      "artist": "Ariana Grande",
+      "year": 2014,
+      "options": [
+        "Ariana Grande",
+        "Ariana Gandhi",
+        "Ariana Grandi",
+        "Ariana Venti"
+      ],
+      "correctIndex": 0,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Santa Tell Me Ariana Grande"
+      }
+    },
+    {
+      "id": "sb-04",
+      "type": "song_blitz",
+      "category": "Julelåter",
+      "prompt": "Hvem synger?",
+      "songTitle": "Mistletoe",
+      "artist": "Justin Bieber",
+      "year": 2011,
+      "options": [
+        "Justin Timberlake",
+        "Justin Beaver",
+        "Justin Biber",
+        "Justin Bieber"
+      ],
+      "correctIndex": 3,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Mistletoe Justin Bieber"
+      }
+    },
+    {
+      "id": "sb-05",
+      "type": "song_blitz",
+      "category": "Julelåter",
+      "prompt": "Hvem synger?",
+      "songTitle": "Driving Home for Christmas",
+      "artist": "Chris Rea",
+      "year": 1986,
+      "options": [
+        "Chris Martin",
+        "Chris Rea",
+        "Chris Isaak",
+        "Chris de Burgh"
+      ],
+      "correctIndex": 1,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Driving Home for Christmas Chris Rea"
+      }
+    },
+    {
+      "id": "sb-03",
+      "type": "song_blitz",
+      "category": "Julelåter",
+      "prompt": "Hvem synger?",
+      "songTitle": "Snowman",
+      "artist": "Sia",
+      "year": 2017,
+      "options": [
+        "SZA",
+        "Sia",
+        "Kia",
+        "Mia"
+      ],
+      "correctIndex": 1,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Snowman Sia Everyday Is Christmas"
+      }
+    },
+    {
+      "id": "sb-11",
+      "type": "song_blitz",
+      "category": "Julelåter",
+      "prompt": "Hvem synger?",
+      "songTitle": "Feliz Navidad",
+      "artist": "José Feliciano",
+      "year": 1970,
+      "options": [
+        "José Mourinho",
+        "Julio Iglesias",
+        "José Feliciano",
+        "José Jalapeño"
+      ],
+      "correctIndex": 2,
+      "startSec": 0,
+      "audio": {
+        "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f3/d0/ba/f3d0ba5b-10d3-5c9c-1d08-c995412e0ff8/mzaf_9340026112499486674.plus.aac.p.m4a"
+      }
+    }
+  ],
+  "higher_lower": [
+    {
+      "type": "higher_lower",
+      "category": "Høyere eller lavere?",
+      "prompt": "Hvem er eldst?",
+      "metricLabel": "Hvem er eldst?",
+      "left": {
+        "title": "Rihanna",
+        "subtitle": "Umbrella",
+        "value": 38,
+        "displayValue": "Født i 1988"
+      },
+      "right": {
+        "title": "Taylor Swift",
+        "subtitle": "Shake It Off",
+        "value": 37,
+        "displayValue": "Født i 1989"
+      },
+      "funFact": "",
+      "id": "duel-1"
+    },
+    {
+      "type": "higher_lower",
+      "id": "duel-2",
+      "prompt": "Samme pris. Hva gir deg mest pizza?",
+      "category": "Høyere eller lavere?",
+      "metricLabel": "Samme pris. Hva gir deg mest pizza?",
+      "left": {
+        "title": "To pizzaer på 30 cm",
+        "subtitle": "30 cm i diameter hver",
+        "value": 1413.7166941154069,
+        "displayValue": "1 414 cm²"
+      },
+      "right": {
+        "title": "Én pizza på 45 cm",
+        "subtitle": "45 cm i diameter",
+        "value": 1590.4312808798327,
+        "displayValue": "1 590 cm²"
+      },
+      "funFact": ""
+    },
+    {
+      "type": "higher_lower",
+      "category": "Høyere eller lavere?",
+      "prompt": "Hva finnes det flest av?",
+      "metricLabel": "Hva finnes det flest av?",
+      "left": {
+        "title": "Medlemsland i FN",
+        "subtitle": "",
+        "value": 193,
+        "displayValue": "193"
+      },
+      "right": {
+        "title": "Episoder av Friends",
+        "subtitle": "Alle sesongene",
+        "value": 236,
+        "displayValue": "236"
+      },
+      "funFact": "",
+      "id": "duel-3"
+    },
+    {
+      "type": "higher_lower",
+      "category": "Høyere eller lavere?",
+      "prompt": "Hva inneholder mest ren alkohol?",
+      "metricLabel": "Hva inneholder mest ren alkohol?",
+      "left": {
+        "title": "En halvliter øl",
+        "subtitle": "50 cl · 4,7 %",
+        "value": 23.5,
+        "displayValue": "23,5 ml"
+      },
+      "right": {
+        "title": "En shot vodka",
+        "subtitle": "4 cl · 40 %",
+        "value": 16,
+        "displayValue": "16 ml"
+      },
+      "funFact": "",
+      "id": "duel-4"
+    },
+    {
+      "type": "higher_lower",
+      "category": "Høyere eller lavere?",
+      "prompt": "Hva er høyest i meter?",
+      "metricLabel": "Hva er høyest i meter?",
+      "left": {
+        "title": "Fløibanens øvre stasjon",
+        "subtitle": "Over havet",
+        "value": 320,
+        "displayValue": "320 m"
+      },
+      "right": {
+        "title": "Eiffeltårnet",
+        "subtitle": "Fra bakken til antennetoppen",
+        "value": 330,
+        "displayValue": "330 m"
+      },
+      "funFact": "",
+      "id": "duel-5"
+    },
+    {
+      "type": "higher_lower",
+      "category": "Høyere eller lavere?",
+      "prompt": "Når er du eldst?",
+      "metricLabel": "Når er du eldst?",
+      "left": {
+        "title": "Etter én milliard sekunder",
+        "subtitle": "",
+        "value": 1000000000,
+        "displayValue": "31,7 år"
+      },
+      "right": {
+        "title": "På 30-årsdagen",
+        "subtitle": "",
+        "value": 946728000,
+        "displayValue": "30 år"
+      },
+      "funFact": "",
+      "id": "duel-6"
+    },
+    {
+      "type": "higher_lower",
+      "category": "Høyere eller lavere?",
+      "prompt": "Et ark er 0,1 mm tykt. Du dobler tykkelsen 42 ganger. Hva er lengst?",
+      "metricLabel": "Et ark er 0,1 mm tykt. Du dobler tykkelsen 42 ganger. Hva er lengst?",
+      "left": {
+        "title": "Papirbunken",
+        "subtitle": "",
+        "value": 439804.651,
+        "displayValue": "439 805 km"
+      },
+      "right": {
+        "title": "Avstanden til månen",
+        "subtitle": "I snitt fra jorda",
+        "value": 384400,
+        "displayValue": "384 400 km"
+      },
+      "funFact": "",
+      "id": "duel-7"
+    }
+  ],
+  "guess_price": [
+    {
+      "id": "number-1",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Skilpadden BLÅVINGAD",
+      "description": "Hva koster den grønne kosebamsen på 44 cm hos IKEA?",
+      "unit": "kr",
+      "actualPrice": 129,
+      "minHint": 1,
+      "maxHint": 100000,
+      "locationOrBrand": "IKEA",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-5",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Marco strykefri skjorte",
+      "description": "Hvit, smal passform, 100 % bomull. Hva er ordinær pris hos MATCH, uten rabatt?",
+      "unit": "kr",
+      "actualPrice": 999,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "MATCH · Mario Conti",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-7",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Malin skal rekke flyet",
+      "description": "Passet har gått ut. Hva koster et norsk nødpass?",
+      "unit": "kr",
+      "actualPrice": 1320,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Politiet · 2026",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-9",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Rolex Submariner Date",
+      "description": "Hva var Bjerkes pris på denne brukte klokken fra 2020? Stål, 41 mm, Rolex Certified Pre-Owned.",
+      "unit": "kr",
+      "actualPrice": 190000,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Urmaker Bjerke · 126610LN",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-6",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Silje legger opp",
+      "description": "Hva koster ti nøster Peer Gynt på 50 gram hver, uten frakt?",
+      "unit": "kr",
+      "actualPrice": 590,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Norske Garn · Sandnes Garn",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-3",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Dom Pérignon Brut 2018",
+      "description": "Vinneren vil ha champagne. Hva koster én flaske på 75 cl?",
+      "unit": "kr",
+      "actualPrice": 2650,
+      "minHint": 1,
+      "maxHint": 100000,
+      "locationOrBrand": "Vinmonopolet",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-11",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Julie på visning",
+      "description": "Toroms på Nordnes, 35 m² BRA-i, 6. etasje, heis og balkong. Hva var prisantydningen uten omkostninger?",
+      "unit": "kr",
+      "actualPrice": 3390000,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Strandgaten 201 · Bergen",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-8",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Rom til bilen",
+      "description": "Malin sjekker inn på Tjuvholmen. Hva koster 24 timers parkering ved hotellet?",
+      "unit": "kr",
+      "actualPrice": 525,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "The Thief · Oslo",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-13",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Travhoppa Kihlstrømpa",
+      "description": "Den nest dyreste hesten gikk for 360 000 kr. Hva var tilslaget på Kihlstrømpa, kveldens dyreste?",
+      "unit": "kr",
+      "actualPrice": 600000,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Klasseløpsauksjonen · 2023",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-10",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Dyson Airwrap i.d.",
+      "description": "Hva var nettprisen hos Dyson Norge for settet i Plum/Copper i desember 2026?",
+      "unit": "kr",
+      "actualPrice": 4099,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Dyson · Straight+Wavy",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-4",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Model 3 Performance",
+      "description": "Hva var Teslas norske grunnpris i desember 2026, før moms, avgifter og ekstrautstyr?",
+      "unit": "kr",
+      "actualPrice": 499990,
+      "minHint": 1,
+      "maxHint": 2000000,
+      "locationOrBrand": "Tesla Norge",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-12",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "Erling Braut Haaland",
+      "description": "Hva oppga VG som overgangssum i norske kroner, uten lønn og bonuser?",
+      "unit": "kr",
+      "actualPrice": 600000000,
+      "minHint": 1,
+      "maxHint": 10000000000,
+      "locationOrBrand": "Dortmund → Manchester City · 2022",
+      "specs": [],
+      "funFact": ""
+    },
+    {
+      "id": "number-2",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "En hel bybanevogn",
+      "description": "Hva kostet Bergens første 42 meter lange bybanevogn da den ble levert i 2015?",
+      "unit": "kr",
+      "actualPrice": 31000000,
+      "minHint": 1,
+      "maxHint": 1000000000,
+      "locationOrBrand": "Bergen · 2015",
+      "specs": [],
+      "funFact": ""
+    }
+  ],
+  "geoguessr": [
+    {
+      "id": "world-1",
+      "type": "geoguessr",
+      "title": "Colosseum i Roma",
+      "country": "Italia",
+      "lat": 41.8903,
+      "lng": 12.4922,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg"
+      }
+    },
+    {
+      "id": "world-2",
+      "type": "geoguessr",
+      "title": "Operahuset i Sydney",
+      "country": "Australia",
+      "lat": -33.85681,
+      "lng": 151.21514,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Sydney_opera_house_side_view.jpg/1280px-Sydney_opera_house_side_view.jpg"
+      }
+    },
+    {
+      "id": "world-3",
+      "type": "geoguessr",
+      "title": "Golden Gate-broen i San Francisco",
+      "country": "USA",
+      "lat": 37.81972222,
+      "lng": -122.47861111,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/1280px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg"
+      }
+    },
+    {
+      "id": "world-4",
+      "type": "geoguessr",
+      "title": "Kheopspyramiden i Giza",
+      "country": "Egypt",
+      "lat": 29.97916667,
+      "lng": 31.13416667,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg/1280px-Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg"
+      }
+    },
+    {
+      "id": "world-5",
+      "type": "geoguessr",
+      "title": "Burj Khalifa i Dubai",
+      "country": "De forente arabiske emirater",
+      "lat": 25.1972,
+      "lng": 55.2742,
+      "funFact": "",
+      "media": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg/1280px-Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg"
+      }
+    }
+  ],
+  "memory": [
+    {
+      "type": "memory",
+      "id": "memory-1",
+      "style": "chat",
+      "heading": "Jul på hotellet",
+      "rows": [
+        "Mamma|Middag klokka sju. Kom presis!",
+        "Jonas|Definer «presis»",
+        "Ida|Har noen sett de svarte penskoene mine?",
+        "Pappa|Vi er i baren.",
+        "Jonas|Fant pappa. Ingen sko."
+      ],
+      "prompt": "Hvem skrev «Vi er i baren»?",
+      "options": [
+        "Ida",
+        "Mamma",
+        "Pappa",
+        "Jonas"
+      ],
+      "correctIndex": 2,
+      "highlight": 3
+    },
+    {
+      "type": "memory",
+      "id": "memory-2",
+      "style": "ticket",
+      "heading": "NORD AIR",
+      "rows": [
+        "Bergen|Tromsø",
+        "Fly|ND 2412",
+        "Gate|B17",
+        "Sete|14C",
+        "Ombordstigning|18.45"
+      ],
+      "prompt": "Du har fått nytt sete. Hvilket sete hadde du opprinnelig?",
+      "options": [
+        "14C",
+        "17B",
+        "14A",
+        "12C"
+      ],
+      "correctIndex": 0,
+      "highlight": 3
+    },
+    {
+      "type": "memory",
+      "id": "memory-3",
+      "style": "receipt",
+      "heading": "Fjellstua",
+      "rows": [
+        "2 × Gløgg|178 kr",
+        "1 × Akevitt|129 kr",
+        "3 × Vaffel|225 kr",
+        "1 × Kaffe|49 kr",
+        "1 × Mistet nøkkelkort|250 kr"
+      ],
+      "prompt": "Hva kostet mer enn de tre vaflene til sammen?",
+      "options": [
+        "Gløggen",
+        "Nøkkelkortet",
+        "Akevitten",
+        "Kaffen"
+      ],
+      "correctIndex": 1,
+      "highlight": 4
+    },
+    {
+      "type": "memory",
+      "id": "memory-4",
+      "style": "board",
+      "heading": "Hittegods",
+      "rows": [
+        "204|En skistøvel",
+        "311|Svart slips",
+        "404|Giftering",
+        "512|Oppblåsbar flamingo",
+        "606|Gebiss"
+      ],
+      "prompt": "Hvilket rom manglet en giftering?",
+      "options": [
+        "512",
+        "606",
+        "311",
+        "404"
+      ],
+      "correctIndex": 3,
+      "highlight": 2
+    },
+    {
+      "type": "memory",
+      "id": "memory-5",
+      "style": "bags",
+      "heading": "Bagasjeutlevering",
+      "rows": [
+        "OSL|#ae273c",
+        "TOS|#007463",
+        "TRD|#d89724",
+        "BGO|#394890",
+        "SVG|#7e3b70"
+      ],
+      "prompt": "Hvilken koffert skulle til Trondheim (TRD)?",
+      "options": [
+        "Lilla",
+        "Gul",
+        "Rød",
+        "Blå"
+      ],
+      "correctIndex": 1,
+      "highlight": 2
+    }
+  ],
+  "mystery": [
+    {
+      "type": "mystery",
+      "id": "final-1",
+      "category": "Hvilken film?",
+      "answers": [
+        "Titanic",
+        "Titanic 1997"
+      ],
+      "clues": [
+        "En eldre kvinne forteller noen skattejegere om en mann hun møtte på reise.",
+        "Et svindyrt smykke forsvinner.",
+        "En mann vinner billetten sin i poker.",
+        "Jack og Rose møtes på et skip som får trøbbel med et isfjell."
+      ]
+    },
+    {
+      "type": "mystery",
+      "id": "final-2",
+      "category": "Hvilken norsk by?",
+      "answers": [
+        "Bergen",
+        "Bergen Norway",
+        "Bergen Norge"
+      ],
+      "clues": [
+        "Her startet en sju timer lang togtur som ble sendt på NRK i 2009.",
+        "Her kan du ta Fløibanen fra sentrum og opp på fjellet.",
+        "Langs Bryggen står fargerike trehus på rekke og rad.",
+        "Byen begynner på B. Fotballaget heter Brann."
+      ]
+    },
+    {
+      "type": "mystery",
+      "id": "final-3",
+      "category": "Hvilken låt?",
+      "answers": [
+        "Last Christmas",
+        "Wham Last Christmas",
+        "Last Christmas Wham",
+        "Last Christmas by Wham",
+        "Last Xmas",
+        "Last Christmas George Michael",
+        "Last Christmas av Wham"
+      ],
+      "clues": [
+        "En gave til en eks viser seg å være en tabbe.",
+        "Det tok 39 år før låta toppet den britiske hitlista i juleuka.",
+        "I musikkvideoen feirer en vennegjeng jul på en fjellhytte.",
+        "Forrige jul ga sangeren bort hjertet sitt. Allerede neste dag gikk det galt."
+      ]
+    }
+  ],
+  "timeline": [],
+  "callout": [],
+  "bet_room": []
+}

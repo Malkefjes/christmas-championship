@@ -1,555 +1,280 @@
-import type { SoundCueType } from '../../shared/types';
+import type { RoundType, SoundCueType } from '../../shared/types';
 
-function midiToFreq(midi: number): number {
-  return 440 * Math.pow(2, (midi - 69) / 12);
-}
+const hz = (midi:number) => 440 * 2 ** ((midi - 69) / 12);
 
-/**
- * 8-bar (64 eighth-note steps) cozy 16-bit SNES Winter Lounge theme
- * Key: F Major · Tempo: 96 BPM · Warm resonant synth bass + dreamy Rhodes/bell lead + SPC700 echo
- */
-const SNES_BASS_STEPS: Array<number | null> = [
-  // Bar 1: Fmaj7
-  41, null, null, 48, 41, null, 43, null,
-  // Bar 2: Em7 -> A7
-  40, null, null, 47, 45, null, 43, null,
-  // Bar 3: Dm7
-  38, null, null, 45, 50, null, 48, null,
-  // Bar 4: Cm7 -> F7
-  36, null, null, 43, 41, null, 40, null,
-  // Bar 5: Bbmaj7
-  34, null, null, 41, 46, null, 45, null,
-  // Bar 6: Am7 -> Dm7
-  33, null, null, 40, 38, null, 45, null,
-  // Bar 7: Gm7
-  43, null, null, 38, 43, null, 45, null,
-  // Bar 8: C9sus4 -> C7 turnaround
-  36, null, null, 43, 46, null, 43, 40,
+// Lanterns on the water. Six eighth notes per bar, bass followed by the upper voicing.
+const harmony = [
+  [38,57,62,66,73], [37,57,61,64,69], [35,54,59,62,69], [33,55,61,64,71],
+  [31,55,59,62,69], [42,57,62,66,69], [40,55,59,64,67], [33,55,61,64,69],
+  [38,54,57,62,64], [42,57,61,66,69], [43,55,59,62,66], [40,55,59,62,64],
+  [35,54,59,62,69], [31,55,59,62,69], [33,55,61,64,71], [38,54,57,62,69],
 ];
-
-const SNES_PAD_CHORDS: number[][] = [
-  [53, 57, 60, 64], // Bar 1: Fmaj7
-  [52, 55, 59, 64], // Bar 2: Em7
-  [50, 53, 57, 60], // Bar 3: Dm7
-  [48, 53, 57, 62], // Bar 4: F6/C
-  [46, 53, 57, 62], // Bar 5: Bbmaj7
-  [45, 52, 55, 60], // Bar 6: Am7
-  [43, 50, 53, 57], // Bar 7: Gm7
-  [48, 53, 55, 58], // Bar 8: C9sus4
+const theme = [
+  [78,0,76,74,0,69],[73,0,76,81,0,0],[78,0,74,71,0,73],[76,0,0,0,0,69],
+  [71,0,74,79,0,78],[76,0,74,69,0,0],[67,71,74,76,0,74],[73,0,0,69,0,0],
+  [74,0,76,78,0,81],[85,0,81,78,0,76],[79,0,78,74,0,71],[76,0,0,0,0,0],
+  [78,0,76,74,0,69],[71,0,74,79,0,78],[76,0,73,69,0,73],[74,0,0,0,0,0],
 ];
+const tension = [[35,54,59,62,66],[31,55,59,62,66],[40,55,59,62,64],[42,54,58,61,64]];
+type Voice='keys'|'chime'|'bow'|'bass'|'sleigh';
+const partials:Record<Voice,number[][]>={
+  keys:[[1,1,1],[2,.32,.58],[3.01,.13,.35],[4.008,.06,.17]],
+  chime:[[1,1,1],[2.004,.25,.67],[3.994,.15,.5],[5.43,.11,.24]],
+  bow:[[.998,.45,1],[1.002,.45,1],[2,.17,1],[3,.07,1]],
+  bass:[[1,1,1],[2,.37,.7],[3,.14,.43]],
+  sleigh:[[1,.48,.6],[1.245,.54,.84],[1.846,.44,.9],[2.08,.25,1],[2.47,.33,.54]],
+};
 
-// Spacious, nostalgic SNES melody with room for the synth bass to breathe
-const SNES_LEAD_STEPS: Array<{ midi: number; len: number } | null> = [
-  // Bar 1 (Fmaj7)
-  { midi: 72, len: 2 }, null, { midi: 76, len: 2 }, null, { midi: 77, len: 3 }, null, null, { midi: 76, len: 1 },
-  // Bar 2 (Em7 -> A7)
-  { midi: 74, len: 2 }, null, { midi: 72, len: 2 }, null, { midi: 69, len: 3 }, null, null, null,
-  // Bar 3 (Dm7)
-  { midi: 69, len: 2 }, null, { midi: 72, len: 2 }, null, { midi: 74, len: 3 }, null, null, { midi: 72, len: 1 },
-  // Bar 4 (Cm7 -> F7)
-  { midi: 70, len: 2 }, null, { midi: 69, len: 2 }, null, { midi: 65, len: 3 }, null, null, null,
-  // Bar 5 (Bbmaj7)
-  { midi: 74, len: 2 }, null, { midi: 77, len: 2 }, null, { midi: 81, len: 3 }, null, null, { midi: 79, len: 1 },
-  // Bar 6 (Am7 -> Dm7)
-  { midi: 77, len: 2 }, null, { midi: 76, len: 2 }, null, { midi: 72, len: 3 }, null, null, null,
-  // Bar 7 (Gm7)
-  { midi: 70, len: 2 }, null, { midi: 72, len: 2 }, null, { midi: 74, len: 2 }, null, { midi: 77, len: 2 }, null,
-  // Bar 8 (C9sus4 -> C7)
-  { midi: 76, len: 3 }, null, null, { midi: 74, len: 2 }, null, { midi: 72, len: 3 }, null, null,
-];
-
-/**
- * Pure Web Audio API studio game-show soundboard + Chill 16-bit SNES Lobby Music Sequencer.
- */
 class SoundEngine {
-  private ctx: AudioContext | null = null;
-  private enabled = true;
-  private noiseBuffer: AudioBuffer | null = null;
+  private ctx?:AudioContext;
+  private master?:GainNode;
+  private room?:ConvolverNode;
+  private enabled=true;
+  private paused=false;
+  private wantsLobby=false;
+  private stopLobby?:()=>void;
+  private joinIndex=0;
+  private lobbyBus?:GainNode;
+  private entrances=new Map<string,Promise<ArrayBuffer|null>>();
 
-  private bgmWantPlaying = false;
-  private bgmMasterGain: GainNode | null = null;
-  private bgmSchedulerId: ReturnType<typeof setInterval> | null = null;
-  private bgmNextStepTime = 0;
-  private bgmStepIndex = 0;
-
-  unlock(): boolean {
-    if (typeof window === 'undefined') return false;
-    if (!this.ctx) {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return false;
-      this.ctx = new AudioCtx();
-      this.noiseBuffer = this.createNoiseBuffer(this.ctx);
+  preloadEntrance(name:string){
+    if(!this.entrances.has(name)){
+      this.entrances.set(name,fetch('/ringside/'+name.toLowerCase()+'.wav?v=david1')
+        .then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
+        .catch(()=>{this.entrances.delete(name);return null}));
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx
-        .resume()
-        .then(() => {
-          if (this.bgmWantPlaying && this.enabled) {
-            this.ensureBgmRunning();
-          }
-        })
-        .catch(() => {});
-    }
-    if (this.ctx.state === 'running' && this.bgmWantPlaying && this.enabled) {
-      this.ensureBgmRunning();
-    }
-    return this.ctx.state === 'running';
+    return this.entrances.get(name)!;
   }
 
-  isUnlocked(): boolean {
-    return !!this.ctx && this.ctx.state === 'running';
-  }
+  announce(name:string){
+    const ctx=this.ctx;
+    if(!ctx || !this.enabled)return;
+    let stopped=false;
+    const voice=ctx.createBufferSource();
+    const level=ctx.createGain();
+    // Give the call chest resonance without changing its pitch or pace.
+    const body=ctx.createBiquadFilter();
+    body.type='peaking';
+    body.frequency.value=155;
+    body.Q.value=.86;
+    body.gain.value=3.2;
+    level.gain.value=.8;
+    voice.connect(body).connect(level).connect(this.master!);
 
-  setEnabled(enabled: boolean): void {
-    this.enabled = enabled;
-    if (!enabled) {
-      this.pauseBgmOutput();
-    } else if (this.bgmWantPlaying && this.ctx?.state === 'running') {
-      this.ensureBgmRunning();
+    // Keep the first consonant dry, then let a darker reflection reach the hall.
+    if(this.room){
+      const delay=ctx.createDelay(.1);
+      delay.delayTime.value=.036;
+      const warmth=ctx.createBiquadFilter();
+      warmth.type='lowpass';
+      warmth.frequency.value=4100;
+      const send=ctx.createGain();
+      send.gain.value=1.95;
+      level.connect(delay).connect(warmth).connect(send).connect(this.room);
     }
-  }
 
-  startLobbyMusic(): void {
-    this.bgmWantPlaying = true;
-    if (!this.enabled) return;
-    if (this.ctx?.state === 'running') {
-      this.ensureBgmRunning();
+    const bed=this.lobbyBus;
+    const start=ctx.currentTime;
+    const duck=(amount:number)=>{
+      if(!bed || this.lobbyBus!==bed)return;
+      bed.gain.cancelScheduledValues(ctx.currentTime);
+      bed.gain.setTargetAtTime(amount,ctx.currentTime,.085);
+    };
+    this.preloadEntrance(name).then(bytes=>{
+      if(bytes && !stopped)return ctx.decodeAudioData(bytes.slice(0));
+    }).then(buffer=>{
+      if(!buffer || stopped || ctx.currentTime-start>.55)return;
+      duck(.29);
+      voice.buffer=buffer;
+      voice.start(Math.max(ctx.currentTime,start+.045));
+    }).catch(()=>this.entrances.delete(name));
+    return ()=>{
+      stopped=true;
+      if(voice.buffer)voice.stop();
+      level.disconnect();
+      duck(1);
+    };
+  }
+  private spectrum?:AnalyserNode;
+  private frequencies=new Uint8Array(512);
+
+  connectSong(audio:HTMLAudioElement) {
+    const ctx=this.ctx;
+    if(!ctx) return;
+    if(!this.spectrum){
+      this.spectrum=ctx.createAnalyser();
+      this.spectrum.fftSize=1024;
+      this.spectrum.smoothingTimeConstant=.72;
+      this.spectrum.maxDecibels=-14;
+      this.spectrum.connect(ctx.destination);
     }
+    ctx.createMediaElementSource(audio).connect(this.spectrum);
   }
 
-  stopLobbyMusic(): void {
-    this.bgmWantPlaying = false;
-    this.pauseBgmOutput();
+  readSong(){
+    if(!this.spectrum) return;
+    this.spectrum.getByteFrequencyData(this.frequencies);
+    return this.frequencies;
   }
 
-  private ensureBgmRunning(): void {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    if (this.bgmSchedulerId !== null) return;
-
-    const now = this.ctx.currentTime;
-    const master = this.ctx.createGain();
-    master.gain.setValueAtTime(0.0001, now);
-    master.gain.linearRampToValueAtTime(0.48, now + 0.8);
-
-    // Warm SPC700-style master low-pass warmth
-    const lpf = this.ctx.createBiquadFilter();
-    lpf.type = 'lowpass';
-    lpf.frequency.setValueAtTime(3800, now);
-
-    master.connect(lpf);
-    lpf.connect(this.ctx.destination);
-    this.bgmMasterGain = master;
-
-    this.bgmStepIndex = 0;
-    this.bgmNextStepTime = now + 0.1;
-
-    // Chill 96 BPM eighth-note step (~0.3125s per step)
-    const stepDurationSec = 60 / 96 / 2;
-
-    this.bgmSchedulerId = setInterval(() => {
-      if (!this.ctx || !this.bgmMasterGain || !this.enabled || !this.bgmWantPlaying) return;
-      while (this.bgmNextStepTime < this.ctx.currentTime + 0.22) {
-        this.scheduleSnesStep(this.bgmStepIndex, this.bgmNextStepTime, stepDurationSec);
-        this.bgmNextStepTime += stepDurationSec;
-        this.bgmStepIndex = (this.bgmStepIndex + 1) % 64;
+  unlock() {
+    if(!this.ctx){
+      const AudioCtx=window.AudioContext ?? (window as unknown as {webkitAudioContext:typeof AudioContext}).webkitAudioContext;
+      if(!AudioCtx) return false;
+      const ctx=this.ctx=new AudioCtx();
+      this.master=ctx.createGain();
+      const limiter=ctx.createDynamicsCompressor();
+      limiter.threshold.value=-13;
+      limiter.ratio.value=4;
+      this.master.connect(limiter).connect(ctx.destination);
+      // Short stereo hall, generated once on the TV.
+      const impulse=ctx.createBuffer(2,Math.round(ctx.sampleRate*1.9),ctx.sampleRate);
+      for(let c=0;c<2;c++){
+        const channel=impulse.getChannelData(c);
+        for(let i=0;i<channel.length;i++) channel[i]=(Math.random()*2-1)*(1-i/channel.length)**3;
       }
-    }, 50);
+      this.room=ctx.createConvolver();
+      this.room.buffer=impulse;
+      const wet=ctx.createGain();
+      wet.gain.value=.23;
+      this.room.connect(wet).connect(this.master);
+      this.master.gain.value=this.enabled?1:0;
+    }
+    if(!this.paused && this.ctx.state==='suspended') void this.ctx.resume().catch(()=>{});
+    if(this.wantsLobby) this.startLobbyMusic();
+    return true;
   }
 
-  private pauseBgmOutput(): void {
-    if (this.bgmSchedulerId !== null) {
-      clearInterval(this.bgmSchedulerId);
-      this.bgmSchedulerId = null;
-    }
-    if (this.bgmMasterGain && this.ctx) {
-      const gainNode = this.bgmMasterGain;
-      this.bgmMasterGain = null;
-      const now = this.ctx.currentTime;
-      try {
-        gainNode.gain.cancelScheduledValues(now);
-        gainNode.gain.setValueAtTime(Math.max(gainNode.gain.value, 0.0001), now);
-        gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
-        setTimeout(() => {
-          try {
-            gainNode.disconnect();
-          } catch {
-            // ignore
-          }
-        }, 460);
-      } catch {
-        // ignore
+  setPaused(value:boolean){
+    this.paused=value;
+    if(this.ctx) void (value?this.ctx.suspend():this.ctx.resume()).catch(()=>{});
+  }
+  setEnabled(value:boolean){
+    this.enabled=value;
+    if(this.master && this.ctx) this.master.gain.setTargetAtTime(value?1:0,this.ctx.currentTime,.03);
+    if(!value) {this.stopLobby?.();this.stopLobby=undefined;}
+    else if(this.wantsLobby) this.startLobbyMusic();
+  }
+
+  private bus(){
+    const bus=this.ctx!.createGain();
+    bus.connect(this.master!);
+    bus.connect(this.room!);
+    return bus;
+  }
+  private note(bus:AudioNode,voice:Voice,key:number,at:number,length:number,volume:number,pan=0){
+    const ctx=this.ctx!;
+    const channel=ctx.createStereoPanner();
+    channel.pan.value=pan;
+    channel.connect(bus);
+    for(const [multiple,level,tail] of partials[voice]){
+      const source=ctx.createOscillator(),env=ctx.createGain();
+      const end=at+length*tail;
+      const peak=volume*level;
+      source.frequency.value=hz(key)*multiple;
+      env.gain.setValueAtTime(0,at);
+      if(voice==='bow'){
+        env.gain.linearRampToValueAtTime(peak,at+length*.34);
+        env.gain.linearRampToValueAtTime(peak*.78,at+length*.69);
+        env.gain.linearRampToValueAtTime(0,end);
+      } else {
+        env.gain.linearRampToValueAtTime(peak,at+Math.min(.008,length*tail*.15));
+        env.gain.exponentialRampToValueAtTime(.00001,end);
       }
+      source.connect(env).connect(channel);
+      source.start(at);source.stop(end+.01);
     }
   }
 
-  private scheduleSnesStep(step: number, time: number, stepDur: number): void {
-    if (!this.ctx || !this.bgmMasterGain) return;
-    const dest = this.bgmMasterGain;
-    const beatPos = step % 8;
-
-    // 1. Signature Lush Resonant Synth Bass (Sawtooth + Sub-Triangle with plucky LPF sweep!)
-    const bassMidi = SNES_BASS_STEPS[step];
-    if (bassMidi !== null) {
-      const nextStepIsRest = SNES_BASS_STEPS[(step + 1) % 64] === null;
-      const dur = nextStepIsRest ? stepDur * 1.85 : stepDur * 0.95;
-      this.scheduleSynthBass(midiToFreq(bassMidi), time, dur, dest);
-    }
-
-    // 2. Warm Sustained Rhodes/Pad Chords on beat 1 of each bar
-    if (beatPos === 0) {
-      const bar = Math.floor(step / 8);
-      const chord = SNES_PAD_CHORDS[bar % SNES_PAD_CHORDS.length];
-      chord.forEach((midi, idx) => {
-        // Subtle strum stagger for lush retro electric piano feel
-        this.scheduleWarmPadNote(midiToFreq(midi), time + idx * 0.018, stepDur * 7.6, dest);
-      });
-    }
-
-    // 3. Dreamy SNES Bell/Flute Lead + subtle SPC700 Echo repeat
-    const lead = SNES_LEAD_STEPS[step];
-    if (lead !== null) {
-      const freq = midiToFreq(lead.midi);
-      const dur = stepDur * (lead.len * 0.9);
-      this.scheduleLeadBell(freq, time, dur, 0.13, dest);
-      // Classic SNES SPC700 delayed echo tap (3/4 beat later, softer)
-      this.scheduleLeadBell(freq, time + stepDur * 1.5, dur * 0.75, 0.04, dest);
-    }
-
-    // 4. Chill Lo-Fi 16-bit Groove Percussion
-    if (beatPos === 0 || beatPos === 5) {
-      this.bgmKick(time, dest);
-    }
-    if (beatPos === 2 || beatPos === 6) {
-      // Soft brushed retro snare
-      this.bgmNoiseHit(time, 0.075, 1900, 0.042, dest);
-    } else if (beatPos % 2 === 1) {
-      // Whisper-soft sleigh shaker
-      this.bgmNoiseHit(time, 0.028, 5600, 0.018, dest);
-    }
+  private score(mode:'travel'|'lobby'|'podium'|'suspense'|'countdown'|RoundType,offset=0){
+    if(!this.ctx || !this.enabled) return;
+    const ctx=this.ctx,bus=this.bus();
+    if(mode==='lobby')this.lobbyBus=bus;
+    const bright=mode==='lobby'||mode==='podium';
+    const build=mode==='suspense'||mode==='countdown';
+    const urgent=mode==='mystery'||mode==='travel'||build;
+    const eighth=mode==='travel'?.205:mode==='suspense'?.25:mode==='countdown'?.265:urgent?.24:bright?.29:.36;
+    let tick=0,next=ctx.currentTime+.04;
+    const schedule=()=>{
+      if(next<ctx.currentTime-.2) next=ctx.currentTime+.04;
+      while(next<ctx.currentTime+.21){
+        const bar=Math.floor(tick/6),i=tick%6;
+        const measure=(bar+offset)%16;
+        const chord=mode==='travel'?harmony[(bar*2+offset)%16]:urgent?tension[bar%4]:harmony[measure];
+        const at=next;
+        if(!i){
+          chord.slice(1).forEach((n,j)=>this.note(bus,'bow',n,at+.025*j,eighth*7.5,bright?.042:.023,(j-1.5)*.35));
+        }
+        if(i===0||i===3) this.note(bus,'bass',chord[0]+(i?12:0),at,1.6,bright?.115:.07);
+        const pattern=mode==='memory'?[4,0,2,3,0,1]:mode==='geoguessr'?[1,2,0,4,0,3]:[1,0,3,2,0,4];
+        const degree=pattern[i];
+        if(degree) this.note(bus,'keys',chord[degree],at,1.45,bright?.065:.045,i%2?.35:-.35);
+        if(bright){
+          const lead=theme[measure][i];
+          const variation=Math.floor(bar/16)%3;
+          if(lead && (variation!==1 || i%3===0)){
+            this.note(bus,variation===1?'keys':'chime',lead-(variation===1?12:0),at,1.95,.076,.14);
+            if(variation===2 || mode==='podium') this.note(bus,'keys',lead-12,at+.02,1.6,.078,-.28);
+          }
+          if(i===0 || i===3 || (i===5 && bar%2===1)){
+            this.note(bus,'sleigh',102,at,.37,.026,-.42);
+            this.note(bus,'sleigh',103,at+.046,.23,.018,.42);
+          }
+        } else if(urgent) {
+          this.note(bus,'keys',chord[1+i%4]+12,at,.59,build?.07:.029);
+          if(build && bar>0) this.note(bus,'sleigh',96,at+eighth/2,.18,.023);
+        } else if(i===5 && bar%2===1) this.note(bus,'chime',chord[3]+12,at,2,.033,.32);
+        next+=eighth;
+        tick++;
+      }
+    };
+    schedule();
+    const id=setInterval(schedule,70);
+    return ()=>{
+      clearInterval(id);
+      if(this.lobbyBus===bus)this.lobbyBus=undefined;
+      bus.gain.setTargetAtTime(0,ctx.currentTime,.075);
+      setTimeout(()=>bus.disconnect(),530);
+    };
   }
 
-  /**
-   * Warm 16-bit analog-style resonant synth bass:
-   * - Rich sawtooth oscillator + clean triangle sub-layer
-   * - Resonant low-pass filter envelope sweeping 980Hz -> 210Hz for juicy groove
-   */
-  private scheduleSynthBass(
-    freq: number,
-    startTime: number,
-    duration: number,
-    dest: AudioNode
-  ): void {
-    if (!this.ctx) return;
-
-    const saw = this.ctx.createOscillator();
-    const sub = this.ctx.createOscillator();
-    saw.type = 'sawtooth';
-    sub.type = 'triangle';
-    saw.frequency.setValueAtTime(freq, startTime);
-    sub.frequency.setValueAtTime(freq, startTime);
-
-    const sawGain = this.ctx.createGain();
-    const subGain = this.ctx.createGain();
-    sawGain.gain.setValueAtTime(0.65, startTime);
-    subGain.gain.setValueAtTime(0.55, startTime);
-
-    // Resonant low-pass filter sweep ("bwow" synth bass pluck)
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.Q.setValueAtTime(3.6, startTime);
-    filter.frequency.setValueAtTime(980, startTime);
-    filter.frequency.exponentialRampToValueAtTime(220, startTime + Math.min(0.24, duration * 0.7));
-
-    const amp = this.ctx.createGain();
-    amp.gain.setValueAtTime(0.0001, startTime);
-    amp.gain.linearRampToValueAtTime(0.32, startTime + 0.014);
-    amp.gain.exponentialRampToValueAtTime(0.22, startTime + duration * 0.55);
-    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    saw.connect(sawGain);
-    sub.connect(subGain);
-    sawGain.connect(filter);
-    subGain.connect(filter);
-    filter.connect(amp);
-    amp.connect(dest);
-
-    saw.start(startTime);
-    sub.start(startTime);
-    saw.stop(startTime + duration + 0.02);
-    sub.stop(startTime + duration + 0.02);
+  startLobbyMusic(){
+    this.wantsLobby=true;
+    this.stopLobby??=this.score('lobby');
   }
-
-  private scheduleWarmPadNote(
-    freq: number,
-    startTime: number,
-    duration: number,
-    dest: AudioNode
-  ): void {
-    if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, startTime);
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1350, startTime);
-
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(0.055, startTime + 0.09);
-    gain.gain.exponentialRampToValueAtTime(0.028, startTime + duration * 0.7);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(dest);
-
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.03);
+  stopLobbyMusic(){
+    this.wantsLobby=false;
+    this.stopLobby?.();
+    this.stopLobby=undefined;
   }
-
-  private scheduleLeadBell(
-    freq: number,
-    startTime: number,
-    duration: number,
-    peakGain: number,
-    dest: AudioNode
-  ): void {
-    if (!this.ctx) return;
-    const body = this.ctx.createOscillator();
-    const sparkle = this.ctx.createOscillator();
-    body.type = 'triangle';
-    sparkle.type = 'sine';
-    body.frequency.setValueAtTime(freq, startTime);
-    sparkle.frequency.setValueAtTime(freq * 2, startTime);
-
-    const bodyGain = this.ctx.createGain();
-    bodyGain.gain.setValueAtTime(0.0001, startTime);
-    bodyGain.gain.linearRampToValueAtTime(peakGain, startTime + 0.018);
-    bodyGain.gain.exponentialRampToValueAtTime(peakGain * 0.55, startTime + duration * 0.5);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    const sparkleGain = this.ctx.createGain();
-    sparkleGain.gain.setValueAtTime(0.0001, startTime);
-    sparkleGain.gain.linearRampToValueAtTime(peakGain * 0.28, startTime + 0.01);
-    sparkleGain.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.min(0.22, duration));
-
-    body.connect(bodyGain);
-    sparkle.connect(sparkleGain);
-    bodyGain.connect(dest);
-    sparkleGain.connect(dest);
-
-    body.start(startTime);
-    sparkle.start(startTime);
-    body.stop(startTime + duration + 0.03);
-    sparkle.stop(startTime + duration + 0.03);
+  thinkingMusic(mode:Parameters<SoundEngine['score']>[0],question=0){
+    return this.score(mode,(question*3)%16);
   }
-
-  private bgmKick(startTime: number, dest: AudioNode): void {
-    if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(125, startTime);
-    osc.frequency.exponentialRampToValueAtTime(44, startTime + 0.11);
-
-    gain.gain.setValueAtTime(0.24, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.13);
-
-    osc.connect(gain);
-    gain.connect(dest);
-    osc.start(startTime);
-    osc.stop(startTime + 0.14);
+  playTick(urgent=false){
+    if(this.enabled && this.ctx && !this.paused) this.note(this.master!,'keys',urgent?78:74,this.ctx.currentTime,.26,.055);
   }
-
-  private bgmNoiseHit(
-    startTime: number,
-    duration: number,
-    bandpassHz: number,
-    peakGain: number,
-    dest: AudioNode
-  ): void {
-    if (!this.ctx || !this.noiseBuffer) return;
-    const src = this.ctx.createBufferSource();
-    src.buffer = this.noiseBuffer;
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(bandpassHz, startTime);
-    filter.Q.setValueAtTime(1.5, startTime);
-
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(peakGain, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(dest);
-    src.start(startTime);
-    src.stop(startTime + duration + 0.01);
-  }
-
-  private createNoiseBuffer(ctx: AudioContext): AudioBuffer {
-    const length = Math.floor(ctx.sampleRate * 0.2);
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    return buffer;
-  }
-
-  /* ===================== STUDIO SFX CUES ===================== */
-
-  playCue(cue: SoundCueType): void {
-    if (!this.enabled) return;
-    if (!this.ctx) this.unlock();
-    if (!this.ctx || this.ctx.state !== 'running') return;
-
-    switch (cue) {
-      case 'join':
-        this.playJoin();
-        break;
-      case 'round_start':
-        this.playRoundStart();
-        break;
-      case 'question_start':
-        this.playQuestionStart();
-        break;
-      case 'lock_in':
-        this.playLockIn();
-        break;
-      case 'bet_phase':
-        this.playBetPhase();
-        break;
-      case 'reveal_good':
-        this.playRevealGood();
-        break;
-      case 'reveal_drama':
-        this.playRevealDrama();
-        break;
-      case 'leaderboard':
-        this.playLeaderboard();
-        break;
-      case 'podium':
-        this.playPodium();
-        break;
-    }
-  }
-
-  playTick(urgent = false): void {
-    if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
-    const now = this.ctx.currentTime;
-    this.tone(urgent ? 980 : 660, now, 0.05, 'triangle', urgent ? 0.14 : 0.07);
-  }
-
-  private tone(
-    freq: number,
-    startTime: number,
-    duration: number,
-    type: OscillatorType = 'sine',
-    gainPeak = 0.15
-  ): void {
-    if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, startTime);
-
-    gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, startTime + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.02);
-  }
-
-  private playJoin(): void {
-    const t = this.ctx!.currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-      this.tone(f, t + i * 0.06, 0.24, 'triangle', 0.15);
+  playCue(cue:SoundCueType){
+    if(!this.enabled || !this.ctx || this.paused) return;
+    const now=this.ctx.currentTime;
+    const bus=this.bus();
+    const motif:Record<SoundCueType,number[]>={
+      join:[[74,78,81],[78,81,86],[81,86,90]][this.joinIndex%3],
+      round_start:[62,69,74,78,81,86],question_start:[69,74],lock_in:[81],
+      bet_phase:[66,69,74],reveal_good:[74,78,81,86],reveal_drama:[47,54,59,66],
+      leaderboard:[66,69,74,76,78],podium:[62,69,74,78,81,86,90,93]
+    };
+    if(cue==='join') this.joinIndex++;
+    const big=['podium','round_start','leaderboard'].includes(cue);
+    motif[cue].forEach((key,i)=>{
+      const at=now+i*(big?.115:.065);
+      this.note(bus,'chime',key,at,big?2.2:.87,cue==='lock_in'?.041:.085,i*.1-.28);
+      if(big) this.note(bus,'keys',key-12,at,2,.1);
     });
-  }
-
-  private playRoundStart(): void {
-    const t = this.ctx!.currentTime;
-    const notes = [261.63, 329.63, 392.0, 523.25, 659.25];
-    notes.forEach((f, i) => {
-      this.tone(f, t + i * 0.075, 0.45, 'sawtooth', 0.06);
-      this.tone(f * 2, t + i * 0.075, 0.35, 'triangle', 0.06);
-    });
-  }
-
-  private playQuestionStart(): void {
-    const t = this.ctx!.currentTime;
-    this.tone(440, t, 0.14, 'triangle', 0.12);
-    this.tone(587.33, t + 0.09, 0.26, 'triangle', 0.14);
-  }
-
-  private playLockIn(): void {
-    const t = this.ctx!.currentTime;
-    this.tone(880, t, 0.08, 'sine', 0.09);
-    this.tone(1174.66, t + 0.04, 0.12, 'triangle', 0.07);
-  }
-
-  private playBetPhase(): void {
-    const t = this.ctx!.currentTime;
-    [587.33, 739.99, 880, 1174.66].forEach((f, i) => {
-      this.tone(f, t + i * 0.06, 0.22, 'sine', 0.11);
-    });
-  }
-
-  private playRevealGood(): void {
-    const t = this.ctx!.currentTime;
-    [392.0, 493.88, 587.33, 783.99].forEach((f) => {
-      this.tone(f, t, 0.55, 'triangle', 0.09);
-    });
-    this.tone(987.77, t + 0.12, 0.5, 'sine', 0.08);
-  }
-
-  private playRevealDrama(): void {
-    const t = this.ctx!.currentTime;
-    for (let i = 0; i < 6; i++) {
-      this.tone(160 + i * 28, t + i * 0.06, 0.06, 'triangle', 0.08);
+    if(big || cue==='reveal_good') {
+      [38,57,62,66,73].forEach(key=>this.note(bus,'bow',key,now,big?2.8:1.15,.065));
+      this.note(bus,'sleigh',101,now+.1,.65,.04);
     }
-    const hit = t + 0.4;
-    [261.63, 329.63, 392.0, 523.25, 659.25].forEach((f) => {
-      this.tone(f, hit, 0.75, 'sawtooth', 0.055);
-      this.tone(f, hit, 0.75, 'triangle', 0.09);
-    });
-  }
-
-  private playLeaderboard(): void {
-    const t = this.ctx!.currentTime;
-    const seq = [392.0, 440.0, 523.25, 659.25];
-    seq.forEach((f, i) => {
-      this.tone(f, t + i * 0.08, 0.3, 'triangle', 0.11);
-    });
-  }
-
-  private playPodium(): void {
-    const t = this.ctx!.currentTime;
-    const fanfare = [
-      { f: 523.25, dt: 0, dur: 0.18 },
-      { f: 523.25, dt: 0.18, dur: 0.18 },
-      { f: 523.25, dt: 0.36, dur: 0.18 },
-      { f: 659.25, dt: 0.54, dur: 0.45 },
-      { f: 587.33, dt: 0.98, dur: 0.22 },
-      { f: 659.25, dt: 1.2, dur: 0.22 },
-      { f: 783.99, dt: 1.42, dur: 0.9 },
-    ];
-    for (const n of fanfare) {
-      this.tone(n.f, t + n.dt, n.dur, 'triangle', 0.14);
-      this.tone(n.f / 2, t + n.dt, n.dur, 'sawtooth', 0.05);
-    }
-    [523.25, 659.25, 783.99, 1046.5].forEach((f) => {
-      this.tone(f, t + 1.42, 1.1, 'sine', 0.08);
-    });
+    setTimeout(()=>bus.disconnect(),4100);
   }
 }
-
-export const soundEngine = new SoundEngine();
+export const soundEngine=new SoundEngine();

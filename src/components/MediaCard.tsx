@@ -10,7 +10,6 @@ interface MediaCardProps {
 
 export function MediaCard({
   mediaUrl,
-  fallbackIcon = '✨',
   fallbackSubtitle,
   alt,
   className = '',
@@ -35,13 +34,10 @@ export function MediaCard({
           className="h-full w-full object-cover transition-transform duration-700"
         />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
-          <div className="text-6xl drop-shadow-lg">{fallbackIcon}</div>
-          {fallbackSubtitle && (
-            <div className="font-display text-lg font-semibold tracking-wide text-[#f0c46c]/90">
-              {fallbackSubtitle}
-            </div>
-          )}
+        <div className="flex h-full w-full items-center justify-center p-6 text-center">
+          <div className="font-display text-xl font-semibold tracking-wide text-[#f0c46c]/90">
+            {fallbackSubtitle || alt}
+          </div>
         </div>
       )}
       <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />

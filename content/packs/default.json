@@ -1,5 +1,5 @@
 {
-  "name": "Christmas Championship — Classic Pack",
+  "name": "The Christmas Championship — Modern Holiday Edition",
   "currencySymbol": "€",
   "higher_lower": [
     {
@@ -15,8 +15,7 @@
         "displayValue": "2.1B streams",
         "media": {
           "wikiTitle": "All I Want for Christmas Is You",
-          "fallbackIcon": "🎤",
-          "fallbackSubtitle": "Mariah Carey · 1994"
+          "fallbackSubtitle": "Mariah Carey"
         }
       },
       "right": {
@@ -26,16 +25,15 @@
         "displayValue": "1.8B streams",
         "media": {
           "wikiTitle": "Last Christmas",
-          "fallbackIcon": "❄️",
-          "fallbackSubtitle": "Wham! · 1984"
+          "fallbackSubtitle": "Wham!"
         }
       },
-      "funFact": "Mariah Carey's classic became the first holiday song ever to cross 2 billion Spotify streams—and still earns millions in royalties every December."
+      "funFact": ""
     },
     {
       "id": "hl-02",
       "type": "higher_lower",
-      "category": "Holiday Cinema",
+      "category": "Christmas Movies",
       "prompt": "Which holiday movie has a HIGHER IMDb rating?",
       "metricLabel": "IMDb Rating",
       "left": {
@@ -45,8 +43,7 @@
         "displayValue": "7.7 / 10",
         "media": {
           "wikiTitle": "Home Alone",
-          "fallbackIcon": "🏠",
-          "fallbackSubtitle": "Home Alone · 1990"
+          "fallbackSubtitle": "Home Alone"
         }
       },
       "right": {
@@ -56,251 +53,343 @@
         "displayValue": "8.2 / 10",
         "media": {
           "wikiTitle": "Die Hard",
-          "fallbackIcon": "💥",
-          "fallbackSubtitle": "Die Hard · 1988"
+          "fallbackSubtitle": "Die Hard"
         }
       },
-      "funFact": "Yes, Die Hard takes place at a Christmas Eve office party—and holds an 8.2 IMDb score from nearly a million votes."
+      "funFact": ""
     },
     {
       "id": "hl-03",
       "type": "higher_lower",
-      "category": "Food Mythbusters",
-      "prompt": "Which has MORE calories per 100 grams?",
-      "metricLabel": "Calories / 100g",
+      "category": "Christmas Box Office",
+      "prompt": "Which holiday blockbuster earned MORE worldwide at the box office?",
+      "metricLabel": "Global Box Office",
       "left": {
-        "title": "Raw Almonds",
-        "subtitle": "Healthy snack",
-        "value": 579,
-        "displayValue": "579 kcal",
+        "title": "Elf",
+        "subtitle": "Will Ferrell (2003)",
+        "value": 228000000,
+        "displayValue": "$228 Million",
         "media": {
-          "wikiTitle": "Almond",
-          "fallbackIcon": "🌰",
-          "fallbackSubtitle": "Almonds"
+          "wikiTitle": "Elf (film)",
+          "fallbackSubtitle": "Elf (2003)"
         }
       },
       "right": {
-        "title": "Milk Chocolate",
-        "subtitle": "Sweet treat",
-        "value": 535,
-        "displayValue": "535 kcal",
+        "title": "How the Grinch Stole Christmas",
+        "subtitle": "Jim Carrey (2000)",
+        "value": 346000000,
+        "displayValue": "$346 Million",
         "media": {
-          "wikiTitle": "Milk chocolate",
-          "fallbackIcon": "🍫",
-          "fallbackSubtitle": "Milk Chocolate"
+          "wikiTitle": "How the Grinch Stole Christmas (2000 film)",
+          "fallbackSubtitle": "The Grinch (2000)"
         }
       },
-      "funFact": "Because almonds are packed with calorie-dense healthy fats, 100g of almonds actually beats 100g of milk chocolate by 44 calories!"
+      "funFact": ""
     },
     {
       "id": "hl-04",
       "type": "higher_lower",
-      "category": "World Landmarks",
-      "prompt": "Which Paris icon gets MORE annual visitors?",
-      "metricLabel": "Annual Visitors",
+      "category": "Modern Holiday Pop",
+      "prompt": "Which modern Christmas hit has MORE Spotify streams?",
+      "metricLabel": "Spotify Streams",
       "left": {
-        "title": "The Louvre Museum",
-        "subtitle": "Paris, France",
-        "value": 8900000,
-        "displayValue": "8.9M / year",
+        "title": "Santa Tell Me",
+        "subtitle": "Ariana Grande (2014)",
+        "value": 1200000000,
+        "displayValue": "1.2B streams",
         "media": {
-          "wikiTitle": "Louvre",
-          "fallbackIcon": "🖼️",
-          "fallbackSubtitle": "The Louvre"
+          "wikiTitle": "Santa Tell Me",
+          "fallbackSubtitle": "Ariana Grande"
         }
       },
       "right": {
-        "title": "The Eiffel Tower",
-        "subtitle": "Paris, France",
-        "value": 6300000,
-        "displayValue": "6.3M / year",
+        "title": "It's Beginning to Look a Lot Like Christmas",
+        "subtitle": "Michael Bublé (2011)",
+        "value": 1100000000,
+        "displayValue": "1.1B streams",
         "media": {
-          "wikiTitle": "Eiffel Tower",
-          "fallbackIcon": "🗼",
-          "fallbackSubtitle": "Eiffel Tower"
+          "wikiTitle": "Michael Bublé",
+          "fallbackSubtitle": "Michael Bublé"
         }
       },
-      "funFact": "The Louvre is the most visited museum on Earth—pulling in about 2.6 million more ticketed visitors a year than the Eiffel Tower!"
+      "funFact": ""
     },
     {
       "id": "hl-05",
       "type": "higher_lower",
-      "category": "History Twist",
-      "prompt": "Which famous company is OLDER (age in years)?",
-      "metricLabel": "Company Age",
+      "category": "Holiday Rom-Coms",
+      "prompt": "Which Christmas rom-com has a HIGHER IMDb rating?",
+      "metricLabel": "IMDb Rating",
       "left": {
-        "title": "Nintendo",
-        "subtitle": "Kyoto, Japan",
-        "value": 137,
-        "displayValue": "137 yrs (1889)",
+        "title": "Love Actually",
+        "subtitle": "2003 · Richard Curtis",
+        "value": 7.6,
+        "displayValue": "7.6 / 10",
         "media": {
-          "wikiTitle": "Nintendo",
-          "fallbackIcon": "🎮",
-          "fallbackSubtitle": "Nintendo"
+          "wikiTitle": "Love Actually",
+          "fallbackSubtitle": "Love Actually"
         }
       },
       "right": {
-        "title": "Ford Motor Company",
-        "subtitle": "Dearborn, Michigan",
-        "value": 123,
-        "displayValue": "123 yrs (1903)",
+        "title": "The Holiday",
+        "subtitle": "2006 · Nancy Meyers",
+        "value": 7.0,
+        "displayValue": "7.0 / 10",
         "media": {
-          "wikiTitle": "Ford Motor Company",
-          "fallbackIcon": "🚗",
-          "fallbackSubtitle": "Ford"
+          "wikiTitle": "The Holiday",
+          "fallbackSubtitle": "The Holiday"
         }
       },
-      "funFact": "Nintendo was founded in 1889 making handmade Japanese hanafuda playing cards—14 years before Henry Ford launched Ford Motor Company!"
+      "funFact": ""
     },
     {
       "id": "hl-06",
       "type": "higher_lower",
-      "category": "Geography Shock",
-      "prompt": "Which has a LARGER total land area?",
-      "metricLabel": "Land Area",
+      "category": "Holiday Box Office",
+      "prompt": "Which classic earned MORE worldwide at the box office?",
+      "metricLabel": "Global Box Office",
       "left": {
-        "title": "Greenland",
-        "subtitle": "North Atlantic",
-        "value": 2166086,
-        "displayValue": "2.17M km²",
+        "title": "The Polar Express",
+        "subtitle": "2004 · Tom Hanks",
+        "value": 315000000,
+        "displayValue": "$315 Million",
         "media": {
-          "wikiTitle": "Greenland",
-          "fallbackIcon": "🧊",
-          "fallbackSubtitle": "Greenland"
+          "wikiTitle": "The Polar Express (film)",
+          "fallbackSubtitle": "The Polar Express"
         }
       },
       "right": {
-        "title": "Mexico",
-        "subtitle": "North America",
-        "value": 1964375,
-        "displayValue": "1.96M km²",
+        "title": "Home Alone",
+        "subtitle": "1990 · Macaulay Culkin",
+        "value": 477000000,
+        "displayValue": "$477 Million",
         "media": {
-          "wikiTitle": "Mexico",
-          "fallbackIcon": "🌵",
-          "fallbackSubtitle": "Mexico"
+          "wikiTitle": "Home Alone",
+          "fallbackSubtitle": "Home Alone"
         }
       },
-      "funFact": "Flat world maps stretch Greenland to look as huge as Africa, yet it's only about 10% larger than Mexico!"
+      "funFact": ""
     },
     {
       "id": "hl-07",
       "type": "higher_lower",
-      "category": "Box Office Clash",
-      "prompt": "Which 2023 blockbuster earned MORE worldwide at the box office?",
-      "metricLabel": "Global Box Office",
+      "category": "Christmas Treats",
+      "prompt": "Which holiday treat has MORE calories per 100 grams?",
+      "metricLabel": "Calories / 100g",
       "left": {
-        "title": "Barbie",
-        "subtitle": "Greta Gerwig · 2023",
-        "value": 1446000000,
-        "displayValue": "$1.45B",
+        "title": "Marzipan",
+        "subtitle": "Almond holiday sweet",
+        "value": 455,
+        "displayValue": "455 kcal",
         "media": {
-          "wikiTitle": "Barbie (film)",
-          "fallbackIcon": "🎀",
-          "fallbackSubtitle": "Barbie"
+          "wikiTitle": "Marzipan",
+          "fallbackSubtitle": "Marzipan"
         }
       },
       "right": {
-        "title": "The Super Mario Bros. Movie",
-        "subtitle": "Illumination · 2023",
-        "value": 1362000000,
-        "displayValue": "$1.36B",
+        "title": "Gingerbread Cookies",
+        "subtitle": "Spiced Christmas classic",
+        "value": 356,
+        "displayValue": "356 kcal",
         "media": {
-          "wikiTitle": "The Super Mario Bros. Movie",
-          "fallbackIcon": "🍄",
-          "fallbackSubtitle": "Super Mario Bros."
+          "wikiTitle": "Gingerbread",
+          "fallbackSubtitle": "Gingerbread"
         }
       },
-      "funFact": "A photo-finish year! Barbie edged out Mario by just $84 million to finish as the #1 movie of 2023."
+      "funFact": ""
     },
     {
       "id": "hl-08",
       "type": "higher_lower",
-      "category": "People & Cities",
-      "prompt": "Which has a LARGER population?",
+      "category": "Winter Nations",
+      "prompt": "Which Nordic winter country has a LARGER population?",
       "metricLabel": "Population",
       "left": {
-        "title": "Greater Tokyo Area",
-        "subtitle": "Japan's capital metro",
-        "value": 37100000,
-        "displayValue": "37.1 Million",
+        "title": "Finland",
+        "subtitle": "Home of Lapland",
+        "value": 5630000,
+        "displayValue": "5.63 Million",
         "media": {
-          "wikiTitle": "Tokyo",
-          "fallbackIcon": "🏙️",
-          "fallbackSubtitle": "Greater Tokyo"
+          "wikiTitle": "Lapland (Finland)",
+          "fallbackSubtitle": "Finland"
         }
       },
       "right": {
-        "title": "All of Canada",
-        "subtitle": "World's 2nd largest country",
-        "value": 41000000,
-        "displayValue": "41.0 Million",
+        "title": "Norway",
+        "subtitle": "Land of the Fjords",
+        "value": 5550000,
+        "displayValue": "5.55 Million",
         "media": {
-          "wikiTitle": "Canada",
-          "fallbackIcon": "🍁",
-          "fallbackSubtitle": "Canada"
+          "wikiTitle": "Norway",
+          "fallbackSubtitle": "Norway"
         }
       },
-      "funFact": "For decades Tokyo beat Canada, until Canada's recent population boom nudged it past 41 million!"
+      "funFact": ""
+    }
+  ],
+  "song_blitz": [
+    {
+      "id": "sb-09",
+      "type": "song_blitz",
+      "category": "Chart History",
+      "prompt": "What year did THIS song first hit #1 on the US Billboard Hot 100?",
+      "songTitle": "All I Want for Christmas Is You",
+      "artist": "Mariah Carey",
+      "acceptedArtists": ["Mariah Carey", "Mariah", "Carey"],
+      "year": 1994,
+      "options": ["1994", "2003", "2012", "2019"],
+      "correctIndex": 3,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "All I Want for Christmas Is You Mariah Carey"
+      }
     },
     {
-      "id": "hl-09",
-      "type": "higher_lower",
-      "category": "Skyline Battle",
-      "prompt": "Which iconic structure is TALLER (to its tip)?",
-      "metricLabel": "Total Height",
-      "left": {
-        "title": "The Eiffel Tower",
-        "subtitle": "Paris, France",
-        "value": 330,
-        "displayValue": "330 meters",
-        "media": {
-          "wikiTitle": "Eiffel Tower",
-          "fallbackIcon": "🗼",
-          "fallbackSubtitle": "Eiffel Tower"
-        }
-      },
-      "right": {
-        "title": "Chrysler Building",
-        "subtitle": "New York City",
-        "value": 319,
-        "displayValue": "319 meters",
-        "media": {
-          "wikiTitle": "Chrysler Building",
-          "fallbackIcon": "🏛️",
-          "fallbackSubtitle": "Chrysler Building"
-        }
-      },
-      "funFact": "In 2022 a helicopter hoisted a new 6-meter radio antenna onto the Eiffel Tower, stretching it to 330m—11m taller than the Chrysler Building."
+      "id": "sb-08",
+      "type": "song_blitz",
+      "category": "Music Video",
+      "prompt": "In which country was the iconic ski-chalet music video for THIS song filmed?",
+      "songTitle": "Last Christmas",
+      "artist": "Wham!",
+      "acceptedArtists": ["Wham", "George Michael", "Wham George Michael"],
+      "year": 1984,
+      "options": ["Austria", "Switzerland", "Norway", "France"],
+      "correctIndex": 1,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Last Christmas Wham"
+      }
     },
     {
-      "id": "hl-10",
-      "type": "higher_lower",
-      "category": "Music Legends",
-      "prompt": "Which track has MORE all-time Spotify streams?",
-      "metricLabel": "Spotify Streams",
-      "left": {
-        "title": "Bohemian Rhapsody",
-        "subtitle": "Queen (1975)",
-        "value": 2700000000,
-        "displayValue": "2.7B streams",
-        "media": {
-          "wikiTitle": "Bohemian Rhapsody",
-          "fallbackIcon": "👑",
-          "fallbackSubtitle": "Queen"
-        }
-      },
-      "right": {
-        "title": "Blinding Lights",
-        "subtitle": "The Weeknd (2019)",
-        "value": 4700000000,
-        "displayValue": "4.7B streams",
-        "media": {
-          "wikiTitle": "Blinding Lights",
-          "fallbackIcon": "✨",
-          "fallbackSubtitle": "The Weeknd"
-        }
-      },
-      "funFact": "Bohemian Rhapsody is the most-streamed song of the 20th century, while Blinding Lights holds the all-time Spotify crown at over 4.7 billion plays."
+      "id": "sb-01",
+      "type": "song_blitz",
+      "category": "Finish the Lyric",
+      "prompt": "Finish the chorus: \"Santa, tell me if you're really there — don't make me fall in love again if…\"",
+      "songTitle": "Santa Tell Me",
+      "artist": "Ariana Grande",
+      "acceptedArtists": ["Ariana Grande", "Ariana", "Grande"],
+      "year": 2014,
+      "options": [
+        "he won't be here next year",
+        "he breaks my heart this year",
+        "he leaves me standing here",
+        "he disappears next year"
+      ],
+      "correctIndex": 0,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Santa Tell Me Ariana Grande"
+      }
+    },
+    {
+      "id": "sb-03",
+      "type": "song_blitz",
+      "category": "Lyric Check",
+      "prompt": "In THIS song, what reason does the singer give for begging the snowman not to melt?",
+      "songTitle": "Snowman",
+      "artist": "Sia",
+      "acceptedArtists": ["Sia", "Sia Furler"],
+      "year": 2017,
+      "options": [
+        "I spent all afternoon building you",
+        "Winter is only halfway over",
+        "A puddle of water can't hold me close",
+        "A puddle of water can't dance in the snow"
+      ],
+      "correctIndex": 2,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Snowman Sia Everyday Is Christmas"
+      }
+    },
+    {
+      "id": "sb-02",
+      "type": "song_blitz",
+      "category": "Holiday Albums",
+      "prompt": "Which famous Christmas album launched THIS modern holiday hit?",
+      "songTitle": "Underneath the Tree",
+      "artist": "Kelly Clarkson",
+      "acceptedArtists": ["Kelly Clarkson", "Clarkson"],
+      "year": 2013,
+      "options": ["Everyday Is Christmas", "Wrapped in Red", "Under the Mistletoe", "Merry Christmas"],
+      "correctIndex": 1,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Underneath the Tree Kelly Clarkson"
+      }
+    },
+    {
+      "id": "sb-04",
+      "type": "song_blitz",
+      "category": "Pop Timeline",
+      "prompt": "How old was this artist when they released THIS Christmas hit in 2011?",
+      "songTitle": "Mistletoe",
+      "artist": "Justin Bieber",
+      "acceptedArtists": ["Justin Bieber", "Bieber"],
+      "year": 2011,
+      "options": ["15", "17", "19", "21"],
+      "correctIndex": 1,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Mistletoe Justin Bieber"
+      }
+    },
+    {
+      "id": "sb-05",
+      "type": "song_blitz",
+      "category": "Origin Story",
+      "prompt": "What real-life situation inspired THIS holiday road-trip classic?",
+      "songTitle": "Driving Home for Christmas",
+      "artist": "Chris Rea",
+      "acceptedArtists": ["Chris Rea", "Rea"],
+      "year": 1986,
+      "options": [
+        "Waiting 9 hours for a delayed Christmas train",
+        "Driving a tour bus through a Nordic blizzard",
+        "Getting lost on a road trip across Scotland",
+        "Being stuck in a massive London snow traffic jam"
+      ],
+      "correctIndex": 3,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Driving Home for Christmas Chris Rea"
+      }
+    },
+    {
+      "id": "sb-06",
+      "type": "song_blitz",
+      "category": "Release Year",
+      "prompt": "THIS winter anthem was released in December of which year?",
+      "songTitle": "Christmas Lights",
+      "artist": "Coldplay",
+      "acceptedArtists": ["Coldplay", "Chris Martin"],
+      "year": 2010,
+      "options": ["2005", "2008", "2010", "2014"],
+      "correctIndex": 2,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Christmas Lights Coldplay"
+      }
+    },
+    {
+      "id": "sb-11",
+      "type": "song_blitz",
+      "category": "Opening Line",
+      "prompt": "Who sings this?",
+      "songTitle": "Feliz Navidad",
+      "artist": "José Feliciano",
+      "year": 1970,
+      "options": [
+        "José Mourinho",
+        "Julio Iglesias",
+        "José Feliciano",
+        "José Jalapeño"
+      ],
+      "correctIndex": 2,
+      "startSec": 0,
+      "audio": {
+        "url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f3/d0/ba/f3d0ba5b-10d3-5c9c-1d08-c995412e0ff8/mzaf_9340026112499486674.plus.aac.p.m4a"
+      }
     }
   ],
   "guess_price": [
@@ -308,150 +397,181 @@
       "id": "gp-01",
       "type": "guess_price",
       "category": "Real Estate",
-      "title": "17th-Century Canal Apartment",
-      "locationOrBrand": "Jordaan, Amsterdam · Netherlands",
-      "specs": ["54 m² Living Space", "1 Bedroom", "1 Bath", "Direct Canal View"],
-      "description": "Charming top-floor heritage apartment with exposed timber beams, steep Dutch staircase, and postcard views over one of Amsterdam's most famous canals.",
-      "actualPrice": 585000,
-      "minHint": 150000,
-      "maxHint": 2000000,
+      "title": "The Real 'Home Alone' House",
+      "locationOrBrand": "Winnetka, Illinois · Sold in 2024",
+      "specs": ["848 m² Mansion", "5 Bedrooms · 6 Baths", "Private Movie Theater", "Indoor Sports Court"],
+      "description": "The iconic red-brick Georgian mansion where Kevin McCallister defended his home against the Wet Bandits. What did it actually sell for in 2024?",
+      "actualPrice": 4850000,
+      "minHint": 1000000,
+      "maxHint": 15000000,
       "media": {
-        "wikiTitle": "Jordaan",
-        "fallbackIcon": "🏡",
-        "fallbackSubtitle": "Amsterdam Canal House"
+        "wikiTitle": "Home Alone",
+        "fallbackSubtitle": "The Home Alone House"
       },
-      "funFact": "Central Amsterdam averages over €10,000 per square meter—meaning a cozy 54 m² canal flat easily clears half a million euros."
+      "funFact": ""
     },
     {
       "id": "gp-02",
       "type": "guess_price",
-      "category": "Real Estate",
-      "title": "16th-Century Stone Château with Moat",
-      "locationOrBrand": "Loire Valley · France",
-      "specs": ["650 m² Living Space", "12 Bedrooms", "8 Hectares Private Park", "Turrets & Moat"],
-      "description": "A literal fairytale French castle complete with stone towers, grand banquet hall, formal gardens, and outbuildings—just 2.5 hours south of Paris.",
-      "actualPrice": 1450000,
-      "minHint": 400000,
-      "maxHint": 12000000,
+      "category": "Holiday Travel",
+      "title": "The Plaza Hotel Royal Suite (1 Night, Christmas Eve)",
+      "locationOrBrand": "Fifth Avenue, New York · Home Alone 2",
+      "specs": ["418 m² Suite", "3 Bedrooms", "Private Elevator", "24-Hour White-Glove Butler"],
+      "description": "Kevin lived like royalty here in Home Alone 2. Roughly how much does ONE night in The Plaza's Royal Suite cost during Christmas week?",
+      "actualPrice": 35000,
+      "minHint": 2000,
+      "maxHint": 120000,
       "media": {
-        "wikiTitle": "Château de Chambord",
-        "fallbackIcon": "🏰",
-        "fallbackSubtitle": "Loire Valley Château"
+        "wikiTitle": "Plaza Hotel",
+        "fallbackSubtitle": "The Plaza Hotel, NYC"
       },
-      "funFact": "Surprisingly, historic rural French châteaux often sell for less than a 3-bedroom apartment in London or Stockholm—the catch is the heating and roof upkeep!"
+      "funFact": ""
     },
     {
       "id": "gp-03",
       "type": "guess_price",
-      "category": "Weird & Wonderful",
-      "title": "Pair of Yubari King Melons",
-      "locationOrBrand": "Sapporo Wholesale Auction · Japan",
-      "specs": ["2 Cantaloupe Melons", "Perfectly Spherical", "Hokkaido Grown", "Record Auction Pair"],
-      "description": "In Japan, luxury gift fruit is serious business. What was the record auction price paid for this single pair of perfectly sweet Yubari King cantaloupes?",
-      "actualPrice": 41000,
-      "minHint": 500,
-      "maxHint": 250000,
+      "category": "Winter Getaway",
+      "title": "1 Night in a Lapland Glass Igloo (Christmas Week)",
+      "locationOrBrand": "Finnish Lapland · Arctic Circle",
+      "specs": ["Heated Glass Dome", "Northern Lights View", "2 Guests", "Private Sauna & Breakfast"],
+      "description": "Sleep right under the stars and Arctic snow in Finland's famous glass igloos. How much is ONE night during peak Christmas week?",
+      "actualPrice": 1150,
+      "minHint": 200,
+      "maxHint": 6000,
       "media": {
-        "wikiTitle": "Yubari King",
-        "fallbackIcon": "🍈",
-        "fallbackSubtitle": "Luxury Japanese Melons"
+        "wikiTitle": "Lapland (Finland)",
+        "fallbackSubtitle": "Lapland Glass Igloo"
       },
-      "funFact": "They hammered for ¥5,000,000 (~€41,000)—about €20,500 per melon—bought by a Japanese beverage company for publicity!"
+      "funFact": ""
     },
     {
       "id": "gp-04",
       "type": "guess_price",
-      "category": "Luxury & Auction",
-      "title": "1999 1st Edition Charizard Card (PSA 10)",
-      "locationOrBrand": "PWCC Collectibles Auction",
-      "specs": ["1999 Base Set", "Shadowless Holo", "Gem Mint PSA 10", "1 of ~120 Worldwide"],
-      "description": "The holy grail of 90s childhood bedrooms. A single immaculate, unplayed 1st Edition Pokémon Charizard card sold at auction for how much?",
-      "actualPrice": 385000,
-      "minHint": 5000,
-      "maxHint": 2000000,
+      "category": "Christmas Gift",
+      "title": "LEGO 'Home Alone' House Set (Retail)",
+      "locationOrBrand": "Official LEGO Ideas · 3,955 Pieces",
+      "specs": ["3,955 Pieces", "5 Minifigures", "Swinging Paint Cans", "Opening Rooms"],
+      "description": "One of the most popular adult Christmas LEGO sets ever released. What is its official retail price?",
+      "actualPrice": 299,
+      "minHint": 50,
+      "maxHint": 1200,
       "media": {
-        "wikiTitle": "Charizard",
-        "fallbackIcon": "🔥",
-        "fallbackSubtitle": "1st Edition Holo Card"
+        "wikiTitle": "Lego",
+        "fallbackSubtitle": "LEGO Home Alone Set"
       },
-      "funFact": "In 2022 a Gem Mint PSA 10 1st Edition Shadowless Charizard sold for $420,000 (~€385,000). Time to check your parents' attic!"
+      "funFact": ""
     },
     {
       "id": "gp-05",
+      "type": "guess_price",
+      "category": "Music Royalties",
+      "title": "Mariah Carey's Annual Royalties (1 Year)",
+      "locationOrBrand": "All I Want for Christmas Is You",
+      "specs": ["Streaming + Radio", "TV & Film Licensing", "Every Single December", "Estimated Yearly Payout"],
+      "description": "Every December she defrosts and dominates the charts. Roughly how much does Mariah Carey earn in royalties from this ONE song every single year?",
+      "actualPrice": 2800000,
+      "minHint": 200000,
+      "maxHint": 15000000,
+      "media": {
+        "wikiTitle": "All I Want for Christmas Is You",
+        "fallbackSubtitle": "Mariah Carey Royalties"
+      },
+      "funFact": ""
+    },
+    {
+      "id": "gp-06",
+      "type": "guess_price",
+      "category": "Luxury Gift",
+      "title": "Harrods 'Ultimate Christmas Hamper'",
+      "locationOrBrand": "Harrods Department Store · London",
+      "specs": ["Vintage Champagne", "Fine Wines & Spirits", "Truffles & Caviar", "2 Handcrafted Wicker Baskets"],
+      "description": "The flagship luxury Christmas gift basket sold by London's famous Harrods department store. What's the price tag?",
+      "actualPrice": 5800,
+      "minHint": 400,
+      "maxHint": 30000,
+      "media": {
+        "wikiTitle": "Harrods",
+        "fallbackSubtitle": "Harrods Christmas Hamper"
+      },
+      "funFact": ""
+    },
+    {
+      "id": "gp-07",
       "type": "guess_price",
       "category": "Real Estate",
       "title": "Luxury Alpine Ski Chalet",
       "locationOrBrand": "Zermatt · Switzerland",
       "specs": ["260 m² Chalet", "4 Bedrooms · 4 Baths", "Matterhorn Panorama", "Private Sauna & Wine Cellar"],
-      "description": "Ski-in luxury timber chalet overlooking the Matterhorn in Switzerland's famous car-free alpine resort village.",
+      "description": "Ski-in luxury timber chalet overlooking the Matterhorn in Switzerland's famous car-free winter resort village.",
       "actualPrice": 6200000,
       "minHint": 1000000,
       "maxHint": 20000000,
       "media": {
         "wikiTitle": "Zermatt",
-        "fallbackIcon": "🏔️",
         "fallbackSubtitle": "Zermatt Alpine Chalet"
       },
-      "funFact": "Strict Swiss limits on second homes make Zermatt one of the priciest mountain markets on Earth, routinely exceeding €23,000 per square meter."
-    },
-    {
-      "id": "gp-06",
-      "type": "guess_price",
-      "category": "Luxury & Auction",
-      "title": "Rolex Cosmograph Daytona (Retail)",
-      "locationOrBrand": "Official Authorized Dealer Price",
-      "specs": ["Ref. 126500LN", "Stainless Steel", "40mm Ceramic Bezel", "5+ Year Waitlist"],
-      "description": "Not the grey-market resale price—what is the OFFICIAL retail sticker price if an authorized Rolex boutique actually sells you a steel Daytona?",
-      "actualPrice": 15500,
-      "minHint": 2000,
-      "maxHint": 120000,
-      "media": {
-        "wikiTitle": "Rolex Daytona",
-        "fallbackIcon": "⌚",
-        "fallbackSubtitle": "Rolex Daytona Steel"
-      },
-      "funFact": "Retail is around €15,500, yet waitlist scarcity means the exact same watch flips on the secondary market for roughly double!"
-    },
-    {
-      "id": "gp-07",
-      "type": "guess_price",
-      "category": "Vehicles",
-      "title": "Bugatti Tourbillon Hypercar",
-      "locationOrBrand": "Molsheim, France · Base Price",
-      "specs": ["V16 Hybrid Engine", "1,800 Horsepower", "0–100 km/h in 2.0s", "250 Units Worldwide"],
-      "description": "Features a Swiss-made mechanical skeletonized watch cluster inside the steering wheel and a top speed of 445 km/h. What is the base price before options?",
-      "actualPrice": 3800000,
-      "minHint": 500000,
-      "maxHint": 15000000,
-      "media": {
-        "wikiTitle": "Bugatti Tourbillon",
-        "fallbackIcon": "🏎️",
-        "fallbackSubtitle": "Bugatti Hypercar"
-      },
-      "funFact": "At €3.8 million base price, all 250 build slots sold out immediately—and an oil change on a Bugatti alone costs around €20,000."
+      "funFact": ""
     },
     {
       "id": "gp-08",
       "type": "guess_price",
-      "category": "Luxury & Auction",
-      "title": "Hermès Himalaya Birkin 25 Bag",
-      "locationOrBrand": "Sotheby's Luxury Auction",
-      "specs": ["Matte Niloticus Crocodile", "18k White Gold Hardware", "Diamond Encrusted Lock", "Hand-Stitched in Paris"],
-      "description": "Widely considered the rarest handbag in the world. What did a pristine Himalaya Birkin hammer for at auction?",
-      "actualPrice": 350000,
-      "minHint": 15000,
-      "maxHint": 1500000,
+      "category": "Christmas Icon",
+      "title": "The Rockefeller Center Christmas Tree",
+      "locationOrBrand": "Midtown Manhattan · New York",
+      "specs": ["24-Meter Norway Spruce", "50,000 LED Lights", "Swarovski Star Topper", "Estimated Value & Setup"],
+      "description": "Transported by flatbed crane into Manhattan and draped in 8 km of lights. Roughly how much is the Rockefeller Center Christmas Tree valued at?",
+      "actualPrice": 75000,
+      "minHint": 5000,
+      "maxHint": 1000000,
       "media": {
-        "wikiTitle": "Birkin bag",
-        "fallbackIcon": "👜",
-        "fallbackSubtitle": "Hermès Himalaya Birkin"
+        "wikiTitle": "Rockefeller Center Christmas Tree",
+        "fallbackSubtitle": "Rockefeller Tree"
       },
-      "funFact": "The subtle grey-to-white dye gradient is meant to evoke the snow-capped Himalayas—and costs about the same as a European house."
+      "funFact": ""
     }
   ],
   "geoguessr": [
     {
       "id": "geo-01",
+      "type": "geoguessr",
+      "title": "Rovaniemi (Santa Claus Village)",
+      "country": "Finland",
+      "lat": 66.5436,
+      "lng": 25.8472,
+      "media": {
+        "wikiTitle": "Santa Claus Village",
+        "fallbackSubtitle": "Arctic Winter Village"
+      },
+      "funFact": ""
+    },
+    {
+      "id": "geo-02",
+      "type": "geoguessr",
+      "title": "Strasbourg Christmas Market",
+      "country": "France",
+      "lat": 48.5839,
+      "lng": 7.7455,
+      "media": {
+        "wikiTitle": "Christkindelsmärik, Strasbourg",
+        "fallbackSubtitle": "Historic Christmas Market"
+      },
+      "funFact": ""
+    },
+    {
+      "id": "geo-03",
+      "type": "geoguessr",
+      "title": "Rockefeller Center",
+      "country": "United States",
+      "lat": 40.7587,
+      "lng": -73.9787,
+      "media": {
+        "wikiTitle": "Rockefeller Center Christmas Tree",
+        "fallbackSubtitle": "Famous Winter Plaza"
+      },
+      "funFact": ""
+    },
+    {
+      "id": "geo-04",
       "type": "geoguessr",
       "title": "Hallstatt",
       "country": "Austria",
@@ -459,27 +579,12 @@
       "lng": 13.6493,
       "media": {
         "wikiTitle": "Hallstatt",
-        "fallbackIcon": "⛰️",
-        "fallbackSubtitle": "Lakeside Alpine Village"
+        "fallbackSubtitle": "Alpine Lakeside Village"
       },
-      "funFact": "Hallstatt is home to the world's oldest salt mine (7,000 years old)—and was so famous a full-scale replica village was built in China!"
+      "funFact": ""
     },
     {
-      "id": "geo-02",
-      "type": "geoguessr",
-      "title": "Chefchaouen (The Blue Pearl)",
-      "country": "Morocco",
-      "lat": 35.1688,
-      "lng": -5.2636,
-      "media": {
-        "wikiTitle": "Chefchaouen",
-        "fallbackIcon": "💙",
-        "fallbackSubtitle": "Mountain Alleyways"
-      },
-      "funFact": "Tucked in Morocco's Rif Mountains, locals repaint the entire old medina in shades of sky and cobalt blue every year."
-    },
-    {
-      "id": "geo-03",
+      "id": "geo-05",
       "type": "geoguessr",
       "title": "Reine, Lofoten Islands",
       "country": "Norway",
@@ -487,13 +592,25 @@
       "lng": 13.0886,
       "media": {
         "wikiTitle": "Lofoten",
-        "fallbackIcon": "🏔️",
         "fallbackSubtitle": "Arctic Fishing Village"
       },
-      "funFact": "Located well above the Arctic Circle, Reine only has ~300 residents yet gets photographed millions of times a year."
+      "funFact": ""
     },
     {
-      "id": "geo-04",
+      "id": "geo-06",
+      "type": "geoguessr",
+      "title": "Zermatt",
+      "country": "Switzerland",
+      "lat": 46.0207,
+      "lng": 7.7491,
+      "media": {
+        "wikiTitle": "Zermatt",
+        "fallbackSubtitle": "Alpine Mountain Resort"
+      },
+      "funFact": ""
+    },
+    {
+      "id": "geo-07",
       "type": "geoguessr",
       "title": "Shirakawa-go",
       "country": "Japan",
@@ -501,340 +618,288 @@
       "lng": 136.9062,
       "media": {
         "wikiTitle": "Historic Villages of Shirakawa-go and Gokayama",
-        "fallbackIcon": "❄️",
-        "fallbackSubtitle": "Thatched Mountain Village"
+        "fallbackSubtitle": "Snowy Thatched Village"
       },
-      "funFact": "Its steep thatched roofs are engineered like praying hands to shed up to 4 meters of heavy winter snowfall without collapsing."
-    },
-    {
-      "id": "geo-05",
-      "type": "geoguessr",
-      "title": "Oia, Santorini",
-      "country": "Greece",
-      "lat": 36.4618,
-      "lng": 25.3753,
-      "media": {
-        "wikiTitle": "Oia, Greece",
-        "fallbackIcon": "🏛️",
-        "fallbackSubtitle": "Cliffside White Village"
-      },
-      "funFact": "The crescent-shaped island is actually the rim of a massive collapsed volcanic caldera that erupted around 1600 BC."
-    },
-    {
-      "id": "geo-06",
-      "type": "geoguessr",
-      "title": "Cappadocia (Göreme)",
-      "country": "Turkey",
-      "lat": 38.6431,
-      "lng": 34.8289,
-      "media": {
-        "wikiTitle": "Cappadocia",
-        "fallbackIcon": "🎈",
-        "fallbackSubtitle": "Volcanic Valley"
-      },
-      "funFact": "Ancient inhabitants carved entire multi-story underground cities into Cappadocia's soft volcanic rock—some big enough for 20,000 people."
-    },
-    {
-      "id": "geo-07",
-      "type": "geoguessr",
-      "title": "Pena Palace, Sintra",
-      "country": "Portugal",
-      "lat": 38.7876,
-      "lng": -9.3906,
-      "media": {
-        "wikiTitle": "Pena Palace",
-        "fallbackIcon": "🏰",
-        "fallbackSubtitle": "Hilltop Castle"
-      },
-      "funFact": "Perched in the misty hills 30 km west of Lisbon, its wild red and yellow paint fades so much in sea fog it had to be fully restored in the 1990s."
+      "funFact": ""
     },
     {
       "id": "geo-08",
       "type": "geoguessr",
-      "title": "Valparaíso",
-      "country": "Chile",
-      "lat": -33.0472,
-      "lng": -71.6127,
+      "title": "Reykjavík",
+      "country": "Iceland",
+      "lat": 64.1417,
+      "lng": -21.9266,
       "media": {
-        "wikiTitle": "Valparaíso",
-        "fallbackIcon": "🎨",
-        "fallbackSubtitle": "Colorful Coastal Hills"
+        "wikiTitle": "Reykjavík",
+        "fallbackSubtitle": "Northern Winter City"
       },
-      "funFact": "Before the Panama Canal opened, sailors painted Valparaíso's steep hillside homes with leftover colorful ship paint from the harbor."
+      "funFact": ""
     }
   ],
   "callout": [
     {
       "id": "co-01",
       "type": "callout",
-      "category": "Survival",
-      "prompt": "Who in this room would survive the LONGEST in a zombie apocalypse?"
+      "category": "Christmas Eve",
+      "prompt": "Who in this room is most likely to still be wrapping gifts at 2 AM on Christmas Eve?"
     },
     {
       "id": "co-02",
       "type": "callout",
-      "category": "Chaos",
-      "prompt": "Who in this room is most likely to accidentally join a cult?"
+      "category": "Gift Giving",
+      "prompt": "Who in this room is most likely to secretly re-gift a Christmas present?"
     },
     {
       "id": "co-03",
       "type": "callout",
-      "category": "Everyday Habits",
-      "prompt": "Who in this room takes the LONGEST to decide what to order at a restaurant?"
+      "category": "Shopping",
+      "prompt": "Who in this room is the HARDEST person to buy a Christmas gift for?"
     },
     {
       "id": "co-04",
       "type": "callout",
-      "category": "Holiday Spirit",
-      "prompt": "Who in this room is secretly the MOST competitive person on this couch?"
+      "category": "Competition",
+      "prompt": "Who in this room takes Christmas games way too seriously?"
     },
     {
       "id": "co-05",
       "type": "callout",
-      "category": "Travel",
-      "prompt": "Who in this room is most likely to dramatically overpack for a 2-night trip?"
+      "category": "Food Coma",
+      "prompt": "Who in this room is most likely to fall asleep on the couch right after Christmas dinner?"
     },
     {
       "id": "co-06",
       "type": "callout",
-      "category": "Desert Island",
-      "prompt": "If we were all stranded on a desert island, who would try to take charge within 10 minutes?"
+      "category": "Holiday Spirit",
+      "prompt": "Who in this room secretly starts listening to Christmas music in October?"
     },
     {
       "id": "co-07",
       "type": "callout",
-      "category": "Internet Fame",
-      "prompt": "Who in this room is most likely to go accidentally viral on the internet?"
+      "category": "Snacking",
+      "prompt": "Who in this room eats the most Christmas candy before dinner is even served?"
     },
     {
       "id": "co-08",
       "type": "callout",
-      "category": "Wildcard",
-      "prompt": "Who in this room would be the FIRST to adopt a stray raccoon and give it a human name?"
+      "category": "Winter Survival",
+      "prompt": "Who in this room would survive the longest trapped in a snowed-in cabin with zero Wi-Fi?"
     },
     {
       "id": "co-09",
       "type": "callout",
-      "category": "Shopping",
-      "prompt": "Who in this room would get kicked out of an IKEA first?"
+      "category": "Roleplay",
+      "prompt": "Who in this room would make the WORST Mall Santa?"
     },
     {
       "id": "co-10",
       "type": "callout",
-      "category": "Digital Life",
-      "prompt": "Who in this room has the most chaotic unread notifications & browser tabs right now?"
+      "category": "Memory",
+      "prompt": "Who in this room is most likely to forget what they bought someone until it gets unwrapped?"
     }
   ],
   "timeline": [
     {
       "id": "tl-01",
       "type": "timeline",
-      "category": "Tech Milestone",
-      "title": "The First iPhone Goes on Sale",
-      "subtitle": "Steve Jobs introduces a widescreen iPod, phone, and internet communicator",
-      "actualYear": 2007,
-      "minYear": 1970,
+      "category": "Holiday Classic",
+      "title": "Home Alone Hits Theaters",
+      "subtitle": "Kevin McCallister gets left behind for Christmas",
+      "actualYear": 1990,
+      "minYear": 1975,
       "maxYear": 2025,
       "media": {
-        "wikiTitle": "iPhone (1st generation)",
-        "fallbackIcon": "📱",
-        "fallbackSubtitle": "Original iPhone"
+        "wikiTitle": "Home Alone",
+        "fallbackSubtitle": "Home Alone"
       },
-      "funFact": "The original 2007 iPhone had no App Store, no copy-and-paste, and couldn't even record video!"
+      "funFact": ""
     },
     {
       "id": "tl-02",
       "type": "timeline",
-      "category": "World History",
-      "title": "Fall of the Berlin Wall",
-      "subtitle": "Celebrations erupt as East and West Berlin reunite",
-      "actualYear": 1989,
-      "minYear": 1970,
+      "category": "Holiday Music",
+      "title": "Wham! Releases 'Last Christmas'",
+      "subtitle": "George Michael writes an instant winter anthem",
+      "actualYear": 1984,
+      "minYear": 1975,
       "maxYear": 2025,
       "media": {
-        "wikiTitle": "Berlin Wall",
-        "fallbackIcon": "🧱",
-        "fallbackSubtitle": "Berlin Wall"
+        "wikiTitle": "Last Christmas",
+        "fallbackSubtitle": "Last Christmas"
       },
-      "funFact": "It opened on November 9, 1989—partly triggered by an East German official accidentally saying travel rules took effect 'immediately' at a press conference."
+      "funFact": ""
     },
     {
       "id": "tl-03",
       "type": "timeline",
-      "category": "Cinema",
-      "title": "Shrek Premieres in Theaters",
-      "subtitle": "DreamWorks changes animated comedy forever",
-      "actualYear": 2001,
-      "minYear": 1970,
+      "category": "Holiday Music",
+      "title": "Mariah Carey Drops 'All I Want for Christmas Is You'",
+      "subtitle": "Merry Christmas album changes December forever",
+      "actualYear": 1994,
+      "minYear": 1975,
       "maxYear": 2025,
       "media": {
-        "wikiTitle": "Shrek",
-        "fallbackIcon": "🧅",
-        "fallbackSubtitle": "Shrek"
+        "wikiTitle": "All I Want for Christmas Is You",
+        "fallbackSubtitle": "Mariah Carey"
       },
-      "funFact": "Shrek won the very first Academy Award ever created for Best Animated Feature in 2002."
+      "funFact": ""
     },
     {
       "id": "tl-04",
       "type": "timeline",
-      "category": "European History",
-      "title": "Euro Coins & Banknotes Launch",
-      "subtitle": "12 European countries switch their wallets overnight",
-      "actualYear": 2002,
-      "minYear": 1970,
+      "category": "Holiday Cinema",
+      "title": "Elf & Love Actually Premiere",
+      "subtitle": "Two modern Christmas staples release the exact same year",
+      "actualYear": 2003,
+      "minYear": 1975,
       "maxYear": 2025,
       "media": {
-        "wikiTitle": "Euro",
-        "fallbackIcon": "💶",
-        "fallbackSubtitle": "Euro Currency"
+        "wikiTitle": "Elf (film)",
+        "fallbackSubtitle": "Elf & Love Actually"
       },
-      "funFact": "While the euro existed electronically in 1999, physical euro notes and coins officially entered people's pockets on January 1, 2002."
+      "funFact": ""
     },
     {
       "id": "tl-05",
       "type": "timeline",
-      "category": "Cinema",
-      "title": "Jurassic Park Hits Theaters",
-      "subtitle": "Steven Spielberg brings dinosaurs to life",
-      "actualYear": 1993,
-      "minYear": 1970,
+      "category": "Holiday Cinema",
+      "title": "Jim Carrey's 'The Grinch' Premieres",
+      "subtitle": "How the Grinch Stole Christmas tops the box office",
+      "actualYear": 2000,
+      "minYear": 1975,
       "maxYear": 2025,
       "media": {
-        "wikiTitle": "Jurassic Park (film)",
-        "fallbackIcon": "🦖",
-        "fallbackSubtitle": "Jurassic Park"
+        "wikiTitle": "How the Grinch Stole Christmas (2000 film)",
+        "fallbackSubtitle": "The Grinch"
       },
-      "funFact": "Across the entire 2-hour movie, dinosaurs are actually on screen for only 15 minutes total—yet it still looks better than many modern blockbusters!"
+      "funFact": ""
     },
     {
       "id": "tl-06",
       "type": "timeline",
-      "category": "Internet Culture",
-      "title": "YouTube Launches",
-      "subtitle": "The first video 'Me at the zoo' is uploaded",
-      "actualYear": 2005,
-      "minYear": 1970,
+      "category": "Winter Cinema",
+      "title": "Disney's 'Frozen' Hits Theaters",
+      "subtitle": "Let It Go takes over the entire planet",
+      "actualYear": 2013,
+      "minYear": 1975,
       "maxYear": 2025,
       "media": {
-        "wikiTitle": "YouTube",
-        "fallbackIcon": "▶️",
-        "fallbackSubtitle": "YouTube"
+        "wikiTitle": "Frozen (2013 film)",
+        "fallbackSubtitle": "Frozen"
       },
-      "funFact": "YouTube was originally pitched as a video dating website before pivoting to general video uploads in 2005."
+      "funFact": ""
     },
     {
       "id": "tl-07",
       "type": "timeline",
-      "category": "Books & Pop Culture",
-      "title": "First Harry Potter Book Published",
-      "subtitle": "Philosopher's Stone arrives in UK bookshops",
-      "actualYear": 1997,
-      "minYear": 1970,
+      "category": "Holiday Pop",
+      "title": "Ariana Grande Releases 'Santa Tell Me'",
+      "subtitle": "A new generation's Christmas anthem drops",
+      "actualYear": 2014,
+      "minYear": 1975,
       "maxYear": 2025,
       "media": {
-        "wikiTitle": "Harry Potter and the Philosopher's Stone",
-        "fallbackIcon": "⚡",
-        "fallbackSubtitle": "Harry Potter"
+        "wikiTitle": "Santa Tell Me",
+        "fallbackSubtitle": "Santa Tell Me"
       },
-      "funFact": "The initial 1997 hardcover print run was only 500 copies—today one of those first editions can sell for over €80,000!"
+      "funFact": ""
     },
     {
       "id": "tl-08",
       "type": "timeline",
-      "category": "Music Tech",
-      "title": "Sony Releases the Original Walkman",
-      "subtitle": "Portable personal music hits the streets of Tokyo",
-      "actualYear": 1979,
-      "minYear": 1970,
+      "category": "Modern Classic",
+      "title": "The First iPhone Goes on Sale",
+      "subtitle": "The #1 wish-list Christmas gift of its decade",
+      "actualYear": 2007,
+      "minYear": 1975,
       "maxYear": 2025,
       "media": {
-        "wikiTitle": "Walkman",
-        "fallbackIcon": "🎧",
-        "fallbackSubtitle": "Sony Walkman"
+        "wikiTitle": "iPhone (1st generation)",
+        "fallbackSubtitle": "First iPhone"
       },
-      "funFact": "Early prototypes included TWO headphone jacks because Sony worried listening to music alone in public might seem antisocial!"
+      "funFact": ""
     }
   ],
   "bet_room": [
     {
       "id": "br-01",
       "type": "bet_room",
-      "category": "World Wonders",
-      "prompt": "How many steps does it take to walk from the ground all the way to the top of the Eiffel Tower?",
-      "unit": "steps",
-      "actualValue": 1665,
-      "displayActual": "1,665 steps",
-      "funFact": "Visitors are only allowed to climb the first 674 steps to the second floor—from there, elevators take you the rest of the way to the summit."
+      "category": "Christmas Math",
+      "prompt": "How many TOTAL gifts are given across all 12 verses of 'The Twelve Days of Christmas'?",
+      "unit": "gifts",
+      "actualValue": 364,
+      "displayActual": "364 gifts",
+      "funFact": ""
     },
     {
       "id": "br-02",
       "type": "bet_room",
-      "category": "Epic Cinema",
-      "prompt": "How many total MINUTES long are all 3 Lord of the Rings Extended Edition movies combined?",
-      "unit": "mins",
-      "actualValue": 683,
-      "displayActual": "683 minutes (11h 23m)",
-      "funFact": "Fellowship (208m) + Two Towers (223m) + Return of the King (252m) = 683 glorious minutes—almost half a full day!"
+      "category": "Home Alone 2",
+      "prompt": "How many US dollars was Kevin McCallister's room service bill at The Plaza Hotel?",
+      "unit": "USD",
+      "actualValue": 967,
+      "displayActual": "$967",
+      "funFact": ""
     },
     {
       "id": "br-03",
       "type": "bet_room",
-      "category": "Wild History",
-      "prompt": "How many MINUTES did the shortest war in recorded history (Anglo-Zanzibar War, 1896) last?",
-      "unit": "mins",
-      "actualValue": 38,
-      "displayActual": "38 minutes",
-      "funFact": "It started at 9:02 AM and the ceasefire was declared at 9:40 AM—shorter than a single episode of most TV shows!"
+      "category": "New York Christmas",
+      "prompt": "How many LED lights are wrapped around the Rockefeller Center Christmas Tree?",
+      "unit": "lights",
+      "actualValue": 50000,
+      "displayActual": "50,000 lights",
+      "funFact": ""
     },
     {
       "id": "br-04",
       "type": "bet_room",
-      "category": "Geography",
-      "prompt": "How many official islands does Sweden have?",
-      "unit": "islands",
-      "actualValue": 267570,
-      "displayActual": "267,570 islands",
-      "funFact": "According to Statistics Sweden, Sweden has more islands than any other country on Earth—though fewer than 1,000 of them are inhabited!"
+      "category": "Holiday Pop",
+      "prompt": "How many SECONDS long is Mariah Carey's 'All I Want for Christmas Is You'?",
+      "unit": "secs",
+      "actualValue": 241,
+      "displayActual": "241 seconds (4:01)",
+      "funFact": ""
     },
     {
       "id": "br-05",
       "type": "bet_room",
-      "category": "Ocean Depths",
-      "prompt": "How many METERS deep is the Mariana Trench (Challenger Deep), the deepest point in Earth's oceans?",
-      "unit": "meters",
-      "actualValue": 10935,
-      "displayActual": "10,935 meters",
-      "funFact": "If you dropped Mount Everest (8,849 m) into the bottom of the Mariana Trench, its peak would still be more than 2 kilometers underwater!"
+      "category": "Christmas Gifts",
+      "prompt": "How many LEGO pieces are in the official LEGO Home Alone House set?",
+      "unit": "pieces",
+      "actualValue": 3955,
+      "displayActual": "3,955 pieces",
+      "funFact": ""
     },
     {
       "id": "br-06",
       "type": "bet_room",
-      "category": "Sports Speed",
-      "prompt": "How fast (in km/h) was the fastest official tennis serve ever recorded?",
-      "unit": "km/h",
-      "actualValue": 263,
-      "displayActual": "263 km/h",
-      "funFact": "Australian player Sam Groth blasted a 263.4 km/h (163.7 mph) serve in Busan in 2012—faster than a Formula 1 car entering most corners."
+      "category": "Christmas Movies",
+      "prompt": "How many MINUTES long is the movie 'Love Actually'?",
+      "unit": "mins",
+      "actualValue": 135,
+      "displayActual": "135 minutes (2h 15m)",
+      "funFact": ""
     },
     {
       "id": "br-07",
       "type": "bet_room",
-      "category": "Aviation",
-      "prompt": "How many KILOMETERS long is the world's longest nonstop commercial flight (Singapore to New York)?",
-      "unit": "km",
-      "actualValue": 15349,
-      "displayActual": "15,349 km",
-      "funFact": "Flight SQ24 takes nearly 19 hours in the air and uses a special Airbus A350 with zero regular economy seats—only Business and Premium Economy."
+      "category": "Winter Sports",
+      "prompt": "How fast (in km/h) is the world's fastest recorded downhill skiing speed?",
+      "unit": "km/h",
+      "actualValue": 255,
+      "displayActual": "255 km/h",
+      "funFact": ""
     },
     {
       "id": "br-08",
       "type": "bet_room",
-      "category": "Quick Brainteaser",
-      "prompt": "How many total individual dots (pips) are printed on a standard PAIR of six-sided dice?",
-      "unit": "dots",
-      "actualValue": 42,
-      "displayActual": "42 dots",
-      "funFact": "One die has 1+2+3+4+5+6 = 21 dots, so a pair has exactly 42—the answer to life, the universe, and everything!"
+      "category": "World Record",
+      "prompt": "How many METERS tall was the world's tallest cut real Christmas tree ever recorded?",
+      "unit": "meters",
+      "actualValue": 67,
+      "displayActual": "67 meters",
+      "funFact": ""
     }
   ]
 }

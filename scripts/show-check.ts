@@ -1,0 +1,235 @@
+import {scoreGuessPrice} from '../shared/scoring.js';
+import assert from 'node:assert/strict';
+import { loadContent } from '../server/contentLoader.js';
+import { MediaManager } from '../server/media.js';
+import { GameEngine } from '../server/gameEngine.js';
+
+const media = new MediaManager();
+const content = loadContent(media);
+const english=loadContent(new MediaManager(),'en');
+assert.equal(content.i18n.locale,'nb-NO');
+assert.equal(english.i18n['app.title'],'The Christmas Championship');
+for(const pack of ['defaultPack','rehearsalPack'] as const){
+  for(const round of ['song_blitz','higher_lower','guess_price','geoguessr','memory','mystery'] as const){
+    const identity=(q:any)=>[q.id,q.correctIndex,q.actualPrice,q.left?.value,q.right?.value,q.lat,q.lng,q.artist,q.songTitle];
+    assert.deepEqual(content[pack][round].map(identity),english[pack][round].map(identity));
+  }
+}
+assert.equal(content.defaultPack.song_blitz.length,7);
+assert.equal(content.defaultPack.song_blitz.at(-1)?.songTitle,'Feliz Navidad');
+for (const song of content.defaultPack.song_blitz) {
+  assert.equal(song.prompt,'Hvem synger?');
+  assert.equal(song.options[song.correctIndex],song.artist);
+}
+assert.deepEqual(content.defaultPack.guess_price.map(q=>q.actualPrice),[129,999,1320,190000,590,2650,3390000,525,600000,4099,499990,600000000,31000000]);
+const ids = new Set<string>();
+for (const pack of [content.defaultPack, content.rehearsalPack]) {
+  for (const q of [...pack.song_blitz, ...pack.memory, ...pack.mystery, ...pack.higher_lower, ...pack.guess_price, ...pack.geoguessr]) {
+    assert(!ids.has(q.id), q.id);
+    ids.add(q.id);
+    if (q.type === 'memory' || q.type === 'song_blitz') {
+      assert(q.options[q.correctIndex] && new Set(q.options).size===4, q.id);
+    }
+    if (q.type === 'mystery') assert(q.clues.length===4 && q.answers.length, q.id);
+    if (q.type === 'higher_lower') assert(q.left.value!==q.right.value, q.id);
+    if (q.type === 'guess_price') assert(q.actualPrice>0, q.id);
+  }
+}
+for(const id of media.getAllIds()) {
+  const item=await media.resolve(id);
+  assert(item && item.contentType.startsWith('image/') && item.buffer.length>1000,id);
+}
+for(const id of media.getAllAudioIds()) {
+  const item=await media.resolveAudio(id);
+  assert(item && item.buffer.toString('ascii',4,8)==='ftyp' && item.buffer.length>100000,id);
+}
+const game=new GameEngine(content,'https://example.org/play','',true,'demo',()=>{});
+game.updateConfig({rehearsal:true,enabledRounds:['geoguessr','memory','mystery']});
+game.startGame();
+game.hostNext();
+game.togglePause();
+assert(game.getSnapshot().paused);
+game.togglePause();
+const geo=game.getSnapshot().currentQuestion;
+assert(geo?.type==='geoguessr' && game.getSnapshot().timerDurationMs===40000);
+game.tvSubmitAnswer(content.rehearsalPack.geoguessr[0]);
+game.hostSkipTimer();
+assert.equal(game.getSnapshot().players[0].score,1000);
+game.hostNext();
+game.hostNext();
+game.hostNext();
+game.tvSubmitAnswer({optionIndex:1});
+assert(!game.getSnapshot().players[0].hasSubmitted);
+game.hostSkipTimer();
+game.tvSubmitAnswer({optionIndex:1});
+game.hostSkipTimer();
+assert.equal(game.getSnapshot().players[0].score,1800);
+game.hostNext();
+game.hostNext();
+game.hostNext();
+game.hostSkipTimer();
+game.hostSkipTimer();
+game.hostSkipTimer();
+game.tvSubmitAnswer({answer:'Julekalender',step:0});
+game.hostSkipTimer();
+assert.equal(game.getSnapshot().revealData?.results[0].pointsEarned,500);
+game.restartToLobby();
+game.preview('memory',0);
+assert.equal(game.getSnapshot().config.rehearsal,false);
+assert.equal(game.getSnapshot().currentQuestion?.id,content.defaultPack.memory[0].id);
+game.togglePause();
+game.preview('mystery',2);
+assert.equal(game.getSnapshot().currentQuestion?.id,content.defaultPack.mystery[2].id);
+assert.equal(game.getSnapshot().paused,false);
+game.restartToLobby();
+game.updateConfig({enabledRounds:['song_blitz']});
+game.preview('song_blitz',3);
+const bieber = {questionId:'sb-04',optionIndex:3};
+assert.equal(game.getSnapshot().timerDurationMs,2000);
+const intro = game.getSnapshot().currentQuestion;
+assert.ok(intro?.type==='song_blitz' && !intro.options.length);
+game.tvSubmitAnswer(bieber);
+game.hostSkipTimer();
+assert.equal(game.getSnapshot().timerDurationMs,10000);
+game.tvSubmitAnswer({...bieber,optionIndex:1});
+game.tvSubmitAnswer(bieber);
+game.hostSkipTimer();
+assert.equal(game.getSnapshot().players[0].score,0);
+game.preview('song_blitz',3);
+game.hostSkipTimer();
+game.tvSubmitAnswer(bieber);
+game.hostSkipTimer();
+assert.equal(game.getSnapshot().players[0].score,350);
+game.restartToLobby();
+game.updateConfig({enabledRounds:['memory'],costumePhoto:true});
+game.preview('memory',0);
+assert.equal(game.getSnapshot().currentQuestion?.id,'family-costumes');
+game.hostSkipTimer();
+game.tvSubmitAnswer({optionIndex:2});
+game.hostSkipTimer();
+assert.equal(game.getSnapshot().players[0].score,800);
+game.restartToLobby();
+game.updateConfig({roadTrip:true,familyArchives:true});
+game.preview('memory',0);
+assert.equal(game.getSnapshot().showLengths.memory,9);
+for (const answer of [1,3,0,2]) {
+  const stop=game.getSnapshot().currentQuestion;
+  assert(stop?.type==='memory' && stop.heading==='Hvor i all verden er Brian?' && stop.options.length===4);
+  assert.equal(game.getSnapshot().timerDurationMs,8000);
+  game.tvSubmitAnswer({optionIndex:answer});
+  game.hostSkipTimer();
+  assert.equal(game.getSnapshot().revealData?.results[0].pointsEarned,250);
+  game.hostNext();
+}
+assert.equal(game.getSnapshot().phase,'round_intro');
+game.hostNext();
+for (const answer of [2,0,3,1,2]){
+  const scene=game.getSnapshot().currentQuestion;
+  assert(scene?.type==='memory' && scene.heading==='Familiearkivet');
+  assert.equal(game.getSnapshot().timerDurationMs,10000);
+  game.hostSkipTimer();
+  game.tvSubmitAnswer({optionIndex:answer});
+  game.hostSkipTimer();
+  assert.equal(game.getSnapshot().revealData?.results[0].pointsEarned,800);
+  game.hostNext();
+}
+assert.equal(game.getSnapshot().players[0].score,5000);
+game.restartToLobby();
+console.log('Verified 4 travel stops and 5 archive reveals.');
+console.log('Verified',ids.size,'unique questions,',media.getAllIds().length,'images and',media.getAllAudioIds().length,'audio containers. Pause, maps, memory, one-tap songs and finale passed.');
+
+assert.equal(scoreGuessPrice(80,100).total,scoreGuessPrice(120,100).total);
+const teams=new GameEngine(content,'https://example.org/play','',true,'demo',()=>{});
+teams.updateConfig({enabledRounds:['guess_price']});
+const [a,b,c]=['Malin','Silje','Julie'].map(name=>teams.joinPlayer(name,'','').player);
+teams.startGame();
+teams.hostNext();
+const questionId=teams.getSnapshot().currentQuestion!.id;
+teams.submitAnswer(a.id,{questionId,draft:'129'});
+teams.togglePause();
+teams.submitAnswer(b.id,{questionId,price:129});
+assert(!teams.getSnapshot().players.some(p=>p.hasSubmitted));
+teams.togglePause();
+teams.setPlayerDisconnected(a.id);
+teams.reconnectByToken(a.token);
+assert.equal(teams.getSnapshot(a.id).priceDraft?.value,'129');
+assert.equal(teams.getSnapshot(b.id).priceDraft,undefined);
+assert.equal(teams.getSnapshot(b.id).pricePartner?.draft?.value,'129');
+teams.submitAnswer(b.id,{questionId,signal:'higher'});
+assert.equal(teams.getSnapshot(a.id).pricePartner?.draft?.signal,'higher');
+assert.equal(teams.getSnapshot().pricePartner,undefined);
+assert.equal(teams.getSnapshot(c.id).pricePartner,undefined);
+assert.equal(teams.getSnapshot(c.id).priceDraft,undefined);
+teams.submitAnswer(b.id,{questionId,price:129});
+assert(!teams.getSnapshot().priceTeams.find(t=>t.ids.includes(a.id))!.locked);
+teams.submitAnswer(a.id,{questionId,price:999});
+teams.submitAnswer(a.id,{questionId,price:129});
+teams.hostNext();
+assert.equal(teams.getSnapshot().phase,'question');
+assert.equal(teams.getSnapshot(a.id).priceDraft?.value,'999');
+teams.submitAnswer(c.id,{questionId,price:150});
+teams.hostNext();
+assert.equal(teams.getSnapshot().picks.length,3);
+await new Promise(resolve=>setTimeout(resolve,3250));
+assert.equal(teams.getSnapshot().phase,'suspense');
+teams.hostNext();
+const receipts=teams.getSnapshot().revealData!.results;
+for(const seat of [a,b]){
+  const r=receipts.find(p=>p.playerId===seat.id)!;
+  assert.deepEqual([r.pointsEarned,r.bonusPoints-(r.closestBonus??0),r.closestBonus,r.totalScore],[500,150,75,725]);
+  assert.equal(r.teamBid?.price,129);
+  assert.equal(r.priceGuess,seat===a?999:129);
+}
+assert.equal(receipts.find(p=>p.playerId===c.id)!.closestBonus,undefined);
+teams.hostNext();
+const secondId=teams.getSnapshot().currentQuestion!.id;
+assert.equal(teams.getSnapshot(a.id).pricePartner?.draft,undefined);
+for(const player of [a,b,c])teams.submitAnswer(player.id,{questionId:secondId,price:999});
+teams.hostNext();
+assert.equal(teams.getSnapshot().picks.length,2);
+teams.hostNext();
+for(const r of teams.getSnapshot().revealData!.results){
+  assert.equal(r.pointsEarned+r.bonusPoints,1450);
+  if(r.playerId!==c.id)assert.equal(r.totalScore,2175);
+}
+teams.restartToLobby();
+console.log('Verified paired lock, pause, reconnect, private draft, scoring symmetry and host reveal.');
+
+
+const phones = new GameEngine(content,'https://example.org/play','',true,'demo',()=>{});
+phones.updateConfig({enabledRounds:['song_blitz']});
+const [fast,slow] = ['Jessica','Julie'].map(name=>phones.joinPlayer(name,'','').player);
+phones.startGame();
+phones.hostNext();
+phones.hostSkipTimer();
+const ready = phones.getSnapshot();
+const tap = {questionId:ready.currentQuestion!.id,optionIndex:0};
+assert(ready.preparing && ready.timerEndsAt === null);
+phones.submitAnswer(fast.id,tap);
+assert(!phones.getSnapshot().players.some(p=>p.hasSubmitted));
+phones.phoneReady(fast.id,ready.stepId,'question_ready');
+phones.togglePause();
+phones.phoneReady(slow.id,ready.stepId,'question_ready');
+phones.togglePause();
+assert(phones.getSnapshot().preparing);
+phones.setPlayerDisconnected(slow.id);
+const released = phones.getSnapshot();
+assert(!released.preparing && released.timerEndsAt);
+assert(released.timerEndsAt - released.serverNow >= 9900);
+const realNow = Date.now;
+try {
+  Date.now = () => released.timerEndsAt! + 501;
+  phones.submitAnswer(fast.id,tap);
+  assert(!phones.getSnapshot().players.some(p=>p.hasSubmitted));
+  Date.now = () => released.timerEndsAt! + 200;
+  phones.submitAnswer(fast.id,tap);
+  assert(phones.getSnapshot().players.some(p=>p.hasSubmitted));
+} finally { Date.now = realNow; }
+phones.hostSkipTimer();
+phones.hostNext();
+phones.hostSkipTimer();
+assert(phones.getSnapshot().preparing);
+await new Promise(resolve=>setTimeout(resolve,3150));
+assert(!phones.getSnapshot().preparing && phones.getSnapshot().timerEndsAt);
+phones.restartToLobby();
+console.log('Verified delayed phone, pause, disconnect, last taps and readiness timeout.');

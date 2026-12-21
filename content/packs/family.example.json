@@ -1,0 +1,22 @@
+{
+  "memory": [
+    {
+      "type": "memory",
+      "id": "family-01",
+      "style": "photo",
+      "heading": "Christmas dinner",
+      "media": {
+        "localFile": "family-01.jpg"
+      },
+      "rows": [],
+      "prompt": "What colour was the tablecloth?",
+      "options": [
+        "Red",
+        "White",
+        "Green",
+        "Blue"
+      ],
+      "correctIndex": 1
+    }
+  ]
+}

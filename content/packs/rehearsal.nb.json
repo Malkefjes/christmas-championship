@@ -1,0 +1,128 @@
+{
+  "name": "Generalprøve",
+  "currencySymbol": "kr",
+  "song_blitz": [
+    {
+      "id": "sb-06",
+      "type": "song_blitz",
+      "category": "Julelåter",
+      "prompt": "Hvem synger?",
+      "songTitle": "Christmas Lights",
+      "artist": "Coldplay",
+      "year": 2010,
+      "options": [
+        "Coldplay",
+        "Cold Case",
+        "Cold Brew",
+        "Cold Day"
+      ],
+      "correctIndex": 0,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Christmas Lights Coldplay"
+      }
+    }
+  ],
+  "higher_lower": [
+    {
+      "type": "higher_lower",
+      "id": "duel-0",
+      "prompt": "Hva varer lengst?",
+      "category": "Høyere eller lavere?",
+      "metricLabel": "Hva varer lengst?",
+      "left": {
+        "title": "Ett døgn",
+        "subtitle": "24 timer",
+        "value": 1440,
+        "displayValue": "1 440 min"
+      },
+      "right": {
+        "title": "20 fotballkamper",
+        "subtitle": "90 minutter per kamp",
+        "value": 1800,
+        "displayValue": "1 800 min"
+      },
+      "funFact": ""
+    }
+  ],
+  "guess_price": [
+    {
+      "id": "number-0",
+      "type": "guess_price",
+      "category": "Hva koster det?",
+      "title": "AirPods Max 2",
+      "description": "Hva koster ett par hos Apple i Norge?",
+      "unit": "kr",
+      "actualPrice": 6490,
+      "minHint": 1,
+      "maxHint": 100000,
+      "locationOrBrand": "Apple",
+      "specs": [],
+      "funFact": ""
+    }
+  ],
+  "geoguessr": [
+    {
+      "id": "geo-08",
+      "type": "geoguessr",
+      "title": "Reykjavík",
+      "country": "Island",
+      "lat": 64.1417,
+      "lng": -21.9266,
+      "media": {
+        "wikiTitle": "Reykjavík",
+        "fallbackSubtitle": "Nordisk vinterby"
+      },
+      "funFact": "",
+      "regionHint": "Du er i hovedstaden på Island."
+    }
+  ],
+  "memory": [
+    {
+      "type": "memory",
+      "id": "memory-0",
+      "style": "board",
+      "heading": "På hotellet",
+      "rows": [
+        "1. etasje|Resepsjon",
+        "2. etasje|Basseng",
+        "3. etasje|Treningsrom",
+        "4. etasje|Bar"
+      ],
+      "prompt": "I hvilken etasje lå bassenget?",
+      "options": [
+        "1. etasje",
+        "2. etasje",
+        "3. etasje",
+        "4. etasje"
+      ],
+      "correctIndex": 1,
+      "highlight": 1
+    }
+  ],
+  "mystery": [
+    {
+      "type": "mystery",
+      "id": "final-0",
+      "category": "Hva er jeg?",
+      "answers": [
+        "Julekalender",
+        "En julekalender",
+        "En adventskalender",
+        "An advent calendar",
+        "Advent calendar",
+        "Adventskalender",
+        "Julekalender"
+      ],
+      "clues": [
+        "Jeg har luker, men ingen rom.",
+        "Mange kjøper meg i november.",
+        "Noen utgaver er fulle av sjokolade.",
+        "Du åpner én luke hver dag frem til jul."
+      ]
+    }
+  ],
+  "timeline": [],
+  "callout": [],
+  "bet_room": []
+}

@@ -1,3 +1,4 @@
+import {Recovery} from './recovery.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,7 @@ import { GameEngine } from './gameEngine.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST_PIN = process.env.HOST_PIN || '2512';
-const LANG = process.env.GAME_LANG || 'en';
+const LANG = process.env.GAME_LANG || 'nb';
 
 interface ClientMeta {
   ws: WebSocket;
@@ -20,6 +21,7 @@ interface ClientMeta {
   playerId?: string;
   isAuthedHost: boolean;
   isAlive: boolean;
+  practice: boolean;
 }
 
 function resolveEnvPublicBaseUrl(): string | null {
@@ -38,10 +40,10 @@ function resolveEnvPublicBaseUrl(): string | null {
   return null;
 }
 
-async function makeQrDataUrl(url: string): Promise<string> {
+export async function makeQrDataUrl(url: string): Promise<string> {
   return QRCode.toDataURL(url, {
-    width: 360,
-    margin: 2,
+    width: 540,
+    margin: 4,
     color: {
       dark: '#06110e',
       light: '#f7f4ec',
@@ -49,8 +51,9 @@ async function makeQrDataUrl(url: string): Promise<string> {
   });
 }
 
-export async function startServer(port = PORT): Promise<{
+export async function startServer(port = PORT, hotelKey?:string): Promise<{
   server: http.Server;
+  phoneServer?: http.Server;
   engine: GameEngine;
   joinUrl: string;
 }> {
@@ -59,28 +62,28 @@ export async function startServer(port = PORT): Promise<{
   app.use(express.json());
 
   const lanIp = getLocalLanIp();
-  const envBase = resolveEnvPublicBaseUrl();
+  const envBase = hotelKey ? null : resolveEnvPublicBaseUrl();
   const isCloudInit = Boolean(envBase);
-  const initialJoinUrl = envBase ? `${envBase}/play` : `http://${lanIp}:${port}/play`;
+  const initialJoinUrl = hotelKey ? '' : envBase ? `${envBase}/play` : `http://${lanIp}:${port}/play`;
   const tvUrl = envBase ?? `http://localhost:${port}`;
-  const initialQr = await makeQrDataUrl(initialJoinUrl);
+  const initialQr = initialJoinUrl ? await makeQrDataUrl(initialJoinUrl) : '';
 
   const mediaManager = new MediaManager();
   const loadedContent = loadContent(mediaManager, LANG);
 
   const clients = new Set<ClientMeta>();
   let engine: GameEngine;
+  const recovery = hotelKey ? new Recovery(path.resolve('.hotel-tools','show-'+port+'.bin')) : null;
 
-  const broadcastState = () => {
-    const payload: ServerMessage = {
-      type: 'state',
-      state: engine.getSnapshot(),
-    };
-    const encoded = JSON.stringify(payload);
+  const broadcastState = (draftTeam?:string[],motion=false) => {
+    if(!motion && !engine.stacking) recovery?.write(engine);
+    // Only the two teammates need updates while a price is being typed.
     for (const c of clients) {
-      if (c.ws.readyState === WebSocket.OPEN) {
-        c.ws.send(encoded);
-      }
+      if (c.practice || c.ws.readyState !== WebSocket.OPEN) continue;
+      if (draftTeam && !(motion && c.role==='tv') && (!c.playerId || !draftTeam.includes(c.playerId))) continue;
+      const state = engine.getSnapshot(c.playerId);
+      if (c.role !== 'tv') state.qrDataUrl = '';
+      send(c.ws,{type:'state',state});
     }
   };
 
@@ -97,7 +100,7 @@ export async function startServer(port = PORT): Promise<{
 
   // Auto-detect public HTTPS host from incoming proxy headers (works on any cloud host with zero env setup!)
   app.use((req, _res, next) => {
-    if (!detectedCloudUrl) {
+    if (!hotelKey && !detectedCloudUrl) {
       const host = req.headers.host;
       if (
         host &&
@@ -149,17 +152,78 @@ export async function startServer(port = PORT): Promise<{
     res.send(result.buffer);
   });
 
+  // Opaque cached audio preview endpoint with HTTP Range support for smooth browser <audio> playback
+  app.get('/audio/:id', async (req, res) => {
+    const id = req.params.id;
+    const result = await mediaManager.resolveAudio(id);
+    if (!result) {
+      res.status(404).end();
+      return;
+    }
+    const total = result.buffer.length;
+    res.setHeader('Content-Type', result.contentType);
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+
+    const range = req.headers.range;
+    if (range) {
+      const parts = range.replace(/bytes=/, '').split('-');
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : total - 1;
+      if (!Number.isNaN(start) && start < total) {
+        const clampedEnd = Math.min(end, total - 1);
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${start}-${clampedEnd}/${total}`);
+        res.setHeader('Content-Length', String(clampedEnd - start + 1));
+        res.send(result.buffer.subarray(start, clampedEnd + 1));
+        return;
+      }
+    }
+
+    res.setHeader('Content-Length', String(total));
+    res.send(result.buffer);
+  });
+
   // Serve built Vite client in production
   const distDir = path.resolve(process.cwd(), 'dist');
   if (fs.existsSync(distDir)) {
     app.use(express.static(distDir));
-    app.get(/^\/(?!api|media|ws).*/, (_req, res) => {
+    app.get(/^\/(?!api|media|audio|ws).*/, (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
 
   const server = http.createServer(app);
   const wss = new WebSocketServer({ server, path: '/ws' });
+  // Hotel mode exposes only a second, phone-only listener to the tunnel.
+  let phoneServer: http.Server | undefined;
+  if (hotelKey) {
+    const phones = express();
+    const cookie = '__Host-game=' + hotelKey;
+    const invited = (req:http.IncomingMessage) => req.headers.cookie?.split(/;\s*/).includes(cookie);
+    phones.get('/play/'+hotelKey, (_req,res)=>{
+      res.setHeader('Cache-Control','no-store');
+      res.setHeader('Referrer-Policy','no-referrer');
+      res.setHeader('Set-Cookie',cookie+'; Secure; HttpOnly; SameSite=Lax; Path=/');
+      res.redirect('/play');
+    });
+    phones.use((req,res,next)=>{
+      if(!invited(req)) return res.status(403).send('Skann QR-koden på TV-en.');
+      if(req.path!=='/play' && req.path!=='/fjord.png' && !req.path.startsWith('/assets/') && !req.path.startsWith('/cast/'))
+        return res.sendStatus(404);
+      next();
+    });
+    phones.get('/play',(_req,res)=>res.sendFile(path.join(distDir,'index.html')));
+    phones.use(express.static(distDir));
+    phoneServer = http.createServer(phones);
+    phoneServer.on('upgrade',(req,socket,head)=>{
+      if(req.url!=='/ws' || !invited(req) || req.headers.origin!=='https://'+req.headers.host) {
+        socket.destroy();
+        return;
+      }
+      wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,req));
+    });
+  }
 
   // Cloud proxy WebSocket heartbeat (keeps connections alive behind Render/Railway/Cloudflare proxies)
   const heartbeat = setInterval(() => {
@@ -173,12 +237,24 @@ export async function startServer(port = PORT): Promise<{
         c.ws.ping();
       }
     }
-  }, 25_000);
+  }, hotelKey ? 4000 : 25_000);
 
   server.once('close', () => clearInterval(heartbeat));
 
-  wss.on('connection', (ws) => {
-    const meta: ClientMeta = { ws, role: 'unknown', isAuthedHost: false, isAlive: true };
+  const liveEngine = engine;
+  wss.on('connection', (ws,req) => {
+    // Each host rehearsal has a private game. Only the live TV can explicitly fill open seats.
+    const remotePhone = !!phoneServer && req.socket.localPort !== (server.address() as import('node:net').AddressInfo).port;
+    if (hotelKey && !remotePhone && req.headers.origin !== 'http://127.0.0.1:'+port && req.headers.origin !== 'http://localhost:'+port) {
+      ws.close(1008);
+      return;
+    }
+    const practice = !remotePhone && new URL(req.url??'/', 'http://localhost').searchParams.get('practice')==='1';
+    const engine:GameEngine = practice ? new GameEngine(
+      loadedContent,liveEngine.getSnapshot().joinUrl,liveEngine.getSnapshot().qrDataUrl,isCloudInit,HOST_PIN,
+      ()=>send(ws,{type:'state',state:engine.getSnapshot()}),true
+    ) : liveEngine;
+    const meta: ClientMeta = { ws, role: 'unknown', isAuthedHost: false, isAlive: true, practice };
     clients.add(meta);
 
     ws.on('pong', () => {
@@ -186,7 +262,7 @@ export async function startServer(port = PORT): Promise<{
     });
 
     // Immediately send current state snapshot
-    send(ws, { type: 'state', state: engine.getSnapshot() });
+    send(ws, { type: 'state', state: {...engine.getSnapshot(),qrDataUrl:''} });
 
     ws.on('message', (raw) => {
       meta.isAlive = true;
@@ -197,9 +273,20 @@ export async function startServer(port = PORT): Promise<{
         return;
       }
 
-      const canHostControl = () => meta.role === 'tv' || meta.isAuthedHost;
+      if (remotePhone && !['join_player','reconnect_player','stack_move','question_ready','answer_shown','submit_answer','submit_bets'].includes(msg?.type)) return;
+      const canHostControl = () => !remotePhone && (meta.role === 'tv' || meta.isAuthedHost);
 
+      if(engine.stacking && (!['join_player','reconnect_player','register_tv','stack_host','stack_move'].includes(msg.type))) {
+        if(msg.type==='host_pause' && canHostControl()) engine.pauseForOutage();
+        return;
+      }
       switch (msg.type) {
+        case 'stack_host':
+          if (meta.role==='tv') engine.stackHost(msg.action,msg.wave);
+          break;
+        case 'stack_move':
+          if (meta.playerId || practice) engine.stackMove(meta.playerId,msg.wave,msg,msg.lock===true);
+          break;
         case 'register_tv':
           meta.role = 'tv';
           meta.isAuthedHost = true;
@@ -207,10 +294,17 @@ export async function startServer(port = PORT): Promise<{
           break;
 
         case 'join_player': {
+          const requested = msg.name.trim().slice(0,18).toLowerCase();
+          const roster=engine.getSnapshot();
+          if (roster.players.some(p=>p.connected && !(p.simulated && roster.phase==='lobby' && !engine.stacking) && p.name.toLowerCase()===requested && p.id!==meta.playerId)) {
+            send(ws, {type:'error', message:'NAME_TAKEN'});
+            break;
+          }
           const { player } = engine.joinPlayer(msg.name, msg.avatar, msg.color, msg.token);
           meta.role = 'player';
           meta.playerId = player.id;
           meta.isAuthedHost = player.isHost;
+          send(ws,{type:'state',state:engine.getSnapshot(player.id)});
           send(ws, {
             type: 'player_identity',
             playerId: player.id,
@@ -226,6 +320,7 @@ export async function startServer(port = PORT): Promise<{
             meta.role = 'player';
             meta.playerId = player.id;
             meta.isAuthedHost = player.isHost;
+            send(ws,{type:'state',state:engine.getSnapshot(player.id)});
             send(ws, {
               type: 'player_identity',
               playerId: player.id,
@@ -262,6 +357,12 @@ export async function startServer(port = PORT): Promise<{
           if (canHostControl()) engine.startGame();
           break;
 
+        case 'tv_fill':
+          if (meta.role==='tv' && !practice && typeof msg.enabled==='boolean') engine.fillSeats(msg.enabled);
+          break;
+        case 'tv_preview':
+          if (meta.role === 'tv') engine.preview(msg.round,msg.index,msg.intro===true);
+          break;
         case 'host_next':
           if (canHostControl()) engine.hostNext();
           break;
@@ -270,17 +371,42 @@ export async function startServer(port = PORT): Promise<{
           if (canHostControl()) engine.hostSkipTimer();
           break;
 
+        case 'host_pause':
+          if (canHostControl()) engine.pauseForOutage();
+          break;
+        case 'host_toggle_pause':
+          if (canHostControl()) engine.togglePause();
+          break;
+
         case 'host_kick_player':
-          if (canHostControl()) engine.kickPlayer(msg.playerId);
+          if (!practice && canHostControl()) engine.kickPlayer(msg.playerId);
           break;
 
         case 'host_restart_game':
           if (canHostControl()) engine.restartToLobby();
           break;
 
+        case 'question_ready':
+        case 'answer_shown':
+          if (meta.playerId) engine.phoneReady(meta.playerId, msg.stepId, msg.type);
+          break;
+
         case 'submit_answer':
+          if (msg.stepId !== undefined && msg.stepId !== engine.stepId) break;
           if (meta.playerId) {
             engine.submitAnswer(meta.playerId, msg.payload);
+          }
+          break;
+
+        case 'tv_submit_answer':
+          if (meta.role === 'tv') {
+            engine.tvSubmitAnswer(msg.payload);
+          }
+          break;
+
+        case 'tv_submit_bets':
+          if (meta.role === 'tv') {
+            engine.tvSubmitBets(msg.bets);
           }
           break;
 
@@ -294,9 +420,14 @@ export async function startServer(port = PORT): Promise<{
 
     ws.on('close', () => {
       clients.delete(meta);
+      if(practice) engine.restartToLobby();
+      if (hotelKey && !practice && meta.role === 'tv' && ![...clients].some(c=>!c.practice && c.role==='tv')) {
+        engine.pauseForOutage();
+      }
       if (meta.playerId) {
         const stillConnected = Array.from(clients).some((c) => c.playerId === meta.playerId);
         if (!stillConnected) {
+          if (hotelKey && ![...clients].some(c=>c.playerId && !c.practice)) engine.pauseForOutage();
           engine.setPlayerDisconnected(meta.playerId);
         }
       }
@@ -312,8 +443,20 @@ export async function startServer(port = PORT): Promise<{
       }
       reject(err);
     });
-    server.listen(port, '0.0.0.0', () => resolve());
+    server.listen(port, hotelKey ? '127.0.0.1' : '0.0.0.0', () => resolve());
   });
+  if (phoneServer) {
+    recovery!.load(engine);
+    const autosave = setInterval(()=>{ if (engine.clockRunning) recovery!.write(engine); },1000);
+    server.once('close',()=>clearInterval(autosave));
+    const phones = phoneServer;
+    await new Promise<void>((resolve,reject)=>{
+      phones.once('error',reject);
+      phones.listen(0,'127.0.0.1',resolve);
+    });
+    server.once('close',()=>phones.close());
+    return {server,phoneServer,engine,joinUrl:initialJoinUrl};
+  }
 
   console.log('\n🎄 ================================================== 🎄');
   console.log('       THE CHRISTMAS CHAMPIONSHIP — LIVE SERVER       ');

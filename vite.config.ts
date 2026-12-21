@@ -7,12 +7,24 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/private-family/**'] },
     proxy: {
-      '/api': 'http://localhost:3000',
-      '/media': 'http://localhost:3000',
+      '/api': {
+        target: 'http://127.0.0.1:3000',
+        changeOrigin: true,
+      },
+      '/media': {
+        target: 'http://127.0.0.1:3000',
+        changeOrigin: true,
+      },
+      '/audio': {
+        target: 'http://127.0.0.1:3000',
+        changeOrigin: true,
+      },
       '/ws': {
-        target: 'ws://localhost:3000',
+        target: 'ws://127.0.0.1:3000',
         ws: true,
+        changeOrigin: true,
       },
     },
   },

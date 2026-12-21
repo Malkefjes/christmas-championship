@@ -4,3 +4,17 @@ dist-server/
 .env
 *.log
 .DS_Store
+
+# Originals stay off the public server
+private-family/
+
+.hotel-tools/
+
+.env.*
+!.env.example
+/content/photos/*
+!/content/photos/README.md
+/content/packs/custom.json
+/HANDOFF.md
+/public/cast/sid.webp
+/public/cast/peaches.webp

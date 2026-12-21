@@ -1,0 +1,125 @@
+{
+  "name": "Dress rehearsal",
+  "currencySymbol": "kr",
+  "song_blitz": [
+    {
+      "id": "sb-06",
+      "type": "song_blitz",
+      "category": "Christmas Songs",
+      "prompt": "Who sings this?",
+      "songTitle": "Christmas Lights",
+      "artist": "Coldplay",
+      "year": 2010,
+      "options": [
+        "Coldplay",
+        "Cold Case",
+        "Cold Brew",
+        "Cold Day"
+      ],
+      "correctIndex": 0,
+      "startSec": 0,
+      "audio": {
+        "itunesQuery": "Christmas Lights Coldplay"
+      }
+    }
+  ],
+  "higher_lower": [
+    {
+      "type": "higher_lower",
+      "id": "duel-0",
+      "prompt": "Which has more minutes?",
+      "category": "Higher or Lower",
+      "metricLabel": "Which has more minutes?",
+      "left": {
+        "title": "A day",
+        "subtitle": "24 hours",
+        "value": 1440,
+        "displayValue": "1440"
+      },
+      "right": {
+        "title": "20 football matches",
+        "subtitle": "90 minutes each",
+        "value": 1800,
+        "displayValue": "1800"
+      },
+      "funFact": ""
+    }
+  ],
+  "guess_price": [
+    {
+      "id": "number-0",
+      "type": "guess_price",
+      "category": "What’s the Price?",
+      "title": "AirPods Max 2",
+      "description": "What does one pair cost from Apple Norway?",
+      "unit": "kr",
+      "actualPrice": 6490,
+      "minHint": 1,
+      "maxHint": 100000,
+      "locationOrBrand": "Apple",
+      "specs": [],
+      "funFact": ""
+    }
+  ],
+  "geoguessr": [
+    {
+      "id": "geo-08",
+      "type": "geoguessr",
+      "title": "Reykjavík",
+      "country": "Iceland",
+      "lat": 64.1417,
+      "lng": -21.9266,
+      "media": {
+        "wikiTitle": "Reykjavík",
+        "fallbackSubtitle": "Northern Winter City"
+      },
+      "funFact": "",
+      "regionHint": "You’re in the capital of Iceland."
+    }
+  ],
+  "memory": [
+    {
+      "type": "memory",
+      "id": "memory-0",
+      "style": "board",
+      "heading": "Hotel directory",
+      "rows": [
+        "Floor 1|Reception",
+        "Floor 2|Pool",
+        "Floor 3|Gym",
+        "Floor 4|Bar"
+      ],
+      "prompt": "Where was the pool?",
+      "options": [
+        "Floor 1",
+        "Floor 2",
+        "Floor 3",
+        "Floor 4"
+      ],
+      "correctIndex": 1,
+      "highlight": 1
+    }
+  ],
+  "mystery": [
+    {
+      "type": "mystery",
+      "id": "final-0",
+      "category": "Name the object",
+      "answers": [
+        "An advent calendar",
+        "Advent calendar",
+        "Adventskalender",
+        "Julekalender"
+      ],
+      "clues": [
+        "I have doors, but no rooms.",
+        "I’m often bought in November.",
+        "Some versions are filled with chocolate.",
+        "Open one door each day until Christmas."
+      ]
+    }
+  ],
+  "timeline": [],
+  "callout": [],
+  "bet_room": []
+}

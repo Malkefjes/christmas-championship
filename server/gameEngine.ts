@@ -1,3 +1,7 @@
+import {type StackGame, type Pose, newStack, beginWave, move, settle, botPose} from '../shared/stack.js';
+import {practiceAnswers} from './hostPractice.js';
+import {pricePairs,cast} from '../shared/familyShow.js';
+import { archives, roadTrip } from './family.js';
 import crypto from 'node:crypto';
 import type {
   AnyQuestion,
@@ -16,6 +20,7 @@ import type {
   RevealData,
   RoundType,
   ServerStateSnapshot,
+  SongBlitzQuestion,
   SoundCueType,
   TelemetryAward,
   TimelineQuestion,
@@ -25,21 +30,28 @@ import {
   formatCurrency,
   formatNumberWithUnit,
   haversineKm,
+  matchArtistGuess,
   resolveWinningBetSlot,
   scoreCallout,
   scoreGeoGuessr,
   scoreGuessPrice,
   scoreHigherLower,
+  scoreSongBlitz,
   scoreTimeline,
 } from '../shared/scoring.js';
 import type { LoadedContent } from './contentLoader.js';
 
+const QUESTION_LEAD_IN_MS = 1_800;
+
 const BASE_TIMERS_MS: Record<RoundType | 'betting', number> = {
-  higher_lower: 15_000,
-  guess_price: 26_000,
-  geoguessr: 34_000,
+  higher_lower: 12_000,
+  song_blitz: 10_000,
+  guess_price: 0,
+  geoguessr: 40_000,
   callout: 22_000,
   timeline: 22_000,
+  memory: 10_000,
+  mystery: 11_000,
   bet_room: 26_000,
   betting: 30_000,
 };
@@ -51,6 +63,7 @@ interface PlayerTelemetry {
   bestPriceErrorPct: number;
   worstPriceErrorPct: number;
   calloutMajorityHits: number;
+  songBlitzHits: number;
   betTotalWon: number;
 }
 
@@ -65,7 +78,8 @@ export class GameEngine {
   private telemetry = new Map<string, PlayerTelemetry>();
   private phase: GamePhase = 'lobby';
   private config: GameConfig = {
-    enabledRounds: ['higher_lower', 'guess_price', 'geoguessr', 'callout', 'bet_room'],
+    enabledRounds: ['song_blitz', 'geoguessr', 'memory', 'guess_price'],
+    rehearsal: false,
     questionsPerRound: 4,
     currencySymbol: '€',
     includeCustomPack: true,
@@ -77,6 +91,7 @@ export class GameEngine {
   private roomCode = 'XMAS';
   private joinUrl = '';
   private isCloudHosted = false;
+  private tvSoloPlayerId: string | null = null;
   private qrDataUrl = '';
   private hostPin: string;
 
@@ -84,11 +99,44 @@ export class GameEngine {
   private roundIndex = 0;
   private questionIndex = 0;
   private currentQuestionRaw: AnyQuestion | null = null;
+  private step = 0;
+  private doubled = new Set<string>();
+  stepId = 0;
+  private pendingPhones: Set<string> | null = null;
+  private graceMs = 0;
+  private displayOffsets = new Map<string, number>();
   private questionStartedAt = 0;
   private timerEndsAt: number | null = null;
   private timerDurationMs = 0;
+  private paused = false;
+  private pausedRemainingMs: number | null = null;
   private activeTimerHandle: ReturnType<typeof setTimeout> | null = null;
   private earlyEndHandle: ReturnType<typeof setTimeout> | null = null;
+
+  private priceDrafts = new Map<string,NonNullable<ServerStateSnapshot['priceDraft']>>();
+  private individualWinners: PublicPlayer[] = [];
+
+  private priceTeams() {
+    const remaining = new Set(this.players.values());
+    const groups: Player[][] = [];
+    for (const pair of pricePairs) {
+      const members = pair.flatMap(name=>[...remaining].filter(p=>p.name.toLowerCase()===name.toLowerCase()));
+      if (members.length) groups.push(members);
+      members.forEach(p=>remaining.delete(p));
+    }
+    // During phone tests a guest can occupy a missing cast member's seat.
+    const testing=[...this.players.values()].some(p=>p.simulated);
+    for (const guest of remaining) {
+      const open=testing && groups.find(group=>group.length===1);
+      if(open) open.push(guest);
+      else groups.push([guest]);
+    }
+    return groups.map(group=>({
+      ids:group.map(p=>p.id), name:group.map(p=>p.name).join(' & '),
+      locked:group.every(p=>this.submissions.has(p.id)),
+      points:group[0].score
+    }));
+  }
 
   private submissions = new Map<string, StoredSubmission>();
   private betSubmissions = new Map<string, Array<{ slotId: string; amount: number }>>();
@@ -98,7 +146,130 @@ export class GameEngine {
   private soundCueCounter = 0;
   private soundCue: { id: number; cue: SoundCueType } | null = null;
 
-  private onStateChange: () => void;
+  private stack?:StackGame;
+  get stacking(){return !!this.stack}
+  private wave=0;
+
+  stackHost(action:string,wave?:number) {
+    const g=this.stack;
+    if(action==='open' && !g && !this.paused && ['lobby','round_intro','leaderboard'].includes(this.phase)){
+      const ids=[...this.players.values()].filter(p=>p.connected).map(p=>p.id);
+      if(ids.length===1 && this.phase==='lobby'){
+        const name=this.players.get(ids[0])!.name.toLowerCase();
+        ids.push(...cast.filter(c=>c.name.toLowerCase()!==name).slice(0,5).map(c=>'bot-'+c.name));
+      }
+      if(ids.length<2 || ids.length>6) return;
+      this.stack=newStack(ids,++this.wave);
+    } else if(!g) return;
+    else if(action==='close'){
+      this.cancelPractice();
+      this.stack=undefined;
+    } else if(action==='restart' && g.stage==='winner' && wave===g.wave){
+      this.stack=newStack(g.boards.map(t=>t.id),++this.wave);
+    } else if(action==='next' && g.stage==='ready' && wave===g.wave){
+      beginWave(g,++this.wave);
+      this.emitSound('question_start');
+      this.scheduleStack(g);
+    } else if(action==='pause' && (g.stage==='moving'||g.stage==='settled')){
+      if(g.frozenMs===undefined){
+        this.cancelPractice();
+        g.frozenMs=Date.now()-g.startedAt;
+      }else{
+        g.startedAt=Date.now()-g.frozenMs;
+        delete g.frozenMs;
+        this.scheduleStack(g);
+      }
+    } else return;
+    this.broadcast();
+  }
+
+  stackMove(id:string|undefined,wave:number,p:Pose,lock:boolean) {
+    const g=this.stack;
+    const seat=id??(this.hostPractice?g?.boards[0].id:undefined);
+    if(!g||!seat||!move(g,seat,wave,p,lock))return;
+    this.onStateChange(lock?[seat]:[],true);
+    if(lock && g.boards.every(b=>b.out||b.locked)) this.scheduleStack(g);
+  }
+
+  private scheduleStack(g:StackGame){
+    this.cancelPractice();
+    const elapsed=Date.now()-g.startedAt;
+    const wave=g.wave;
+    const moving=g.stage==='moving';
+    const complete=g.boards.every(b=>b.out||b.locked);
+    const end=moving?(complete?Math.min(1750,g.duration):g.duration+300):g.duration;
+    if(moving) g.boards.forEach((b,index)=>{
+      const automated=this.hostPractice ? index!==0 : b.id.startsWith('bot-') || this.players.get(b.id)?.simulated;
+      if(!automated||b.out||b.locked)return;
+      const pose=botPose(g,b,index);
+      const at=g.duration*(.4+index*.09);
+      this.practiceTimers.push(setTimeout(()=>this.stackMove(b.id,wave,pose,false),Math.max(0,at-650-elapsed)));
+      this.practiceTimers.push(setTimeout(()=>this.stackMove(b.id,wave,pose,true),Math.max(0,at-elapsed)));
+    });
+    this.practiceTimers.push(setTimeout(()=>{
+      if(this.stack!==g || wave!==g.wave || g.frozenMs!==undefined)return;
+      if(moving){
+        settle(g);
+        if(g.stage==='winner')this.emitSound('podium');
+        else if(g.boards.some(b=>b.eliminatedAt===g.level))this.emitSound('reveal_drama');
+        else if(g.boards.some(b=>!b.out&&b.chain))this.emitSound('reveal_good');
+        else this.emitSound('lock_in');
+      }else beginWave(g,++this.wave);
+      if(g.stage!=='winner')this.scheduleStack(g);
+      this.broadcast();
+    },Math.max(0,end-elapsed)));
+  }
+
+  private answersClosed = false;
+  private recovering = false;
+  private saveFailed = false;
+
+  // Explicit allowlist. Never persist host permissions, connection secrets or live handles.
+  checkpoint() {
+    if (this.hostPractice || this.tvSoloPlayerId || this.phase === 'lobby') return null;
+    const remaining = this.timerEndsAt === null ? this.pausedRemainingMs
+      : Math.max(500, Math.min(this.timerDurationMs, this.timerEndsAt - Date.now()));
+    return {
+      version: 1, savedAt: Date.now(), preparing: !!this.pendingPhones, remaining,
+      roster: [...this.players.values()].map(({token, isHost, connected, ...player}) => player),
+      state: {
+        answersClosed:this.answersClosed, phase:this.phase, config:this.config, telemetry:this.telemetry, roundQueues:this.roundQueues,
+        roundIndex:this.roundIndex, questionIndex:this.questionIndex, currentQuestionRaw:this.currentQuestionRaw,
+        step:this.step, stepId:this.stepId, doubled:this.doubled, graceMs:this.graceMs,
+        timerDurationMs:this.timerDurationMs, questionStartedAt:this.questionStartedAt,
+        priceDrafts:this.priceDrafts, individualWinners:this.individualWinners,
+        submissions:this.submissions, betSubmissions:this.betSubmissions, betBoard:this.betBoard,
+        revealData:this.revealData, awards:this.awards, displayOffsets:this.displayOffsets,
+      }
+    };
+  }
+
+  restore(save: NonNullable<ReturnType<GameEngine['checkpoint']>>) {
+    if (this.phase !== 'lobby' || this.hostPractice || save.version !== 1 ||
+        !(save.state.roundQueues instanceof Map) || !(save.state.submissions instanceof Map) ||
+        !save.state.roundQueues.has(save.state.config.enabledRounds[save.state.roundIndex])) {
+      throw new Error('Incompatible game save');
+    }
+    const players = new Map(save.roster.map(p => [p.id,{
+      ...p, connected:!!p.simulated, isHost:false, token:crypto.randomBytes(12).toString('hex')
+    }]));
+    Object.assign(this, save.state);
+    this.players = players;
+    this.paused = this.recovering = true;
+    this.pausedRemainingMs = save.remaining;
+    if (save.preparing) this.pendingPhones = new Set();
+  }
+
+  setSaveFailed(value:boolean) { this.saveFailed = value; }
+
+  pauseForOutage() {
+    if(this.stack && this.stack.frozenMs===undefined) return this.stackHost('pause',this.stack.wave);
+    if (!this.paused && (this.phase === 'question' || this.phase === 'betting')) this.togglePause();
+  }
+
+  get clockRunning() { return this.timerEndsAt !== null; }
+
+  private onStateChange: (draftTeam?: string[], motion?:boolean) => void;
 
   constructor(
     content: LoadedContent,
@@ -106,13 +277,16 @@ export class GameEngine {
     qrDataUrl: string,
     isCloudHosted: boolean,
     hostPin: string,
-    onStateChange: () => void
+    onStateChange: (draftTeam?: string[], motion?:boolean) => void,
+    private readonly hostPractice=false
   ) {
     this.content = content;
     this.joinUrl = joinUrl;
     this.isCloudHosted = isCloudHosted;
     this.qrDataUrl = qrDataUrl;
     this.hostPin = hostPin;
+    this.onStateChange = ()=>{};
+    if(hostPractice) for(const p of cast) this.joinPlayer(p.name,p.name.slice(0,2),p.color);
     this.onStateChange = onStateChange;
     this.config.currencySymbol = content.defaultPack.currencySymbol || '€';
   }
@@ -148,6 +322,17 @@ export class GameEngine {
   ): { player: Player; isReconnect: boolean } {
     const cleanName = name.trim().slice(0, 18) || 'Guest';
 
+    if(this.phase==='lobby' && !this.stack){
+      const bots=[...this.players.values()].filter(p=>p.simulated);
+      const existing=[...this.players.values()].some(p=>p.token===existingToken || (!p.simulated && p.name.toLowerCase()===cleanName.toLowerCase()));
+      const bot=bots.find(p=>p.name.toLowerCase()===cleanName.toLowerCase())
+        ?? (!existing && this.players.size>=cast.length ? bots.at(-1) : undefined);
+      if(bot){
+        this.players.delete(bot.id);
+        this.telemetry.delete(bot.id);
+      }
+    }
+
     if (existingToken) {
       for (const p of this.players.values()) {
         if (p.token === existingToken) {
@@ -172,13 +357,39 @@ export class GameEngine {
       }
     }
 
+    const player=this.addPlayer(cleanName,avatar,color,false);
+    this.emitSound('join');
+    this.broadcast();
+    return { player, isReconnect: false };
+  }
+
+  fillSeats(enabled:boolean) {
+    if(this.phase!=='lobby' || this.stack || this.hostPractice)return;
+    if(enabled){
+      for(const member of cast){
+        if(this.players.size>=cast.length)break;
+        if([...this.players.values()].some(p=>p.name.toLowerCase()===member.name.toLowerCase()))continue;
+        this.addPlayer(member.name,member.name,member.color,true);
+      }
+    }else this.removeStandIns();
+    this.broadcast();
+  }
+
+  private removeStandIns(){
+    for(const p of this.players.values())if(p.simulated){
+      this.players.delete(p.id);
+      this.telemetry.delete(p.id);
+    }
+  }
+
+  private addPlayer(cleanName:string,avatar:string,color:string,simulated:boolean){
     const id = crypto.randomUUID().slice(0, 8);
     const token = crypto.randomBytes(12).toString('hex');
     const player: Player = {
       id,
       token,
       name: cleanName,
-      avatar: avatar || '🎄',
+      avatar: avatar || cleanName.slice(0, 2).toUpperCase(),
       color: color || '#f0c46c',
       score: 0,
       previousRank: this.players.size + 1,
@@ -186,13 +397,11 @@ export class GameEngine {
       bestStreak: 0,
       connected: true,
       isHost: false,
-      joinedAt: Date.now(),
+      simulated, joinedAt: Date.now(),
     };
     this.players.set(id, player);
     this.telemetry.set(id, createEmptyTelemetry());
-    this.emitSound('join');
-    this.broadcast();
-    return { player, isReconnect: false };
+    return player;
   }
 
   reconnectByToken(token: string): Player | null {
@@ -210,11 +419,14 @@ export class GameEngine {
     const p = this.players.get(playerId);
     if (!p) return;
     p.connected = false;
+    if(this.stack?.boards.some(b=>b.id===playerId && !b.out)) this.pauseForOutage();
+    this.releasePhone(playerId);
     this.broadcast();
   }
 
   kickPlayer(playerId: string): void {
     this.players.delete(playerId);
+    this.releasePhone(playerId);
     this.telemetry.delete(playerId);
     this.submissions.delete(playerId);
     this.betSubmissions.delete(playerId);
@@ -222,12 +434,23 @@ export class GameEngine {
   }
 
   updateConfig(patch: Partial<GameConfig>): void {
+    if (this.phase !== 'lobby') {
+      if (typeof patch.soundEnabled === 'boolean') {
+        this.config.soundEnabled = patch.soundEnabled;
+        this.broadcast();
+      }
+      return;
+    }
+    if (typeof patch.roadTrip === 'boolean') this.config.roadTrip = patch.roadTrip;
+    if (typeof patch.familyArchives === 'boolean') this.config.familyArchives = patch.familyArchives;
+    if (typeof patch.costumePhoto === 'boolean') this.config.costumePhoto = patch.costumePhoto;
+    if (typeof patch.rehearsal === 'boolean') this.config.rehearsal = patch.rehearsal;
     if (patch.enabledRounds) {
       const valid = patch.enabledRounds.filter((r) =>
-        ['higher_lower', 'guess_price', 'geoguessr', 'callout', 'timeline', 'bet_room'].includes(r)
+        ['song_blitz', 'higher_lower', 'guess_price', 'geoguessr', 'memory', 'mystery'].includes(r)
       );
       if (valid.length > 0) {
-        this.config.enabledRounds = valid;
+        this.config.enabledRounds = [...new Set(valid)].sort((a,b)=>Number(a==='guess_price')-Number(b==='guess_price'));
       }
     }
     if (typeof patch.questionsPerRound === 'number') {
@@ -248,9 +471,39 @@ export class GameEngine {
     this.broadcast();
   }
 
-  startGame(): void {
-    if (this.players.size === 0) return;
+  private showLengths() {
+    return Object.fromEntries(this.config.enabledRounds.map(round=>[round,
+      (round==='memory' && this.config.roadTrip ? roadTrip.length : 0) +
+      (round==='memory' && this.config.familyArchives ? archives.length : this.content.defaultPack[round]?.length ?? 0) +
+      (this.config.includeCustomPack ? this.content.customPack?.[round]?.length ?? 0 : 0)
+    ]));
+  }
+
+  preview(round: RoundType,index: number,intro=false): void {
+    const roundIndex=this.config.enabledRounds.indexOf(round);
+    if (roundIndex<0 || !Number.isInteger(index) || index<0 || index>=this.showLengths()[round]) return;
+    if (this.phase!=='lobby') this.restartToLobby(true);
+    this.config.rehearsal=false;
+    this.startGame({roundIndex,index,intro});
+  }
+
+  startGame(from?: {roundIndex:number;index:number;intro:boolean}): void {
+    if (this.phase !== 'lobby') return;
+    this.doubled.clear();
+    this.individualWinners = [];
     this.clearTimers();
+    this.resetPauseState();
+
+    // If started directly on TV with zero phone players, enter TV Solo Mode automatically
+    if (this.players.size === 0) {
+      const { player } = this.joinPlayer('TV', 'TV', '#f0c46c');
+      this.tvSoloPlayerId = player.id;
+    } else if (this.tvSoloPlayerId && this.players.size > 1) {
+      // Remove auto-created solo TV player if real phone players joined
+      this.players.delete(this.tvSoloPlayerId);
+      this.telemetry.delete(this.tvSoloPlayerId);
+      this.tvSoloPlayerId = null;
+    }
 
     // Reset scores & telemetry
     let idx = 1;
@@ -263,19 +516,30 @@ export class GameEngine {
     }
 
     this.buildRoundQueues();
-    this.roundIndex = 0;
-    this.questionIndex = 0;
+    this.roundIndex = from?.roundIndex ?? 0;
+    this.questionIndex = from?.index ?? 0;
     this.currentQuestionRaw = null;
     this.betBoard = null;
     this.revealData = null;
     this.awards = [];
 
-    this.enterRoundIntro();
+    if (from && !from.intro) this.startQuestion();
+    else this.enterRoundIntro();
   }
 
-  restartToLobby(): void {
+  restartToLobby(keepStandIns=false): void {
+    if(!keepStandIns)this.removeStandIns();
+    this.stack=undefined;
+    this.recovering = false;
     this.clearTimers();
+    this.resetPauseState();
+    if (this.tvSoloPlayerId) {
+      this.players.delete(this.tvSoloPlayerId);
+      this.telemetry.delete(this.tvSoloPlayerId);
+      this.tvSoloPlayerId = null;
+    }
     this.phase = 'lobby';
+    this.individualWinners = [];
     this.roundIndex = 0;
     this.questionIndex = 0;
     this.currentQuestionRaw = null;
@@ -293,14 +557,80 @@ export class GameEngine {
   }
 
   hostSkipTimer(): void {
+    if (this.recovering) return;
+    this.paused = false;
+    this.pausedRemainingMs = null;
     if (this.phase === 'question') {
-      this.finishQuestionPhase();
+      if (this.activeTimerHandle) clearTimeout(this.activeTimerHandle);
+      this.advanceStep();
     } else if (this.phase === 'betting') {
       this.finishBettingPhase();
     }
   }
 
+  togglePause(): void {
+    if (this.recovering) {
+      this.recovering = false;
+      if (this.phase === 'suspense' || this.phase === 'countdown' || this.phase === 'podium') {
+        this.paused = false;
+        return this.broadcast();
+      }
+      if (this.pendingPhones) {
+        this.pendingPhones = new Set([...this.players.values()]
+          .filter(p=>p.connected && !p.simulated && !this.submissions.has(p.id)).map(p=>p.id));
+        this.stepId++;
+      }
+    }
+    if (this.phase === 'suspense' || this.phase === 'countdown') return;
+    if (this.phase === 'lobby' || this.phase === 'podium') return;
+
+    if (!this.paused) {
+      this.paused = true;
+      if (this.pendingPhones && this.activeTimerHandle) clearTimeout(this.activeTimerHandle);
+      this.cancelPractice();
+      if ((this.phase === 'question' || this.phase === 'betting') && this.timerEndsAt !== null) {
+        this.pausedRemainingMs = Math.min(
+          this.timerDurationMs,
+          Math.max(500, this.timerEndsAt - Date.now())
+        );
+        this.clearTimers();
+      } else {
+        this.pausedRemainingMs = null;
+      }
+      this.broadcast();
+      return;
+    }
+
+    // Resume from pause
+    this.paused = false;
+    if (this.pendingPhones) return this.waitForPhones();
+    const resumeMs = this.pausedRemainingMs;
+    this.pausedRemainingMs = null;
+
+    if ((this.phase === 'question' || this.phase === 'betting') && resumeMs !== null) {
+      this.timerEndsAt = Date.now() + resumeMs;
+      this.questionStartedAt = this.timerEndsAt - this.timerDurationMs;
+      const mode = this.phase;
+      this.activeTimerHandle = setTimeout(() => {
+        if (mode === 'question') {
+          this.advanceStep(true);
+        } else {
+          this.finishBettingPhase();
+        }
+      }, resumeMs + (mode === 'question' ? this.graceMs : 0));
+    }
+    this.schedulePractice();
+    this.broadcast();
+  }
+
   hostNext(): void {
+    if (this.recovering) return this.togglePause();
+    if (this.paused) {
+      this.paused = false;
+      this.pausedRemainingMs = null;
+    }
+    if (this.phase === 'suspense') return this.evaluateAndReveal();
+    if (this.phase === 'countdown') return this.enterPodium();
     if (this.phase === 'lobby') {
       this.startGame();
       return;
@@ -310,7 +640,10 @@ export class GameEngine {
       return;
     }
     if (this.phase === 'question') {
-      this.finishQuestionPhase();
+      // Space advances a completed team round. The explicit host button can end it early.
+      if(this.currentQuestionRaw?.type==='guess_price' && this.priceTeams().some(t=>!t.locked)) return;
+      if (this.activeTimerHandle) clearTimeout(this.activeTimerHandle);
+      this.advanceStep();
       return;
     }
     if (this.phase === 'betting') {
@@ -322,13 +655,38 @@ export class GameEngine {
       const queue = roundType ? this.roundQueues.get(roundType) ?? [] : [];
       if (this.questionIndex + 1 < queue.length) {
         this.questionIndex += 1;
+        if (roundType==='guess_price' && this.questionIndex===queue.length-3) {
+          this.submissions.clear();
+          return this.enterLeaderboard();
+        }
+        if(roundType==='memory' && this.config.roadTrip && !this.config.rehearsal && this.questionIndex===roadTrip.length)
+          return this.enterRoundIntro();
         this.startQuestion();
       } else {
-        this.enterLeaderboard();
+        if (this.isFinaleQuestion() || this.config.enabledRounds[this.roundIndex+1]==='guess_price') {
+          if (this.players.size < 2) return this.enterPodium();
+          this.clearTimers();
+          this.phase = 'countdown';
+          this.emitSound('reveal_drama');
+          this.broadcast();
+        }
+        else this.enterLeaderboard();
       }
       return;
     }
+    if (this.phase === 'podium' && this.config.enabledRounds[this.roundIndex+1]==='guess_price') {
+      // Only the shared team total counts in the price round.
+      for (const p of this.players.values()) {
+        p.score = p.streak = p.bestStreak = 0;
+        p.previousRank = 1;
+      }
+      this.awards = [];
+      this.roundIndex++;
+      this.questionIndex = 0;
+      return this.enterRoundIntro();
+    }
     if (this.phase === 'leaderboard') {
+      if (this.getCurrentRoundType()==='guess_price' && this.questionIndex>0) return this.startQuestion();
       if (this.roundIndex + 1 < this.config.enabledRounds.length) {
         this.roundIndex += 1;
         this.questionIndex = 0;
@@ -343,21 +701,78 @@ export class GameEngine {
     }
   }
 
-  submitAnswer(playerId: string, payload: unknown): void {
-    if (this.phase !== 'question' || !this.currentQuestionRaw) return;
-    if (!this.players.has(playerId)) return;
-    if (this.submissions.has(playerId)) return;
+  tvSubmitAnswer(payload: unknown): void {
+    if (!this.tvSoloPlayerId) return;
+    this.submitAnswer(this.tvSoloPlayerId, payload);
+  }
 
+  tvSubmitBets(bets: Array<{ slotId: string; amount: number }>): void {
+    if (!this.tvSoloPlayerId) return;
+    this.submitBets(this.tvSoloPlayerId, bets);
+  }
+
+  submitAnswer(playerId: string, payload: unknown): void {
+    if (this.paused || this.phase !== 'question' || !this.currentQuestionRaw) return;
+    if (!this.players.has(playerId)) return;
+    if (this.answersClosed || this.submissions.has(playerId) || this.pendingPhones) return;
+    if (this.timerEndsAt && Date.now() >= this.timerEndsAt + this.graceMs) return;
+
+    const q = this.currentQuestionRaw;
+    if (q.type === 'guess_price') {
+      const input = payload as {questionId?:string;draft?:string;signal?:string;price?:number};
+      if (!input || (input.questionId !== q.id && playerId !== this.tvSoloPlayerId)) return;
+      const team = this.priceTeams().find(t=>t.ids.includes(playerId));
+      if (!team || team.locked) return;
+      if (typeof input.draft==='string' && /^\d{0,12}$/.test(input.draft)) {
+        this.priceDrafts.set(playerId,{value:input.draft});
+        this.onStateChange(team.ids);
+        return;
+      }
+      const signal=input.signal;
+      if(team.ids.length===2 && (signal==='higher'||signal==='lower'||signal==='split'||signal==='agree')){
+        this.priceDrafts.set(playerId,{value:this.priceDrafts.get(playerId)?.value??'',signal});
+        this.onStateChange(team.ids);
+        return;
+      }
+      const price=input.price;
+      if (!price || !Number.isSafeInteger(price) || price<1 || price>999999999999) return;
+      this.submissions.set(playerId,{playerId,submittedAt:Date.now(),payload:{price}});
+      this.priceDrafts.set(playerId,{value:String(price)});
+      this.emitSound('lock_in');
+      this.broadcast();
+      if (this.tvSoloPlayerId) this.holdAnswers();
+      return;
+    }
+    if (q.type === 'song_blitz') {
+      const answer = payload as {optionIndex?:number; questionId?:string};
+      const index = answer?.optionIndex;
+      if (!this.step || answer?.questionId !== q.id || typeof index !== 'number' ||
+          !Number.isInteger(index) || index < 0 || index >= q.options.length ||
+          !this.timerEndsAt) return;
+      payload = {optionIndex:index, elapsed:Math.max(0,Date.now()-this.questionStartedAt-(this.displayOffsets.get(playerId) ?? 0))};
+    }
+    if (q.type === 'memory' && this.step === 0) return;
+    const input = payload as { double?: boolean; choice?: string; answer?: string };
+    if (q.type === 'higher_lower') {
+      if (!['left','right'].includes(input?.choice ?? '')) return;
+      const double = input.double === true && !this.doubled.has(playerId);
+      if (double) this.doubled.add(playerId);
+      payload = { choice: input.choice, double };
+    }
+    if (q.type === 'mystery') {
+      if (typeof input?.answer !== 'string' || !input.answer.trim()) return;
+      payload = { answer: input.answer.trim().slice(0, 80), step: this.step };
+    }
     const now = Date.now();
     this.submissions.set(playerId, {
       playerId,
-      submittedAt: now,
+      submittedAt: now - (this.displayOffsets.get(playerId) ?? 0),
       payload,
     });
 
     const tel = this.telemetry.get(playerId);
     if (tel) {
-      tel.lockInMsTotal += Math.max(0, now - this.questionStartedAt);
+      tel.lockInMsTotal += Math.max(0, now - this.questionStartedAt - (this.displayOffsets.get(playerId) ?? 0));
       tel.lockInCount += 1;
     }
 
@@ -367,7 +782,7 @@ export class GameEngine {
   }
 
   submitBets(playerId: string, bets: Array<{ slotId: string; amount: number }>): void {
-    if (this.phase !== 'betting' || !this.betBoard) return;
+    if (this.paused || this.phase !== 'betting' || !this.betBoard) return;
     if (!this.players.has(playerId)) return;
     if (this.betSubmissions.has(playerId)) return;
 
@@ -406,7 +821,7 @@ export class GameEngine {
       this.earlyEndHandle = setTimeout(() => {
         this.earlyEndHandle = null;
         if (mode === 'question' && this.phase === 'question') {
-          this.finishQuestionPhase();
+          this.holdAnswers();
         } else if (mode === 'betting' && this.phase === 'betting') {
           this.finishBettingPhase();
         }
@@ -414,23 +829,40 @@ export class GameEngine {
     }
   }
 
+  private tr(text:string) {
+    return this.content.labels[text] ?? text;
+  }
+
+  private get locale() { return this.content.i18n.locale ?? 'en-US'; }
+
+  private seconds(ms:number) {
+    return (ms/1000).toLocaleString(this.locale,{minimumFractionDigits:1,maximumFractionDigits:1});
+  }
+
   private buildRoundQueues(): void {
     this.roundQueues.clear();
-    const count = this.config.questionsPerRound;
+    const pack = this.config.rehearsal ? this.content.rehearsalPack : this.content.defaultPack;
 
     for (const roundType of this.config.enabledRounds) {
-      const defaults = [...(this.content.defaultPack[roundType] ?? [])] as AnyQuestion[];
-      const customs =
-        this.config.includeCustomPack && this.content.customPack?.[roundType]
+      const defaults = [...(pack[roundType] ?? [])] as AnyQuestion[];
+      const customs:AnyQuestion[] =
+        !this.config.rehearsal && this.config.includeCustomPack && this.content.customPack?.[roundType]
           ? [...(this.content.customPack[roundType] as AnyQuestion[])].map((q) => ({
               ...q,
               isCustom: true,
             }))
           : [];
 
-      // Prioritize custom family questions first, then fill with shuffled default pack
-      const picked = [...shuffle(customs), ...shuffle(defaults)].slice(0, count);
-      this.roundQueues.set(roundType, picked);
+      if(roundType==='memory' && !this.config.rehearsal){
+        const localize=(q:typeof archives[number])=>({
+          ...q,...this.content.familyText[q.id],
+          heading:this.tr(q.heading)
+        });
+        if(this.config.familyArchives) defaults.splice(0,defaults.length,...archives.map(localize));
+        else if(this.config.costumePhoto) defaults[0]=localize(archives[0]);
+        if(this.config.roadTrip) customs.unshift(...roadTrip.map(localize));
+      }
+      this.roundQueues.set(roundType, [...customs, ...defaults]);
     }
   }
 
@@ -451,7 +883,7 @@ export class GameEngine {
     const ranked = this.getRankedPlayers();
     ranked.forEach((p, i) => {
       const raw = this.players.get(p.id);
-      if (raw) raw.previousRank = i + 1;
+      if (raw) raw.previousRank = p.rank;
     });
 
     this.emitSound('round_start');
@@ -472,24 +904,107 @@ export class GameEngine {
       return;
     }
 
+    this.answersClosed = false;
     this.phase = 'question';
     this.currentQuestionRaw = q;
+    this.priceDrafts.clear();
     this.submissions.clear();
     this.betSubmissions.clear();
     this.betBoard = null;
     this.revealData = null;
-    this.questionStartedAt = Date.now();
+    const now = Date.now();
+    if(q.type==='guess_price') {
+      this.stepId++;
+      this.graceMs = 0;
+      this.displayOffsets.clear();
+      this.timerDurationMs=0;
+      this.timerEndsAt=null;
+      this.questionStartedAt=now;
+      this.emitSound('question_start');
+      this.schedulePractice();
+      this.broadcast();
+      return;
+    }
+    if(q.type==='memory' && q.rapid) {
+      this.step = 1;
+      return this.beginStep(8000);
+    }
+    this.step = 0;
+    this.beginStep(q.type === 'song_blitz' ? 2000 : BASE_TIMERS_MS[roundType]);
+  }
 
-    const duration = Math.round(BASE_TIMERS_MS[roundType] * this.config.timerMultiplier);
-    this.timerDurationMs = duration;
-    this.timerEndsAt = this.questionStartedAt + duration;
+  private beginStep(ms: number): void {
+    const song = this.currentQuestionRaw?.type === 'song_blitz';
+    const delay = song && !this.step ? ms : Math.round(ms * this.config.timerMultiplier);
+    this.stepId++;
+    this.timerDurationMs = delay;
+    this.timerEndsAt = null;
+    this.displayOffsets.clear();
+    this.pendingPhones = null;
+    const preview = !this.step && (song || this.currentQuestionRaw?.type === 'memory');
+    this.graceMs = !preview && !this.hostPractice && !this.tvSoloPlayerId ? 500 : 0;
+    if (this.graceMs) {
+      this.pendingPhones = new Set([...this.players.values()]
+        .filter(p => p.connected && !p.simulated && !this.submissions.has(p.id)).map(p => p.id));
+      return this.waitForPhones();
+    }
+    this.openStep();
+  }
 
-    this.activeTimerHandle = setTimeout(() => {
-      this.finishQuestionPhase();
-    }, duration);
-
-    this.emitSound('question_start');
+  private waitForPhones(): void {
+    if (!this.pendingPhones?.size) return this.openStep();
+    this.activeTimerHandle = setTimeout(() => this.openStep(), 3000);
     this.broadcast();
+  }
+
+  private releasePhone(id: string): void {
+    if (this.pendingPhones?.delete(id) && !this.pendingPhones.size && !this.paused) this.openStep();
+  }
+
+  phoneReady(id: string, stepId: number, event: 'question_ready' | 'answer_shown'): void {
+    if (this.phase !== 'question' || this.paused || stepId !== this.stepId || !this.graceMs) return;
+    if (event === 'question_ready') return this.releasePhone(id);
+    // Bound compensation for the release message and return trip, once per player.
+    if (this.timerEndsAt && !this.displayOffsets.has(id)) {
+      this.displayOffsets.set(id, Math.min(this.graceMs, Math.max(0, Date.now() - this.questionStartedAt)));
+    }
+  }
+
+  private openStep(): void {
+    if (this.activeTimerHandle) clearTimeout(this.activeTimerHandle);
+    this.pendingPhones = null;
+    this.questionStartedAt = Date.now();
+    this.timerEndsAt = this.questionStartedAt + this.timerDurationMs;
+    this.activeTimerHandle = setTimeout(() => this.advanceStep(true), this.timerDurationMs + this.graceMs);
+    if (this.currentQuestionRaw?.type !== 'song_blitz') this.emitSound('question_start');
+    this.schedulePractice();
+    this.broadcast();
+  }
+
+  private holdAnswers(): void {
+    this.clearTimers();
+    this.answersClosed = true;
+    this.broadcast();
+  }
+
+  private advanceStep(automatic = false): void {
+    const q = this.currentQuestionRaw;
+    if (!q || this.phase !== 'question') return;
+    if (this.answersClosed || this.earlyEndHandle) return automatic ? this.holdAnswers() : this.finishQuestionPhase();
+    if (q.type === 'song_blitz' && !this.step) {
+      this.step++;
+      return this.beginStep(BASE_TIMERS_MS.song_blitz);
+    }
+    if (q.type === 'memory' && !this.step) {
+      this.step++;
+      return this.beginStep(15_000);
+    }
+    if (q.type === 'mystery' && this.step < q.clues.length - 1) {
+      this.step++;
+      return this.beginStep(11_000);
+    }
+    if (automatic) return this.holdAnswers();
+    this.finishQuestionPhase();
   }
 
   private finishQuestionPhase(): void {
@@ -501,6 +1016,12 @@ export class GameEngine {
       return;
     }
 
+    if (['guess_price','higher_lower'].includes(this.currentQuestionRaw.type)) {
+      this.phase = 'suspense';
+      this.emitSound('reveal_drama');
+      this.broadcast();
+      return;
+    }
     this.evaluateAndReveal();
   }
 
@@ -539,11 +1060,11 @@ export class GameEngine {
     this.betSubmissions.clear();
     const duration = Math.round(BASE_TIMERS_MS.betting * this.config.timerMultiplier);
     this.timerDurationMs = duration;
-    this.timerEndsAt = Date.now() + duration;
+    this.timerEndsAt = Date.now() + QUESTION_LEAD_IN_MS + duration;
 
     this.activeTimerHandle = setTimeout(() => {
       this.finishBettingPhase();
-    }, duration);
+    }, QUESTION_LEAD_IN_MS + duration);
 
     this.emitSound('bet_phase');
     this.broadcast();
@@ -574,6 +1095,13 @@ export class GameEngine {
       case 'higher_lower':
         this.revealData = this.evalHigherLower(q);
         break;
+      case 'memory':
+      case 'mystery':
+        this.revealData = this.evalSpecial(q);
+        break;
+      case 'song_blitz':
+        this.revealData = this.evalSongBlitz(q);
+        break;
       case 'guess_price':
         this.revealData = this.evalGuessPrice(q);
         break;
@@ -593,6 +1121,23 @@ export class GameEngine {
 
     this.emitSound(q.type === 'bet_room' || q.type === 'geoguessr' ? 'reveal_drama' : 'reveal_good');
     this.broadcast();
+  }
+
+  private evalSpecial(q: Extract<AnyQuestion, { type: 'memory' | 'mystery' }>): RevealData {
+    const solution = q.type === 'memory' ? q.options[q.correctIndex] : q.answers[0];
+    const results = [...this.players.values()].map(p => {
+      const sub = this.submissions.get(p.id)?.payload as { optionIndex?: number; answer?: string; step?: number } | undefined;
+      const step = sub?.step ?? 0;
+      const guess = q.type === 'memory' ? q.options[sub?.optionIndex ?? -1] : sub?.answer;
+      const correct = q.type === 'memory' ? sub?.optionIndex === q.correctIndex :
+        !!guess && matchMystery(guess, q.answers);
+      const pointsEarned = correct ? (q.type === 'memory' ? (q.rapid ? 250 : 800) : 2000 - step * 500) : 0;
+      p.score += pointsEarned;
+      return { playerId:p.id, name:p.name, color:p.color, avatar:p.avatar, correct, pointsEarned,
+        bonusPoints:0, totalScore:p.score, detailText: guess ? (q.type === 'memory' ? guess : guess + this.tr(' · Clue ') + (step+1)) : this.tr('No answer') };
+    });
+    results.sort((a,b) => b.pointsEarned - a.pointsEarned);
+    return {roundType:q.type, questionId:q.id, solution, results};
   }
 
   private evalHigherLower(q: HigherLowerQuestion): RevealData {
@@ -618,7 +1163,9 @@ export class GameEngine {
         p.streak = 0;
       }
 
-      const scored = scoreHigherLower(correct, elapsed, this.timerDurationMs, p.streak);
+      const double = (sub?.payload as {double?: boolean})?.double;
+      const base = correct ? (double ? 1000 : 500) : 0;
+      const scored = { base, bonus: 0, total: base };
       p.score += scored.total;
 
       results.push({
@@ -631,12 +1178,12 @@ export class GameEngine {
         totalScore: p.score,
         choice,
         correct,
-        badge: correct && p.streak >= 3 ? `${p.streak}x STREAK` : undefined,
+        badge: double ? this.tr('DOUBLE DOWN') : undefined,
         detailText: !choice
-          ? 'No answer'
+          ? this.tr('No answer')
           : correct
-          ? `Correct in ${(elapsed / 1000).toFixed(1)}s`
-          : `Picked ${choice === 'left' ? q.left.title : q.right.title}`,
+          ? `${this.tr('Correct in ')}${this.seconds(elapsed)} s`
+          : `${this.tr('Picked ')}${choice === 'left' ? q.left.title : q.right.title}`,
       });
     }
 
@@ -649,8 +1196,8 @@ export class GameEngine {
       results,
       highlightCallout: fastestWinner
         ? {
-            bestLabel: 'Fastest Correct',
-            bestPlayerName: `${fastestWinner.name} (${(fastestWinner.ms / 1000).toFixed(1)}s)`,
+            bestLabel: this.tr('Fastest Correct'),
+            bestPlayerName: `${fastestWinner.name} (${this.seconds(fastestWinner.ms)} s)`,
           }
         : undefined,
       higherLower: {
@@ -664,8 +1211,56 @@ export class GameEngine {
     };
   }
 
+  private evalSongBlitz(q: SongBlitzQuestion): RevealData {
+    const results: PlayerRevealResult[] = [];
+    let fastestWinner: { name: string; ms: number } | null = null;
+    for (const p of this.players.values()) {
+      const answer = this.submissions.get(p.id)?.payload as {optionIndex:number;elapsed:number} | undefined;
+      const optionIndex = answer?.optionIndex;
+      const correct = optionIndex === q.correctIndex;
+      const elapsed = answer?.elapsed ?? this.timerDurationMs;
+      if (correct) {
+        const tel = this.telemetry.get(p.id);
+        if (tel) tel.songBlitzHits++;
+        if (!fastestWinner || elapsed < fastestWinner.ms) fastestWinner = {name:p.name,ms:elapsed};
+      }
+      // One-second bands at the default pace keep tiny timing differences insignificant.
+      const pointsEarned = correct ? 300 : 0;
+      const bonusPoints = correct ? 5 * Math.round(10 * Math.max(0, 1 - elapsed / this.timerDurationMs)) : 0;
+      p.score += pointsEarned + bonusPoints;
+      results.push({
+        playerId:p.id, name:p.name, avatar:p.avatar, color:p.color,
+        pointsEarned, bonusPoints, totalScore:p.score, optionIndex, correct,
+        detailText:optionIndex === undefined ? this.tr('No answer') : q.options[optionIndex],
+      });
+    }
+
+    results.sort((a, b) => b.pointsEarned + b.bonusPoints - (a.pointsEarned + a.bonusPoints));
+
+    return {
+      roundType: 'song_blitz',
+      questionId: q.id,
+      results,
+      highlightCallout: fastestWinner
+        ? {
+            bestLabel: this.tr('Fastest Ears'),
+            bestPlayerName: `${fastestWinner.name} (${this.seconds(fastestWinner.ms)} s)`,
+          }
+        : undefined,
+      songBlitz: {
+        correctIndex: q.correctIndex,
+        correctOption: q.options[q.correctIndex],
+        options: q.options,
+        songTitle: q.songTitle,
+        artist: q.artist,
+        year: q.year,
+        audioUrl: this.content.audioUrlMap.get(q.id) ?? null,
+      },
+    };
+  }
+
   private evalGuessPrice(q: GuessPriceQuestion): RevealData {
-    const symbol = this.config.currencySymbol;
+    const symbol = q.unit ? ' ' + q.unit : this.config.currencySymbol;
     const results: PlayerRevealResult[] = [];
     let bestPlayer: { id: string; name: string; pct: number } | null = null;
     let worstPlayer: { name: string; pct: number; guess: number } | null = null;
@@ -685,7 +1280,7 @@ export class GameEngine {
           pointsEarned: 0,
           bonusPoints: 0,
           totalScore: p.score,
-          detailText: 'No guess locked in',
+          detailText: this.tr('No guess locked in'),
         });
         continue;
       }
@@ -711,26 +1306,39 @@ export class GameEngine {
         color: p.color,
         pointsEarned: scored.base,
         bonusPoints: scored.bonus,
-        totalScore: p.score + scored.total,
+        totalScore: p.score,
         priceGuess: rawPrice,
         percentError: Math.round(scored.percentError),
-        badge: scored.badge,
-        detailText: `${formatCurrency(rawPrice, symbol)} (${Math.round(scored.percentError)}% off)`,
+        badge: scored.badge ? this.tr(scored.badge) : undefined,
+        detailText: `${formatCurrency(rawPrice, symbol, this.locale)} (${Math.round(scored.percentError)}${this.tr('% off')})`,
       });
 
-      p.score += scored.total;
     }
 
-    // Closest player crown (+150 bonus) when 2+ players guessed
-    const guessedCount = results.filter((r) => r.priceGuess !== undefined).length;
-    if (bestPlayer && guessedCount >= 2) {
-      const winnerRow = results.find((r) => r.playerId === bestPlayer!.id);
-      const winnerPlayer = this.players.get(bestPlayer.id);
-      if (winnerRow && winnerPlayer) {
-        winnerRow.bonusPoints += 150;
-        winnerPlayer.score += 150;
-        winnerRow.totalScore = winnerPlayer.score;
-        winnerRow.badge = winnerRow.badge ?? 'CLOSEST';
+    // One award per team, mirrored on both phones. Preserve each person's actual bid.
+    const teams=this.priceTeams();
+    const distance=(r:PlayerRevealResult)=>r.priceGuess===undefined?Infinity:Math.abs(r.priceGuess-q.actualPrice);
+    const closestDistance=Math.min(...results.map(distance));
+    const guessedCount=teams.filter(t=>t.ids.some(id=>this.submissions.has(id))).length;
+    for(const team of teams){
+      const rows=team.ids.map(id=>results.find(r=>r.playerId===id)!);
+      const bids=rows.filter(r=>r.priceGuess!==undefined);
+      if(!bids.length)continue;
+      const best=bids.sort((a,b)=>distance(a)-distance(b))[0];
+      const price=best.priceGuess!;
+      const split=rows.some(r=>r.priceGuess!==price);
+      const divisor=split?2:1;
+      const closest=guessedCount>=2 && distance(best)===closestDistance ? 150/divisor : 0;
+      const base=Math.round(best.pointsEarned/divisor);
+      const bonus=best.bonusPoints/divisor+closest;
+      for(const r of rows){
+        if(rows.length>1)r.teamBid={price,name:best.name,split};
+        r.pointsEarned=base;
+        r.bonusPoints=bonus;
+        if(closest)r.closestBonus=closest;
+        const p=this.players.get(r.playerId)!;
+        p.score+=base+bonus;
+        r.totalScore=p.score;
       }
     }
 
@@ -742,12 +1350,12 @@ export class GameEngine {
       funFact: q.funFact,
       results,
       highlightCallout: {
-        bestLabel: 'Closest Guess',
-        bestPlayerName: bestPlayer ? `${bestPlayer.name} (${Math.round(bestPlayer.pct)}% off)` : undefined,
-        wildLabel: worstPlayer && guessedCount >= 2 ? 'Wildest Estimate' : undefined,
+        bestLabel: this.tr('Closest Guess'),
+        bestPlayerName: bestPlayer ? `${bestPlayer.name} (${Math.round(bestPlayer.pct)}${this.tr('% off')})` : undefined,
+        wildLabel: worstPlayer && guessedCount >= 2 ? this.tr('Wildest Estimate') : undefined,
         wildPlayerName:
           worstPlayer && guessedCount >= 2
-            ? `${worstPlayer.name} (${formatCurrency(worstPlayer.guess, symbol)})`
+            ? `${worstPlayer.name} (${formatCurrency(worstPlayer.guess, symbol, this.locale)})`
             : undefined,
       },
       guessPrice: {
@@ -779,12 +1387,12 @@ export class GameEngine {
           pointsEarned: 0,
           bonusPoints: 0,
           totalScore: p.score,
-          detailText: 'No pin dropped',
+          detailText: this.tr('No pin dropped'),
         });
         continue;
       }
 
-      const km = Math.round(haversineKm(lat, lng, q.lat, q.lng));
+      const km = Math.round(haversineKm(lat, lng, q.lat, q.lng)*1000)/1000;
       const scored = scoreGeoGuessr(km);
       const tel = this.telemetry.get(p.id);
       if (tel) {
@@ -810,20 +1418,21 @@ export class GameEngine {
         lat,
         lng,
         distanceKm: km,
-        badge: scored.badge,
-        detailText: `${km.toLocaleString('en-US')} km away`,
+        badge: scored.badge ? this.tr(scored.badge) : undefined,
+        detailText: km<1 ? Math.round(km*1000)+this.tr(' m away') : km.toLocaleString(this.locale,{maximumFractionDigits:2})+this.tr(' km away'),
       });
     }
 
     const pinCount = results.filter((r) => r.distanceKm !== undefined).length;
     if (best && pinCount >= 2) {
-      const row = results.find((r) => r.playerId === best!.id);
-      const pl = this.players.get(best.id);
-      if (row && pl) {
-        row.bonusPoints += 150;
-        pl.score += 150;
+      for (const row of results.filter(r=>r.distanceKm === best!.km)) {
+        const pl = this.players.get(row.playerId)!;
+        const bonus = 100;
+        row.closestBonus = bonus;
+        row.bonusPoints += bonus;
+        pl.score += bonus;
         row.totalScore = pl.score;
-        row.badge = row.badge ?? 'CLOSEST PIN';
+        row.badge = row.badge ?? this.tr('CLOSEST PIN');
       }
     }
 
@@ -835,12 +1444,12 @@ export class GameEngine {
       funFact: q.funFact,
       results,
       highlightCallout: {
-        bestLabel: 'Geo Sniper',
-        bestPlayerName: best ? `${best.name} (${best.km.toLocaleString('en-US')} km)` : undefined,
-        wildLabel: furthest && pinCount >= 2 ? 'Lost at Sea' : undefined,
+        bestLabel: this.tr('Geo Sniper'),
+        bestPlayerName: best ? `${best.name} (${best.km.toLocaleString(this.locale)} km)` : undefined,
+        wildLabel: furthest && pinCount >= 2 ? this.tr('Lost at Sea') : undefined,
         wildPlayerName:
           furthest && pinCount >= 2
-            ? `${furthest.name} (${furthest.km.toLocaleString('en-US')} km)`
+            ? `${furthest.name} (${furthest.km.toLocaleString(this.locale)} km)`
             : undefined,
       },
       geoguessr: {
@@ -899,7 +1508,7 @@ export class GameEngine {
         bonusPoints: scored.bonus,
         totalScore: p.score,
         targetPlayerId: targetId,
-        badge: scored.badge,
+        badge: scored.badge ? this.tr(scored.badge) : undefined,
         detailText: targetName
           ? `Voted ${targetName} (${votesForPick} ${votesForPick === 1 ? 'vote' : 'votes'})`
           : 'Did not vote',
@@ -928,7 +1537,7 @@ export class GameEngine {
       results,
       highlightCallout: winnerNames
         ? {
-            bestLabel: 'Room Consensus',
+            bestLabel: this.tr('Room Consensus'),
             bestPlayerName: `${winnerNames} (${maxVotes}/${totalVoters} votes)`,
           }
         : undefined,
@@ -955,7 +1564,7 @@ export class GameEngine {
           pointsEarned: 0,
           bonusPoints: 0,
           totalScore: p.score,
-          detailText: 'No year locked',
+          detailText: this.tr('No year locked'),
         });
         continue;
       }
@@ -976,7 +1585,7 @@ export class GameEngine {
         totalScore: p.score,
         yearGuess: Math.round(year),
         yearDiff: scored.yearDiff,
-        badge: scored.badge,
+        badge: scored.badge ? this.tr(scored.badge) : undefined,
         detailText:
           scored.yearDiff === 0
             ? `Exact year (${Math.round(year)})!`
@@ -1004,7 +1613,7 @@ export class GameEngine {
       results,
       highlightCallout: best
         ? {
-            bestLabel: 'Closest Year',
+            bestLabel: this.tr('Closest Year'),
             bestPlayerName:
               best.diff === 0 ? `${best.name} (EXACT!)` : `${best.name} (${best.diff}y off)`,
           }
@@ -1061,7 +1670,7 @@ export class GameEngine {
         biggestWinner = { name: p.name, net: netTotal };
       }
 
-      let detailText = 'No winning bets';
+      let detailText = this.tr('No winning bets');
       if (netTotal > 0) {
         detailText = isAuthor
           ? `Won +${netTotal} pts (incl. Author Bonus!)`
@@ -1104,8 +1713,8 @@ export class GameEngine {
       highlightCallout:
         biggestWinner && biggestWinner.net > 0
           ? {
-              bestLabel: 'Biggest Payout',
-              bestPlayerName: `${biggestWinner.name} (+${biggestWinner.net.toLocaleString('en-US')} pts)`,
+              bestLabel: this.tr('Biggest Payout'),
+              bestPlayerName: `${biggestWinner.name} (+${biggestWinner.net.toLocaleString(this.locale)} pts)`,
             }
           : undefined,
       betRoom: {
@@ -1134,6 +1743,8 @@ export class GameEngine {
     this.currentQuestionRaw = null;
     this.betBoard = null;
     this.revealData = null;
+    if (this.config.enabledRounds[this.roundIndex+1]==='guess_price')
+      this.individualWinners = this.getRankedPlayers().filter(p=>p.rank===1);
     this.awards = this.computeTelemetryAwards();
     this.emitSound('podium');
     this.broadcast();
@@ -1154,18 +1765,42 @@ export class GameEngine {
       const sorted = [...candidates].sort((a, b) =>
         ascending ? a.metric - b.metric : b.metric - a.metric
       );
-      const fresh = sorted.find((c) => !awardedIds.has(c.p.id));
+      const fresh = sorted.find((c) => c.metric === sorted[0].metric && !awardedIds.has(c.p.id));
       const chosen = fresh ?? sorted[0];
       awardedIds.add(chosen.p.id);
       return { p: chosen.p, statValue: chosen.statValue };
     };
 
-    // 1. Geo Sniper
+    // 1. Music Buff (Christmas Songs)
+    const musicCandidates = players
+      .map((p) => {
+        const hits = this.telemetry.get(p.id)?.songBlitzHits ?? 0;
+        return hits > 0
+          ? { p, metric: hits, statValue: `${hits} ${hits === 1 ? this.tr('hit') : this.tr('hits')}` }
+          : null;
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+    const bestMusic = pickBest(musicCandidates, false);
+    if (bestMusic) {
+      awards.push({
+        id: 'music_buff',
+        icon: 'music_buff',
+        title: this.tr('Music Buff'),
+        subtitle: this.tr('Most Christmas songs nailed'),
+        playerId: bestMusic.p.id,
+        playerName: bestMusic.p.name,
+        playerAvatar: bestMusic.p.avatar,
+        playerColor: bestMusic.p.color,
+        statValue: bestMusic.statValue,
+      });
+    }
+
+    // 2. Geo Sniper (GeoGuessr)
     const geoCandidates = players
       .map((p) => {
         const km = this.telemetry.get(p.id)?.bestGeoKm ?? Infinity;
         return km < Infinity
-          ? { p, metric: km, statValue: `${km.toLocaleString('en-US')} km` }
+          ? { p, metric: km, statValue: `${km.toLocaleString(this.locale)} km` }
           : null;
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
@@ -1173,9 +1808,9 @@ export class GameEngine {
     if (bestGeo) {
       awards.push({
         id: 'geo_sniper',
-        icon: '🎯',
-        title: 'Geo Sniper',
-        subtitle: 'Closest map pin drop',
+        icon: 'geo_sniper',
+        title: this.tr('Geo Sniper'),
+        subtitle: this.tr('Closest map pin drop'),
         playerId: bestGeo.p.id,
         playerName: bestGeo.p.name,
         playerAvatar: bestGeo.p.avatar,
@@ -1184,70 +1819,46 @@ export class GameEngine {
       });
     }
 
-    // 2. High Roller
-    const betCandidates = players
+    // 3. Sharp Appraiser (Closest Guess the Price)
+    const priceCandidates = players
       .map((p) => {
-        const won = this.telemetry.get(p.id)?.betTotalWon ?? 0;
-        return won > 0
-          ? { p, metric: won, statValue: `+${won.toLocaleString('en-US')} pts` }
+        const pct = this.telemetry.get(p.id)?.bestPriceErrorPct ?? Infinity;
+        return pct < Infinity
+          ? { p, metric: pct, statValue: `${Math.round(pct)}${this.tr('% off')}` }
           : null;
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
-    const bestBet = pickBest(betCandidates, false);
-    if (bestBet) {
+    const bestPrice = pickBest(priceCandidates, true);
+    if (bestPrice) {
       awards.push({
-        id: 'high_roller',
-        icon: '🎰',
-        title: 'High Roller',
-        subtitle: 'Biggest betting winnings',
-        playerId: bestBet.p.id,
-        playerName: bestBet.p.name,
-        playerAvatar: bestBet.p.avatar,
-        playerColor: bestBet.p.color,
-        statValue: bestBet.statValue,
+        id: 'sharp_appraiser',
+        icon: 'sharp_appraiser',
+        title: this.tr('Dead Reckoning'),
+        subtitle: this.tr('Closest estimate'),
+        playerId: bestPrice.p.id,
+        playerName: bestPrice.p.name,
+        playerAvatar: bestPrice.p.avatar,
+        playerColor: bestPrice.p.color,
+        statValue: bestPrice.statValue,
       });
     }
 
-    // 3. Mind Reader
-    const mindCandidates = players
-      .map((p) => {
-        const hits = this.telemetry.get(p.id)?.calloutMajorityHits ?? 0;
-        return hits > 0
-          ? { p, metric: hits, statValue: `${hits} ${hits === 1 ? 'hit' : 'hits'}` }
-          : null;
-      })
-      .filter((x): x is NonNullable<typeof x> => x !== null);
-    const bestMind = pickBest(mindCandidates, false);
-    if (bestMind) {
-      awards.push({
-        id: 'mind_reader',
-        icon: '🔮',
-        title: 'Mind Reader',
-        subtitle: 'Most room consensus hits',
-        playerId: bestMind.p.id,
-        playerName: bestMind.p.name,
-        playerAvatar: bestMind.p.avatar,
-        playerColor: bestMind.p.color,
-        statValue: bestMind.statValue,
-      });
-    }
-
-    // 4. Speed Demon
+    // 4. Speed Demon (Fastest average lock-in)
     const speedCandidates = players
       .map((p) => {
         const tel = this.telemetry.get(p.id);
         if (!tel || tel.lockInCount < 3) return null;
         const avg = tel.lockInMsTotal / tel.lockInCount;
-        return { p, metric: avg, statValue: `${(avg / 1000).toFixed(1)}s avg` };
+        return { p, metric: avg, statValue: `${this.seconds(avg)}${this.tr('s avg')}` };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
     const fastest = pickBest(speedCandidates, true);
     if (fastest) {
       awards.push({
         id: 'speed_demon',
-        icon: '⚡',
-        title: 'Speed Demon',
-        subtitle: 'Fastest average lock-in',
+        icon: 'speed_demon',
+        title: this.tr('Speed Demon'),
+        subtitle: this.tr('Fastest average lock-in'),
         playerId: fastest.p.id,
         playerName: fastest.p.name,
         playerAvatar: fastest.p.avatar,
@@ -1256,21 +1867,21 @@ export class GameEngine {
       });
     }
 
-    // 5. Wildest Price Guesser fallback if < 4 awards
+    // Fallback: Bold Appraiser if < 4 awards
     if (awards.length < 4) {
       const wildCandidates = players
         .map((p) => {
           const pct = this.telemetry.get(p.id)?.worstPriceErrorPct ?? 0;
-          return pct > 0 ? { p, metric: pct, statValue: `${Math.round(pct)}% off` } : null;
+          return pct > 0 ? { p, metric: pct, statValue: `${Math.round(pct)}${this.tr('% off')}` } : null;
         })
         .filter((x): x is NonNullable<typeof x> => x !== null);
       const wildest = pickBest(wildCandidates, false);
       if (wildest) {
         awards.push({
           id: 'wild_guesser',
-          icon: '💸',
-          title: 'Bold Appraiser',
-          subtitle: 'Most ambitious price guess',
+          icon: 'wild_guesser',
+          title: this.tr('Bold Appraiser'),
+          subtitle: this.tr('Wildest estimate'),
           playerId: wildest.p.id,
           playerName: wildest.p.name,
           playerAvatar: wildest.p.avatar,
@@ -1301,11 +1912,15 @@ export class GameEngine {
       color: p.color,
       score: p.score,
       previousRank: p.previousRank,
-      rank: index + 1,
+      rank: this.getCurrentRoundType()==='guess_price'
+        ? 1 + this.priceTeams().filter(team=>team.points>p.score).length
+        : sorted.findIndex(other => other.score === p.score) + 1,
       streak: p.streak,
       bestStreak: p.bestStreak,
       connected: p.connected,
+      simulated:p.simulated,
       isHost: p.isHost,
+      doubleUsed: this.doubled.has(p.id),
       hasSubmitted: submittedSet.has(p.id),
     }));
   }
@@ -1313,6 +1928,16 @@ export class GameEngine {
   private sanitizeQuestionForClient(q: AnyQuestion | null): ClientQuestion | null {
     if (!q) return null;
     const m = this.content.mediaUrlMap;
+    if (q.type === 'memory') {
+      const studying = this.step === 0 && this.phase === 'question';
+      const visible = studying || this.phase === 'reveal';
+      return {type:q.type,id:q.id,style:q.style,heading: q.heading, studying,rapid:q.rapid,
+        rows: visible ? q.rows : [], mediaUrl:visible ? m.get(q.id) ?? null : null,
+        prompt:studying ? '' : q.prompt, options:studying ? [] : q.options,
+        highlight:this.phase === 'reveal' ? q.highlight : undefined};
+    }
+    if (q.type === 'mystery') return { type:q.type,id:q.id,category:q.category,
+      clues:q.clues.slice(0,this.step+1),reward:2000-this.step*500 };
 
     switch (q.type) {
       case 'higher_lower':
@@ -1337,6 +1962,16 @@ export class GameEngine {
             fallbackSubtitle: q.right.media?.fallbackSubtitle,
           },
         };
+      case 'song_blitz':
+        return {
+          id: q.id,
+          type: 'song_blitz',
+          category: q.category,
+          prompt: q.prompt,
+          options: this.step ? q.options : [],
+          audioUrl: this.content.audioUrlMap.get(q.id) ?? null,
+          startSec: q.startSec ?? 0,
+        };
       case 'guess_price':
         return {
           id: q.id,
@@ -1348,7 +1983,7 @@ export class GameEngine {
           description: q.description,
           minHint: q.minHint,
           maxHint: q.maxHint,
-          currencySymbol: this.config.currencySymbol,
+          currencySymbol: q.unit ? ' ' + q.unit : this.config.currencySymbol,
           mediaUrl: m.get(q.id) ?? null,
           fallbackIcon: q.media?.fallbackIcon,
           fallbackSubtitle: q.media?.fallbackSubtitle,
@@ -1393,7 +2028,7 @@ export class GameEngine {
     }
   }
 
-  getSnapshot(): ServerStateSnapshot {
+  getSnapshot(viewerId?:string): ServerStateSnapshot {
     const roundType = this.getCurrentRoundType();
     const queue = roundType ? this.roundQueues.get(roundType) ?? [] : [];
 
@@ -1408,25 +2043,62 @@ export class GameEngine {
         }
       : null;
 
+    const price = roundType==='guess_price';
+    const sealedBids = price && this.questionIndex>=queue.length-3 &&
+      ['question','suspense','reveal','countdown'].includes(this.phase);
+    const lastSolo = this.config.enabledRounds[this.roundIndex+1]==='guess_price'
+      && this.questionIndex===queue.length-1 && this.phase==='reveal';
+    const standingsHidden = sealedBids || lastSolo ||
+      (roundType==='mystery' && this.phase!=='podium' && this.phase!=='countdown');
+    const players = this.getRankedPlayers();
+    const teams = price && this.phase!=='lobby' ? this.priceTeams() : [];
+    const partnerId=viewerId && this.phase==='question' ? teams.find(t=>t.ids.includes(viewerId))?.ids.find(id=>id!==viewerId) : undefined;
     return {
+      individualWinners:this.individualWinners,
+      standingsHidden,
+      priceTeams:standingsHidden ? teams.map(t=>({...t,points:0})) : teams,
+      pricePartner:partnerId ? {name:this.players.get(partnerId)!.name,locked:this.submissions.has(partnerId),draft:this.priceDrafts.get(partnerId)} : undefined,
+      priceDraft:viewerId && this.phase==='question' && roundType==='guess_price' ? this.priceDrafts.get(viewerId) : undefined,
+      picks: this.phase !== 'suspense' ? [] : [...this.submissions.values()].flatMap(sub => {
+        const input = sub.payload as {choice?:string;price?:number;double?:boolean};
+        const q = this.currentQuestionRaw;
+        const pick = q?.type === 'guess_price' ? formatCurrency(Number(input.price), q.unit ? ' '+q.unit : this.config.currencySymbol, this.locale) : input.choice ?? '';
+        const team=q?.type==='guess_price'?teams.find(t=>t.ids.includes(sub.playerId)):undefined;
+        const same=team?.ids.every(id=>(this.submissions.get(id)?.payload as {price?:number})?.price===input.price);
+        if(team && same && team.ids[0]!==sub.playerId) return [];
+        return [{name:(same?team?.name:undefined) ?? this.players.get(sub.playerId)?.name ?? '', pick, doubled:!!input.double}];
+      }).sort((a,b)=>a.pick.localeCompare(b.pick,'en',{numeric:true})),
       roomCode: this.roomCode,
       joinUrl: this.joinUrl,
       isCloudHosted: this.isCloudHosted,
-      qrDataUrl: this.qrDataUrl,
+      tvSoloMode: this.tvSoloPlayerId !== null,
+      hostPractice:this.hostPractice,
+      showLengths: this.showLengths(),
+      qrDataUrl: viewerId ? '' : this.qrDataUrl,
       phase: this.phase,
       config: { ...this.config },
       customPackCount: this.content.customItemCount,
-      players: this.getRankedPlayers(),
+      players: standingsHidden ? players.map(p=>({...p,score:0,rank:0,previousRank:0})).sort((a,b)=>a.name.localeCompare(b.name)) : players,
       roundIndex: this.roundIndex,
       totalRounds: this.config.enabledRounds.length,
       currentRoundType: roundType,
       questionIndex: this.questionIndex,
       totalQuestionsInRound: queue.length,
+      recovering:this.recovering,
+      saveFailed:this.saveFailed,
+      serverNow: Date.now(),
+      stepId: this.stepId,
+      stack:this.stack,
+      answersClosed:this.phase==='question' && this.answersClosed,
+      preparing: this.pendingPhones !== null,
       timerEndsAt: this.timerEndsAt,
       timerDurationMs: this.timerDurationMs,
+      paused: this.paused,
+      pausedRemainingMs: this.pausedRemainingMs,
       currentQuestion: this.sanitizeQuestionForClient(this.currentQuestionRaw),
       betBoard: sanitizedBetBoard,
-      revealData: this.revealData,
+      revealData: standingsHidden && this.revealData ? {...this.revealData,
+        results:this.revealData.results.map(r=>({...r,totalScore:0}))} : this.revealData,
       awards: this.awards,
       soundCue: this.soundCue,
       i18n: this.content.i18n,
@@ -1438,7 +2110,37 @@ export class GameEngine {
     this.soundCue = { id: this.soundCueCounter, cue };
   }
 
+  private practiceTimers:ReturnType<typeof setTimeout>[]=[];
+  private cancelPractice(){
+    this.practiceTimers.forEach(clearTimeout);
+    this.practiceTimers=[];
+  }
+
+  private schedulePractice(){
+    this.cancelPractice();
+    const q=this.currentQuestionRaw;
+    if(!q || this.phase!=='question' || this.paused || this.answersClosed) return;
+    const players=[...this.players.values()].filter(p=>this.hostPractice || p.simulated);
+    if(!players.length)return;
+    const remaining=this.timerEndsAt===null ? 8200 : Math.max(0,this.timerEndsAt-Date.now());
+    for(const {seat,fraction,payload} of practiceAnswers(q,this.questionIndex,this.step)){
+      const id=players.find(p=>p.name===cast[seat].name)?.id;
+      if(!id || this.submissions.has(id)) continue;
+      if(q.type==='guess_price' && !this.hostPractice){
+        const draft=String((payload as {price:number}).price);
+        this.practiceTimers.push(setTimeout(()=>{
+          if(this.currentQuestionRaw===q)this.submitAnswer(id,{questionId:q.id,draft});
+        },Math.floor(remaining*fraction*.4)));
+      }
+      this.practiceTimers.push(setTimeout(()=>{
+        if(this.currentQuestionRaw===q && this.phase==='question') this.submitAnswer(id,payload);
+      },Math.floor(remaining*fraction)));
+    }
+  }
+
   private clearTimers(): void {
+    this.pendingPhones = null;
+    this.cancelPractice();
     if (this.activeTimerHandle) {
       clearTimeout(this.activeTimerHandle);
       this.activeTimerHandle = null;
@@ -1448,6 +2150,11 @@ export class GameEngine {
       this.earlyEndHandle = null;
     }
     this.timerEndsAt = null;
+  }
+
+  private resetPauseState(): void {
+    this.paused = false;
+    this.pausedRemainingMs = null;
   }
 
   private broadcast(): void {
@@ -1463,15 +2170,16 @@ function createEmptyTelemetry(): PlayerTelemetry {
     bestPriceErrorPct: Infinity,
     worstPriceErrorPct: 0,
     calloutMajorityHits: 0,
+    songBlitzHits: 0,
     betTotalWon: 0,
   };
 }
 
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
+function matchMystery(input: string, answers: string[]): boolean {
+  const clean = (s: string) => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const guess = clean(input);
+  return answers.some(answer => {
+    const target = clean(answer);
+    return guess === target || (target.length >= 5 && !guess.includes(target) && matchArtistGuess(guess,[target]));
+  });
 }

@@ -1,0 +1,83 @@
+{
+  "family-india": {
+    "prompt": "Hvilket land kjører Brian gjennom?",
+    "options": [
+      "Italia",
+      "India",
+      "Marokko",
+      "Mexico"
+    ]
+  },
+  "family-border": {
+    "prompt": "Hvilket land prøver Brian å komme seg inn i?",
+    "options": [
+      "Canada",
+      "Mexico",
+      "Brasil",
+      "USA"
+    ]
+  },
+  "family-parade": {
+    "prompt": "Hvem har stelt i stand parade for Brian?",
+    "options": [
+      "Nord-Korea",
+      "Kina",
+      "Sør-Korea",
+      "Japan"
+    ]
+  },
+  "family-safari": {
+    "prompt": "Hvor på BMW-en til Brian sitter det en ape?",
+    "options": [
+      "På taket",
+      "I førersetet",
+      "På panseret",
+      "I bagasjerommet"
+    ]
+  },
+  "family-costumes": {
+    "prompt": "Hvilken farge hadde korset rundt halsen til Erik?",
+    "options": [
+      "Sølv",
+      "Svart",
+      "Gull",
+      "Hvitt"
+    ]
+  },
+  "family-band": {
+    "prompt": "Hvilket instrument sto bak de to rockestjernene?",
+    "options": [
+      "Gitar",
+      "Keyboard",
+      "Trommer",
+      "Saksofon"
+    ]
+  },
+  "family-golf": {
+    "prompt": "Hvem hadde på seg golfhanske?",
+    "options": [
+      "Erik",
+      "Begge",
+      "Ingen av dem",
+      "Julie"
+    ]
+  },
+  "family-guests": {
+    "prompt": "Hvor mange av kveldens seks deltakere var med på bryllupsbildet?",
+    "options": [
+      "To",
+      "Ingen",
+      "Én",
+      "Tre"
+    ]
+  },
+  "family-party": {
+    "prompt": "Hvem holdt den røde koppen?",
+    "options": [
+      "Svenni",
+      "Julie",
+      "Malin",
+      "Brian"
+    ]
+  }
+}

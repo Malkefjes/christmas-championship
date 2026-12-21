@@ -1,22 +1,26 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { MediaRef } from '../shared/types.js';
+import type { AudioRef, MediaRef } from '../shared/types.js';
 
 const CONTENT_DIR = path.resolve(process.cwd(), 'content');
 const PHOTOS_DIR = path.join(CONTENT_DIR, 'photos');
+const AUDIO_DIR = path.join(CONTENT_DIR, 'audio');
 const CACHE_DIR = path.join(CONTENT_DIR, 'cache');
 
 export class MediaManager {
   private registry = new Map<string, MediaRef>();
+  private audioRegistry = new Map<string, AudioRef>();
   private inFlight = new Map<string, Promise<{ buffer: Buffer; contentType: string } | null>>();
 
   constructor() {
     fs.mkdirSync(PHOTOS_DIR, { recursive: true });
+    fs.mkdirSync(AUDIO_DIR, { recursive: true });
     fs.mkdirSync(CACHE_DIR, { recursive: true });
   }
 
   clear(): void {
     this.registry.clear();
+    this.audioRegistry.clear();
   }
 
   register(id: string, ref?: MediaRef): string | null {
@@ -26,8 +30,48 @@ export class MediaManager {
     return `/media/${encodeURIComponent(id)}`;
   }
 
+  registerAudio(id: string, ref?: AudioRef): string | null {
+    if (!ref) return null;
+    if (!ref.localFile && !ref.itunesQuery && !ref.url) return null;
+    this.audioRegistry.set(id, ref);
+    return `/audio/${encodeURIComponent(id)}`;
+  }
+
   getAllIds(): string[] {
     return Array.from(this.registry.keys());
+  }
+
+  getAllAudioIds(): string[] {
+    return Array.from(this.audioRegistry.keys());
+  }
+
+  async resolveAudio(id: string): Promise<{ buffer: Buffer; contentType: string } | null> {
+    const ref = this.audioRegistry.get(id);
+    if (!ref) return null;
+
+    if (ref.localFile) {
+      const safeName = path.basename(ref.localFile);
+      const localPath = path.join(AUDIO_DIR, safeName);
+      if (fs.existsSync(localPath)) {
+        return {
+          buffer: fs.readFileSync(localPath),
+          contentType: guessAudioContentType(localPath),
+        };
+      }
+    }
+
+    const cacheKey = `audio_${id}`;
+    const cached = this.readCache(cacheKey);
+    if (cached) return cached;
+
+    const pending = this.inFlight.get(cacheKey);
+    if (pending) return pending;
+
+    const promise = this.fetchAndCacheAudio(cacheKey, ref).finally(() => {
+      this.inFlight.delete(cacheKey);
+    });
+    this.inFlight.set(cacheKey, promise);
+    return promise;
   }
 
   async resolve(id: string): Promise<{ buffer: Buffer; contentType: string } | null> {
@@ -150,6 +194,44 @@ export class MediaManager {
       return null;
     }
   }
+
+  private async fetchAndCacheAudio(
+    cacheKey: string,
+    ref: AudioRef
+  ): Promise<{ buffer: Buffer; contentType: string } | null> {
+    try {
+      let audioUrl = ref.url ?? null;
+
+      if (!audioUrl && ref.itunesQuery) {
+        const searchUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(
+          ref.itunesQuery
+        )}&media=music&entity=song&limit=5`;
+        const searchRes = await fetchWithTimeout(searchUrl, 8000);
+        if (searchRes?.ok) {
+          const data = (await searchRes.json()) as {
+            results?: Array<{ previewUrl?: string }>;
+          };
+          const match = data.results?.find((r) => Boolean(r.previewUrl));
+          audioUrl = match?.previewUrl ?? null;
+        }
+      }
+
+      if (!audioUrl) return null;
+
+      const audioRes = await fetchWithTimeout(audioUrl, 15000);
+      if (!audioRes?.ok) return null;
+
+      const buffer = Buffer.from(await audioRes.arrayBuffer());
+      const contentType = audioRes.headers.get('content-type') || 'audio/mp4';
+      if (buffer.length > 5000) {
+        this.writeCache(cacheKey, buffer, contentType);
+        return { buffer, contentType };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
 }
 
 async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response | null> {
@@ -181,4 +263,12 @@ function guessContentType(filePath: string): string {
   if (ext === '.gif') return 'image/gif';
   if (ext === '.svg') return 'image/svg+xml';
   return 'image/jpeg';
+}
+
+function guessAudioContentType(filePath: string): string {
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === '.mp3') return 'audio/mpeg';
+  if (ext === '.ogg') return 'audio/ogg';
+  if (ext === '.wav') return 'audio/wav';
+  return 'audio/mp4';
 }

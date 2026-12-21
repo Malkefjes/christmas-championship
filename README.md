@@ -4,6 +4,8 @@ A living-room TV + smartphone multiplayer game show built for Christmas Day. Plu
 
 ---
 
+For the current Windows hotel setup, use [START_HOTEL.bat and the Norwegian checklist](HOTEL.md). The live TV lobby is at the root path. The /host route is only a simulation.
+
 ## Option A: Deploy to Render (Recommended — Works on Hotel Wi-Fi, Home Wi-Fi & 5G!)
 
 1. Push this folder to a **GitHub** repo (public or private).

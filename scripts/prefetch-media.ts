@@ -4,23 +4,44 @@ import { loadContent } from '../server/contentLoader.js';
 async function main() {
   const media = new MediaManager();
   loadContent(media, 'en');
-  const ids = media.getAllIds();
-  console.log(`Prefetching ${ids.length} media assets into content/cache/...`);
 
-  let ok = 0;
-  let failed = 0;
+  const ids = media.getAllIds();
+  console.log(`Prefetching ${ids.length} images into content/cache/...`);
+
+  let imgOk = 0;
+  let imgFailed = 0;
   for (const id of ids) {
     const res = await media.resolve(id);
     if (res) {
-      ok += 1;
-      console.log(`  [OK]   ${id} (${Math.round(res.buffer.length / 1024)} KB)`);
+      imgOk += 1;
+      console.log(`  [IMG OK]   ${id} (${Math.round(res.buffer.length / 1024)} KB)`);
     } else {
-      failed += 1;
-      console.log(`  [MISS] ${id} (will show styled fallback card)`);
+      imgFailed += 1;
+      console.log(`  [IMG MISS] ${id}`);
+    }
+    await new Promise((r) => setTimeout(r, 950));
+  }
+
+  const audioIds = media.getAllAudioIds();
+  console.log(`\nPrefetching ${audioIds.length} Song Blitz audio previews into content/cache/...`);
+
+  let audioOk = 0;
+  let audioFailed = 0;
+  for (const id of audioIds) {
+    const res = await media.resolveAudio(id);
+    if (res) {
+      audioOk += 1;
+      console.log(`  [AUD OK]   ${id} (${Math.round(res.buffer.length / 1024)} KB)`);
+    } else {
+      audioFailed += 1;
+      console.log(`  [AUD MISS] ${id}`);
     }
     await new Promise((r) => setTimeout(r, 250));
   }
-  console.log(`\nDone! Cached ${ok}/${ids.length} images (${failed} fallbacks).`);
+
+  console.log(
+    `\nDone! Images: ${imgOk}/${ids.length} (${imgFailed} fallbacks) · Audio: ${audioOk}/${audioIds.length} (${audioFailed} missing).`
+  );
 }
 
 main().catch((err) => {

@@ -23,9 +23,79 @@ export function scoreHigherLower(
 }
 
 /**
+ * Christmas Songs (4-choice audio round + optional written Artist bonus)
+ * Base 450 pts + up to 250 speed bonus + hot streak bonus (max +150).
+ */
+export function scoreSongBlitz(
+  correct: boolean,
+  elapsedMs: number,
+  durationMs: number,
+  streakAfter: number
+): { base: number; bonus: number; total: number } {
+  if (!correct) return { base: 0, bonus: 0, total: 0 };
+  const speedRatio = clamp(1 - elapsedMs / Math.max(durationMs, 1), 0, 1);
+  const base = Math.round(450 + speedRatio * 250);
+  const bonus = streakAfter >= 2 ? Math.min((streakAfter - 1) * 50, 150) : 0;
+  return { base, bonus, total: base + bonus };
+}
+
+function normalizeArtistText(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\bthe\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function levenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp: number[] = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const tmp = dp[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+      prev = tmp;
+    }
+  }
+  return dp[n];
+}
+
+/**
+ * Typo-forgiving fuzzy artist matcher:
+ * Ignores case, punctuation, accents, and leading "the",
+ * and allows 1–2 edit typos on longer names so phone typing feels fair.
+ */
+export function matchArtistGuess(guess: string, acceptedNames: string[]): boolean {
+  const cleanGuess = normalizeArtistText(guess);
+  if (cleanGuess.length < 2) return false;
+
+  for (const rawTarget of acceptedNames) {
+    const target = normalizeArtistText(rawTarget);
+    if (!target) continue;
+    if (cleanGuess === target) return true;
+
+    // If user typed a longer string that includes the exact full artist name (e.g. "mariah carey!")
+    if (target.length >= 4 && cleanGuess.includes(target)) return true;
+
+    const maxEdits = target.length <= 3 ? 0 : target.length <= 7 ? 1 : 2;
+    if (Math.abs(cleanGuess.length - target.length) <= maxEdits) {
+      if (levenshtein(cleanGuess, target) <= maxEdits) return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Round 2: Guess the Price
- * Uses logarithmic error |ln(guess / actual)| so a 20% error on a €45 item
- * is scored identically to a 20% error on a €4.5M château.
+ * Equal misses above and below the price earn equal points.
  */
 export function scoreGuessPrice(
   guess: number,
@@ -34,13 +104,9 @@ export function scoreGuessPrice(
   if (guess <= 0 || actual <= 0) {
     return { base: 0, bonus: 0, total: 0, percentError: 100 };
   }
-  const ratio = guess / actual;
-  const logError = Math.abs(Math.log(ratio));
   const percentError = Math.abs((guess - actual) / actual) * 100;
 
-  // Exponential decay on log-error:
-  // 0% error -> 1000, 10% -> ~840, 25% -> ~660, 50% -> ~430, 2x off -> ~280
-  const base = Math.round(1000 * Math.exp(-1.85 * logError));
+  const base = Math.round(1000 * Math.exp(-1.85 * percentError / 100));
   let bonus = 0;
   let badge: string | undefined;
 
@@ -77,20 +143,10 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
 export function scoreGeoGuessr(
   distanceKm: number
 ): { base: number; bonus: number; total: number; badge?: string } {
-  const base = Math.round(1200 * Math.exp(-distanceKm / 1750));
-  let bonus = 0;
-  let badge: string | undefined;
-
-  if (distanceKm <= 50) {
-    bonus = 300;
-    badge = 'PINPOINT SNIPER';
-  } else if (distanceKm <= 250) {
-    bonus = 150;
-    badge = 'LOCAL GUIDE';
-  } else if (distanceKm <= 750) {
-    badge = 'ON TARGET';
-  }
-
+  // Reward the right region, then the city, then the street. No threshold jumps.
+  const base = Math.round(450*Math.exp(-distanceKm/1200) + 350*Math.exp(-distanceKm/70));
+  const bonus = Math.round(200*Math.exp(-distanceKm/1.5));
+  const badge = distanceKm <= 1 ? 'PINPOINT' : distanceKm <= 20 ? 'LOCAL GUIDE' : undefined;
   return { base, bonus, total: base + bonus, badge };
 }
 
@@ -216,10 +272,10 @@ export function resolveWinningBetSlot(slots: BetSlot[], actualValue: number): st
   return winningSlotId;
 }
 
-export function formatCurrency(amount: number, symbol = '€'): string {
+export function formatCurrency(amount: number, symbol = '€', locale='en-US'): string {
   const rounded = Math.round(amount);
-  const formatted = rounded.toLocaleString('en-US');
-  return `${symbol}${formatted}`;
+  const formatted = rounded.toLocaleString(locale);
+  return symbol.startsWith(' ') ? formatted + symbol : symbol + formatted;
 }
 
 export function formatNumberWithUnit(val: number, unit: string): string {
