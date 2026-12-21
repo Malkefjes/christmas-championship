@@ -107,6 +107,16 @@ try {
   assert.equal(invite.status,302);
   const ws=new WebSocket('ws://'+base+'/ws',{origin:'https://'+base,headers:{cookie:invite.headers.get('set-cookie')!.split(';')[0]}});
   await once(ws,'open');
+  const denied=new Promise<string>((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('Expected an unknown player rejection')),3000);
+    ws.on('message',raw=>{
+      const msg=JSON.parse(raw.toString());
+      if(msg.type==='error'){clearTimeout(timer);resolve(msg.message)}
+    });
+  });
+  ws.send(JSON.stringify({type:'join_player',name:'Guest',avatar:'',color:''}));
+  assert.equal(await denied,'UNKNOWN_PLAYER');
+  assert.equal(second.engine.getSnapshot().players.length,1);
   const identity = new Promise<string>((resolve,reject)=>{
     const timeout=setTimeout(()=>reject(Error('Phone reconnect timeout')),3000);
     ws.on('message',raw=>{

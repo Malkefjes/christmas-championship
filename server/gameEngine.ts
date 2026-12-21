@@ -123,13 +123,8 @@ export class GameEngine {
       if (members.length) groups.push(members);
       members.forEach(p=>remaining.delete(p));
     }
-    // During phone tests a guest can occupy a missing cast member's seat.
-    const testing=[...this.players.values()].some(p=>p.simulated);
-    for (const guest of remaining) {
-      const open=testing && groups.find(group=>group.length===1);
-      if(open) open.push(guest);
-      else groups.push([guest]);
-    }
+    // Solo TV practice uses a separate, internal player.
+    for(const player of remaining) groups.push([player]);
     return groups.map(group=>({
       ids:group.map(p=>p.id), name:group.map(p=>p.name).join(' & '),
       locked:group.every(p=>this.submissions.has(p.id)),
@@ -244,7 +239,7 @@ export class GameEngine {
     color: string,
     existingToken?: string
   ): { player: Player; isReconnect: boolean } {
-    const cleanName = name.trim().slice(0, 18) || 'Guest';
+    const cleanName = name.trim().slice(0, 18);
 
     if(this.phase==='lobby'){
       const bots=[...this.players.values()].filter(p=>p.simulated);

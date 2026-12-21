@@ -15,7 +15,7 @@ type Props={
 
 function Contestant({name}:{name:string}){
   const slot=cast.findIndex(p=>p.name.toLowerCase()===name.toLowerCase());
-  if(slot<0)return <span className="guest-star" aria-hidden="true">★</span>;
+  if(slot<0)return null;
   return <span aria-hidden="true" className="stage-figure" style={{
     backgroundImage:slot<3?'url(/players-a.png)':'url(/players-b.png)',
     backgroundPosition:(slot%3)*50+'% center'
@@ -76,7 +76,6 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
       else if(player){
         const clip=cast.find(p=>p.name.toLowerCase()===player.name.toLowerCase());
         if(clip)stopVoice.current=soundEngine.announce(clip.name);
-        else soundEngine.playCue('join');
       }
     },Math.max(0,(index===-1?180:820)-elapsed.current));
     const end=window.setTimeout(()=>setIndex(i=>i+1),Math.max(0,(index===-1?2550:5200)-elapsed.current));

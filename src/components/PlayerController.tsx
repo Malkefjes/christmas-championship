@@ -25,17 +25,6 @@ import { formatCurrency } from '../../shared/scoring';
 import { useCountdown } from '../hooks/useGameSocket';
 import { GeoPinController } from './GeoPinController';
 
-const COLORS = [
-  '#f0c46c',
-  '#34d399',
-  '#fb7185',
-  '#60a5fa',
-  '#c084fc',
-  '#fb923c',
-  '#2dd4bf',
-  '#facc15',
-];
-
 interface PlayerControllerProps {
   state: ServerStateSnapshot;
   connected: boolean;
@@ -54,9 +43,6 @@ export function PlayerController({
   joinAsPlayer,
 }: PlayerControllerProps) {
   const {tr,locale}=useLanguage();
-  const [guest,setGuest] = useState(false);
-  const [name, setName] = useState('');
-  const [color, setColor] = useState(COLORS[0]);
   const [showHostModal, setShowHostModal] = useState(false);
   const [pinInput, setPinInput] = useState('');
 
@@ -102,7 +88,6 @@ export function PlayerController({
 
   // If not yet joined -> Registration screen
   if (!identity || !me) {
-    const takenName=state.players.some(p=>p.connected && !(p.simulated && state.phase==="lobby") && p.name.toLowerCase()===name.trim().toLowerCase());
     return (
       <div className="winter-phone flex min-h-screen flex-col justify-center bg-[#06110e] px-5 py-7 text-[#f7f4ec]">
         <div className="mx-auto w-full max-w-md space-y-6 animate-pop-in">
@@ -117,7 +102,7 @@ export function PlayerController({
             )}
           </div>
 
-          {!guest ? <div className="text-center">
+          <div className="text-center">
             <h2 className="mb-5 text-xl font-bold">{tr("Who are you?")}</h2>
             <div className="grid grid-cols-2 gap-3">
               {cast.map(person=>{
@@ -130,57 +115,7 @@ export function PlayerController({
                 </button>
               })}
             </div>
-            <button className="mt-6 text-sm text-amber-100" onClick={()=>setGuest(true)}>{tr("Join as guest")}</button>
-          </div> : <div className="glass-panel space-y-5 rounded-3xl p-6">
-            <button className="text-amber-100" onClick={()=>setGuest(false)}>{tr("Back to players")}</button>
-            <div>
-              <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-[#f0c46c]">
-                {tr("Your Name")}
-              </label>
-              <input
-                type="text"
-                maxLength={18}
-                placeholder={tr("Enter your name...")}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && connected && name.trim() && !takenName) {
-                    joinAsPlayer(name.trim(), name.trim().slice(0, 2).toUpperCase(), color);
-                  }
-                }}
-                className="w-full rounded-2xl border border-[#f0c46c]/35 bg-black/40 px-4 py-3.5 text-lg font-bold text-white placeholder-white/30 outline-none focus:border-[#f0c46c]"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2.5 block text-xs font-bold uppercase tracking-widest text-[#f0c46c]">
-                {tr("Color")}
-              </label>
-              <div className="flex items-center justify-between gap-2">
-                {COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setColor(c)}
-                    className={`h-9 w-9 rounded-full border-2 transition ${
-                      color === c ? 'scale-115 border-white shadow-lg' : 'border-transparent opacity-65'
-                    }`}
-                    style={{ backgroundColor: c }}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <button
-              disabled={!connected || !name.trim() || takenName}
-              onClick={() =>
-                joinAsPlayer(name.trim(), name.trim().slice(0, 2).toUpperCase(), color)
-              }
-              className="gold-glow w-full rounded-2xl bg-gradient-to-r from-[#f5d27e] to-[#d99b38] py-4 text-lg font-extrabold text-[#06110e] transition active:scale-95 disabled:opacity-40"
-            >
-              {takenName ? tr("Name taken") : tr("Join")}
-            </button>
-          </div>}
+          </div>
         </div>
       </div>
     );

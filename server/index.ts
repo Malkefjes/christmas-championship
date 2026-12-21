@@ -1,4 +1,4 @@
-import {archiveKeys,travelKeys} from '../shared/familyShow.js';
+import {archiveKeys,travelKeys,cast} from '../shared/familyShow.js';
 import {Recovery} from './recovery.js';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -305,13 +305,18 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
           break;
 
         case 'join_player': {
-          const requested = msg.name.trim().slice(0,18).toLowerCase();
+          const requested = typeof msg.name==='string' ? msg.name.trim().toLowerCase() : '';
+          const seat=cast.find(p=>p.name.toLowerCase()===requested);
+          if(!seat){
+            send(ws,{type:'error',message:'UNKNOWN_PLAYER'});
+            break;
+          }
           const roster=engine.getSnapshot();
           if (roster.players.some(p=>p.connected && !(p.simulated && roster.phase==='lobby') && p.name.toLowerCase()===requested && p.id!==meta.playerId)) {
             send(ws, {type:'error', message:'NAME_TAKEN'});
             break;
           }
-          const { player } = engine.joinPlayer(msg.name, msg.avatar, msg.color, msg.token);
+          const { player } = engine.joinPlayer(seat.name, seat.name, seat.color, msg.token);
           meta.role = 'player';
           meta.playerId = player.id;
           meta.isAuthedHost = player.isHost;
