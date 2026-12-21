@@ -5,6 +5,8 @@ import {useLanguage} from '../language';
 import {cast} from './Cast';
 import './opening.css';
 
+const spokenEntrances = false;
+
 type Props={
   state:ServerStateSnapshot;
   send:(msg:ClientMessage)=>void;
@@ -44,7 +46,7 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   const stopVoice=useRef<(()=>void)|undefined>(undefined);
 
   useEffect(()=>{
-    for(const person of cast) void soundEngine.preloadEntrance(person.name);
+    if(spokenEntrances) for(const person of cast) void soundEngine.preloadEntrance(person.name);
     for(const src of ['/theatre.png','/players-a.png','/players-b.png','/julie-stage.png']){
       const image=new Image();
       image.src=src;
@@ -78,7 +80,7 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
       if(called.current)return;
       called.current=true;
       if(index===-1)soundEngine.playCue('round_start');
-      else if(player){
+      else if(spokenEntrances && player){
         const clip=cast.find(p=>p.name.toLowerCase()===player.name.toLowerCase());
         if(clip)stopVoice.current=soundEngine.announce(clip.name);
       }

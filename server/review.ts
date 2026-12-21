@@ -43,7 +43,7 @@ export function reviewItems(content:LoadedContent) {
     add({id,group,title,task,preview},data,[...files,...(sceneFiles[id]??[])]);
 
   const start='Åpningen';
-  scene('opening',start,'Fra sceneteppet til første låt','Start presentasjonen. Se alle seks, lytt til navnene og sjekk at bjella og første låt kommer på riktig tidspunkt.',{},
+  scene('opening',start,'Fra sceneteppet til første låt','Start presentasjonen. Se alle seks og sjekk at bjella og første låt kommer på riktig tidspunkt.',{},
     ['public/theatre.png','public/players-a.png','public/players-b.png','public/julie-stage.png',...cast.map(p=>'public/ringside/'+p.name.toLowerCase()+'.wav')]);
   pack.song_blitz.forEach((q,index)=>add({id:q.id,group:'Julelåter',title:q.songTitle,
     task:q.prompt,options:q.options,answer:q.options[q.correctIndex],preview:{round:q.type,index}},q,['content/cache/audio_'+q.id+'.bin']));
