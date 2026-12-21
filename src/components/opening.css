@@ -42,10 +42,10 @@
 .footlight{position:absolute;top:76%;width:33vw;height:9vh;background:radial-gradient(ellipse,#fff3c2,#ffce7488 40%,transparent 70%);animation:shine-on .7s both}
 @keyframes shine-on{from{opacity:0;transform:scaleX(.1)}}
 .stage-figure{display:block;aspect-ratio:2/3;height:100%;background-size:300% 100%;background-repeat:no-repeat;filter:drop-shadow(0 .9vh .7vh #0b010662)}
-.solo-star{position:absolute;bottom:19%;height:min(66vh,80vw);transform-origin:bottom;animation:star-arrives 5.2s both}
-@keyframes star-arrives{0%{opacity:0;filter:brightness(.13);transform:scale(.88)}13%{opacity:1;filter:brightness(1.16)}25%{filter:brightness(1)}88%{opacity:1;transform:scale(1.045)}100%{opacity:0;transform:scale(1.06)}}
-.walk-on h2{position:absolute;bottom:4%;font-size:min(6.4vw,11vh);white-space:nowrap;animation:billing 5.2s both}
-@keyframes billing{0%,15%{opacity:0;transform:translateY(2vh) scale(.85)}26%,90%{opacity:1;transform:none}100%{opacity:0}}
+.solo-star{position:absolute;bottom:19%;height:min(66vh,80vw);transform-origin:bottom;animation:star-arrives var(--entrance-time) both}
+@keyframes star-arrives{0%{opacity:0;filter:brightness(.13);transform:scale(.88)}10%{opacity:1;filter:brightness(1.16)}19%{filter:brightness(1)}91%{opacity:1;transform:scale(1.045)}100%{opacity:0;transform:scale(1.06)}}
+.walk-on h2{position:absolute;bottom:4%;font-size:min(6.4vw,11vh);white-space:nowrap;animation:billing var(--entrance-time) both}
+@keyframes billing{0%,11%{opacity:0;transform:translateY(2vh) scale(.85)}19%,93%{opacity:1;transform:none}100%{opacity:0}}
 .company h1{position:absolute;top:15%;font-size:min(8vw,10vh);animation:arrive .75s both}
 .company-row{position:absolute;bottom:20%;display:flex;justify-content:center;width:80%}
 .company figure{position:relative;height:min(47vh,26vw);width:16.66%;display:flex;justify-content:center;animation:roll-in .65s both}

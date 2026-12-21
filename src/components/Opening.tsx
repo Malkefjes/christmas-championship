@@ -1,9 +1,11 @@
-import {useEffect,useRef,useState} from 'react';
+import {type CSSProperties,useEffect,useRef,useState} from 'react';
 import type {ClientMessage,ServerStateSnapshot} from '../../shared/types';
 import {soundEngine} from '../audio/SoundEngine';
 import {useLanguage} from '../language';
 import {cast} from './Cast';
 import './opening.css';
+
+const entranceMs=7000;
 
 type Props={
   state:ServerStateSnapshot;
@@ -80,7 +82,7 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
       called.current=true;
       soundEngine.playCue('round_start');
     },Math.max(0,180-elapsed.current)) : undefined;
-    const end=window.setTimeout(()=>setIndex(i=>i+1),Math.max(0,(index===-1?2550:5200)-elapsed.current));
+    const end=window.setTimeout(()=>setIndex(i=>i+1),Math.max(0,(index===-1?2550:entranceMs)-elapsed.current));
     return ()=>{
       elapsed.current+=performance.now()-began;
       clearTimeout(cue);clearTimeout(end);
@@ -132,7 +134,7 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
     data-finale={finished} aria-live="polite">
     <div className="show-beams"><i/><i/></div>
     <div className="gold-dust" />
-    {player && <div className="walk-on" key={player.id}>
+    {player && <div className="walk-on" key={player.id} style={{"--entrance-time":entranceMs+"ms"} as CSSProperties}>
       <div className="footlight"/>
       <div className="solo-star"><Contestant name={player.name}/></div>
       <h2>{entrances[player.name] || player.name}</h2>
