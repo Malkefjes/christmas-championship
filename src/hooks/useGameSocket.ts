@@ -37,6 +37,13 @@ export function useGameSocket(role: 'tv' | 'player') {
 
   useEffect(() => {
     let closed = false;
+    let previous:WebSocket | null=null;
+    let wakeTimeout:number|undefined;
+    const finishWake=()=>{
+      window.clearTimeout(wakeTimeout);
+      previous?.close();
+      previous=null;
+    };
 
     let deadline: {server: number; local: number; step: number} | undefined;
     const connect = () => {
@@ -46,7 +53,7 @@ export function useGameSocket(role: 'tv' | 'player') {
       wsRef.current = ws;
 
       ws.onopen = () => {
-        if (closed) {
+        if (closed || wsRef.current!==ws) {
           ws.close();
           return;
         }
@@ -85,6 +92,7 @@ export function useGameSocket(role: 'tv' | 'player') {
           }
           setState(snapshot);
         } else if (msg.type === 'player_identity') {
+          finishWake();
           setConnected(true);
           setNameTaken(false);
           sessionStorage.setItem(TOKEN_STORAGE_KEY, msg.token);
@@ -99,6 +107,7 @@ export function useGameSocket(role: 'tv' | 'player') {
         } else if(msg.type==='error' && msg.message==='NAME_TAKEN'){
           setNameTaken(true);
         } else if (msg.type === 'error' && msg.message === 'SESSION_EXPIRED') {
+          finishWake();
           setConnected(true);
           sessionStorage.removeItem(TOKEN_STORAGE_KEY);
           setIdentity(null);
@@ -130,11 +139,32 @@ export function useGameSocket(role: 'tv' | 'player') {
       wsRef.current?.close();
       connect();
     };
+    // A suspended tab may still report OPEN after the network path has died.
+    // Reclaim the same seat before releasing a healthy old socket so the last
+    // physical player returning from a short app switch doesn't pause the game.
+    const wake=()=>{
+      if(role!=='player' || document.visibilityState!=='visible' || !sessionStorage.getItem(TOKEN_STORAGE_KEY))return;
+      if(reconnectTimerRef.current)clearTimeout(reconnectTimerRef.current);
+      finishWake();
+      previous=wsRef.current;
+      setConnected(false);
+      connect();
+      wakeTimeout=window.setTimeout(()=>{
+        finishWake();
+        if(wsRef.current?.readyState===WebSocket.CONNECTING)wsRef.current.close();
+      },6000);
+    };
+    const restored=(event:PageTransitionEvent)=>{if(event.persisted)wake()};
+    document.addEventListener('visibilitychange',wake);
+    window.addEventListener('pageshow',restored);
     window.addEventListener('offline',offline);
     window.addEventListener('online',online);
     connect();
 
     return () => {
+      document.removeEventListener('visibilitychange',wake);
+      window.removeEventListener('pageshow',restored);
+      finishWake();
       window.removeEventListener('offline',offline);
       window.removeEventListener('online',online);
       closed = true;

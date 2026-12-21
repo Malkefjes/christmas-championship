@@ -36,7 +36,9 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   const lineup=order.map(name=>state.players.find(p=>p.name===name));
   const player=lineup[index];
   const waiting=state.config.soundEnabled && !audioUnlocked;
-  const stopped=!started || blocked || held || !connected || !full || waiting || !order.length;
+  // Phone connectivity controls admission, never the visibility of a running show.
+  const stopped=!started || blocked || held || !connected || waiting || !order.length;
+  const offline=state.players.filter(p=>!p.connected).map(p=>p.name);
   const elapsed=useRef(0);
   const called=useRef(false);
   const stopVoice=useRef<(()=>void)|undefined>(undefined);
@@ -66,9 +68,9 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   },[full,state.players,order]);
   useEffect(()=>{
     if(!started || finished || waiting)return;
-    soundEngine.setPaused(held || (full && blocked) || !connected || (!full && index>=0));
+    soundEngine.setPaused(held || blocked || !connected);
     return ()=>soundEngine.setPaused(false);
-  },[started,held,blocked,full,connected,finished,waiting,index]);
+  },[started,held,blocked,connected,finished,waiting]);
   useEffect(()=>{
     if(stopped || finished)return;
     const began=performance.now();
@@ -88,10 +90,10 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
     };
   },[index,player?.name,stopped,finished]);
   useEffect(()=>{
-    if(!full || !finished)return;
+    if(!finished)return;
     const cue=setTimeout(()=>soundEngine.playCue('leaderboard'),220);
     return ()=>clearTimeout(cue);
-  },[full,finished]);
+  },[finished]);
   useEffect(()=>{
     if(blocked || !connected)return;
     function key(e:KeyboardEvent){
@@ -100,11 +102,11 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
         if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();setStarted(true)}
         return;
       }
-      if(!full && order.length)return;
-      if((!full || finished) && (e.code==='Space'||e.code==='ArrowRight')){
+      if(!full && (!started || finished) && state.players.length)return;
+      if((!started || finished) && (e.code==='Space'||e.code==='ArrowRight')){
         e.preventDefault();send({type:'host_start_game'});return;
       }
-      if(!full)return;
+      if(!started)return;
       if(e.code==='KeyR'){setHeld(false);setIndex(-1)}
       if(finished)return;
       if(e.code==='KeyP'){setHeld(v=>!v);e.preventDefault()}
@@ -115,7 +117,7 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
     }
     window.addEventListener('keydown',key);
     return ()=>window.removeEventListener('keydown',key);
-  },[started,blocked,full,finished,waiting,connected,send,order.length]);
+  },[started,blocked,full,finished,waiting,connected,send,state.players.length]);
 
   const invitation=<div className="join-only">
     {state.hostPractice ? <h1 className="text-5xl font-display">{state.i18n['app.title']}</h1> : state.qrDataUrl ? <a href={state.isCloudHosted?state.joinUrl:'/play'} target="_blank" rel="noreferrer">
@@ -129,7 +131,7 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   </div>;
 
   if(!started)return invitation;
-  return <>{!full && invitation}<section hidden={!full} className="theatre" data-hold={stopped} data-open={index>=0}
+  return <section className="theatre" data-hold={stopped} data-open={index>=0}
     data-finale={finished} aria-live="polite">
     <div className="show-beams"><i/><i/></div>
     <div className="gold-dust" />
@@ -145,8 +147,8 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
           <Contestant name={p.name}/><figcaption>{p.name}</figcaption>
         </figure>)}
       </div>
-      <button className="premiere" onClick={()=>send({type:'host_start_game'})}>
-        {state.config.rehearsal?tr('START REHEARSAL'):tr('START CHAMPIONSHIP')}
+      <button className="premiere" disabled={!connected || !full} onClick={()=>send({type:'host_start_game'})}>
+        {!full ? tr('Waiting for')+' '+offline.join(', ') : state.config.rehearsal?tr('START REHEARSAL'):tr('START CHAMPIONSHIP')}
       </button>
     </div>}
     <div className="velvet left-wing"/><div className="velvet right-wing"/>
@@ -155,5 +157,5 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
         :<h1>{state.i18n['app.title']}</h1>}
     </div>}
     {held && <button className="premiere resume-opening" onClick={()=>setHeld(false)}>{tr('Resume')}</button>}
-  </section></>;
+  </section>;
 }
