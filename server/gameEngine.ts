@@ -582,7 +582,8 @@ export class GameEngine {
           return this.enterRoundIntro();
         this.startQuestion();
       } else {
-        if (this.isFinaleQuestion() || this.config.enabledRounds[this.roundIndex+1]==='guess_price') {
+        if (this.config.enabledRounds[this.roundIndex+1]==='guess_price') return this.enterPodium();
+        if (this.isFinaleQuestion()) {
           this.medalRank=4;
           this.nextMedal();
         }

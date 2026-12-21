@@ -327,7 +327,9 @@ async function runSimulation() {
 
     if (roundIdx === 3) break;
     if(roundIdx===2){
-      const individual=await finishMedals();
+      const individual=await waitForPhase(tv,'podium');
+      assert(!individual.standingsHidden && individual.players.every(p=>p.rank>0));
+      assert.equal(individual.players.length,6);
       assert(individual.individualWinners.length && individual.individualWinners[0].score>0);
       console.log('Individual winners:',individual.individualWinners.map(p=>p.name));
       send(tvWs,{type:'host_next'});

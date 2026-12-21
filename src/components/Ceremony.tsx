@@ -17,6 +17,29 @@ export function Standings({state}:{state:State}){
   </section>;
 }
 
+export function SoloPodium({state,children}:{state:State;children:ReactNode}){
+  const {tr}=useLanguage();
+  const groups=[2,1,3].map(rank=>state.players.filter(p=>p.rank===rank)).filter(group=>group.length);
+  const count=groups.flat().length;
+  return <section className="theatre solo-podium" aria-live="polite">
+    <div className="show-beams"><i/><i/></div><div className="gold-dust"/>
+    <h2 className="font-display">{tr('Individual championship')}</h2>
+    <div className="solo-steps">
+      {groups.map(group=><figure key={group[0].rank} data-place={group[0].rank}
+        style={{flexGrow:group.length,maxWidth:group.length*29+'%'}}>
+        <div className="solo-winners" style={{height:'min(35vh,'+110/count+'vw)'}}>
+          {group.map(p=><Contestant key={p.id} name={p.name}/>)}
+        </div>
+        <figcaption>
+          <strong className="font-display">{group[0].rank}</strong>
+          {group.map(p=><span key={p.id}>{p.name}</span>)}
+        </figcaption>
+      </figure>)}
+    </div>
+    {children}
+  </section>;
+}
+
 export function Ceremony({state,children}:{state:State;children?:ReactNode}){
   const {tr,locale}=useLanguage();
   const team=state.currentRoundType==='guess_price';

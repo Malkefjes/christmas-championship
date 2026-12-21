@@ -1,5 +1,5 @@
 import {DiscussionClock} from './DiscussionClock';
-import {Ceremony,Standings} from './Ceremony';
+import {Ceremony,SoloPodium,Standings} from './Ceremony';
 import {Opening} from './Opening';
 import {useLanguage} from '../language';
 import {pricePairs, segment, travelKeys, archiveKeys} from '../../shared/familyShow';
@@ -146,6 +146,15 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     soundEngine.setPaused(state.paused);
   }, [state.paused]);
 
+  const individualPodium = state.phase==='podium' && state.config.enabledRounds[state.roundIndex+1]==='guess_price';
+  useEffect(()=>{
+    if(!individualPodium || !audioUnlocked || !state.config.soundEnabled)return;
+    const ovation=new Audio('/solo-ovation.mp3');
+    ovation.volume=.58;
+    void ovation.play().catch(()=>{});
+    return ()=>ovation.pause();
+  },[individualPodium,audioUnlocked,state.config.soundEnabled]);
+
   // Keep one continuous arrangement through the standings and the next intro.
   const interlude = ['lobby','round_intro','leaderboard'].includes(state.phase) ||
     (state.phase==='reveal' && state.currentRoundType!=='song_blitz');
@@ -174,10 +183,10 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     if (!state.soundCue) return;
     if (state.soundCue.id !== lastSoundIdRef.current) {
       lastSoundIdRef.current = state.soundCue.id;
-      if(firstIntro && state.soundCue.cue==='round_start')return;
+      if(individualPodium || (firstIntro && state.soundCue.cue==='round_start'))return;
       if(state.phase!=='lobby'||state.soundCue.cue!=='join')soundEngine.playCue(state.soundCue.cue);
     }
-  }, [state.soundCue,state.phase,firstIntro]);
+  }, [state.soundCue,state.phase,firstIntro,individualPodium]);
 
   // Play real Christmas Songs audio clips on TV speakers with smooth fade-in / fade-out
   useEffect(() => {
@@ -385,8 +394,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
   const simulatedCount=state.players.filter(p=>p.simulated).length;
   const missingAnswers=state.phase==='question' && !state.answersClosed
     ? state.players.filter(p=>!p.connected && !p.simulated && !p.hasSubmitted).map(p=>p.name) : [];
-  const beforeTeams = state.config.enabledRounds[state.roundIndex+1]==='guess_price';
-  const individualPodium = beforeTeams && state.phase==='podium';
   // Keyboard shortcuts for host (Space / ArrowRight = Next, P = Pause/Resume)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -567,10 +574,13 @@ export function TvStage({ state, connected, send }: TvStageProps) {
         )}
 
         {state.phase === 'leaderboard' && <Standings state={state}/>}
-        {(state.phase==='countdown' || state.phase==='podium') &&
+        {individualPodium && <SoloPodium state={state}>
+          <ScoreRace state={state} final/>
+          <div className="medal-action"><button onClick={()=>send({type:'host_next'})}>{tr('Reveal teams')}</button></div>
+        </SoloPodium>}
+        {!individualPodium && (state.phase==='countdown' || state.phase==='podium') &&
           <Ceremony key={state.medalists?.[0]?.rank??1} state={state}>
-            {individualPodium && <button onClick={()=>send({type:'host_next'})}>{tr('Reveal teams')}</button>}
-            {state.phase==='podium' && !individualPodium && closingPhotos.length>0 &&
+            {state.phase==='podium' && closingPhotos.length>0 &&
               <button onClick={()=>{setSlide(0);setClosing(true)}}>{tr('Christmas greeting')}</button>}
           </Ceremony>}
       </main>
@@ -720,7 +730,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
 
 /* =========================== ROUND INTRO =========================== */
 
-function ScoreRace({state}:{state:ServerStateSnapshot}) {
+function ScoreRace({state,final=false}:{state:ServerStateSnapshot;final?:boolean}) {
   const {locale,tr}=useLanguage();
   const {phase}=state;
   const players=state.priceTeams.length ? state.priceTeams.map(t=>({
@@ -741,8 +751,8 @@ function ScoreRace({state}:{state:ServerStateSnapshot}) {
       return <div key={p.id} className="racer" data-leading={leading}
         data-locked={answering && p.hasSubmitted}
         style={{width:100/players.length+'%', transform:'translateX('+slot*100+'%)', zIndex:players.length-slot}}>
-        {leading && <span className="race-lead">{tr(leaders===1?'In the lead':'Joint leaders')}</span>}
-        <div className="race-face">{ranked && <b className="race-place">#{rank}</b>}{p.faces.map(name=><Portrait key={name} name={name} size="2.85em"/>)}</div>
+        {leading && !final && <span className="race-lead">{tr(leaders===1?'In the lead':'Joint leaders')}</span>}
+        {final ? <b className="final-place">#{rank}</b> : <div className="race-face">{ranked && <b className="race-place">#{rank}</b>}{p.faces.map(name=><Portrait key={name} name={name} size="2.85em"/>)}</div>}
         <div className="race-stats">
           <strong>{p.name}</strong>
           <span className="font-mono-num">{p.score.toLocaleString(locale)}</span>
