@@ -62,13 +62,13 @@
       "Julie"
     ]
   },
-  "family-guests": {
-    "prompt": "Hvor mange av kveldens seks deltakere var med på bryllupsbildet?",
+  "family-cowboy": {
+    "prompt": "Hva sto til venstre i bildet bak cowboyen Erik?",
     "options": [
-      "To",
-      "Ingen",
-      "Én",
-      "Tre"
+      "En trampoline",
+      "Et drivhus",
+      "Et boblebad",
+      "Et huskestativ"
     ]
   },
   "family-party": {

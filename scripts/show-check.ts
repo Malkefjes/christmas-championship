@@ -123,8 +123,9 @@ for (const answer of [1,3,0,2]) {
 }
 assert.equal(game.getSnapshot().phase,'round_intro');
 game.hostNext();
-for (const answer of [2,0,3,1,2]){
+for (const [key,answer] of [['costumes',2],['band',0],['golf',3],['cowboy',1],['party',2]] as const){
   const scene=game.getSnapshot().currentQuestion;
+  assert.equal(scene?.id,'family-'+key);
   assert(scene?.type==='memory' && scene.heading==='Familiearkivet');
   assert.equal(game.getSnapshot().timerDurationMs,10000);
   game.hostSkipTimer();

@@ -2,7 +2,7 @@ import type { ServerStateSnapshot } from './types.js';
 
 export const pricePairs = [['Jessica','Svenni'],['Silje','Malin'],['Brian','Julie']];
 export const travelKeys=['india','border','parade','safari'];
-export const archiveKeys=['costumes','band','golf','guests','party'];
+export const archiveKeys=['costumes','band','golf','cowboy','party'];
 
 export function segment(state:ServerStateSnapshot) {
   const memory = state.currentRoundType==='memory' && !state.config.rehearsal;

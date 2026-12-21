@@ -16,6 +16,6 @@ export const archives=[
   picture('costumes','What colour was the cross around Erik’s neck?', ['Silver','Black','Gold','White'],2),
   picture('band','Which instrument was behind our two rock stars?', ['Guitar','Keyboard','Drums','Saxophone'],0),
   picture('golf','Who was wearing a golf glove?', ['Erik','Both of them','Neither of them','Julie'],3),
-  picture('guests','How many of tonight’s six contestants were in that wedding photo?', ['Two','None','One','Three'],1),
+  picture('cowboy','What was on the left behind Erik in the cowboy hat?', ['A trampoline','A greenhouse','A hot tub','A swing set'],1),
   picture('party','Who was holding the red cup?', ['Svenni','Julie','Malin','Brian'],2),
 ];
