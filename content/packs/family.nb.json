@@ -27,12 +27,12 @@
     ]
   },
   "family-safari": {
-    "prompt": "Hvor på BMW-en til Brian sitter det en ape?",
+    "prompt": "Hvor mange aper er det på bildet?",
     "options": [
-      "På taket",
-      "I førersetet",
-      "På panseret",
-      "I bagasjerommet"
+      "8",
+      "9",
+      "10",
+      "11"
     ]
   },
   "family-costumes": {
