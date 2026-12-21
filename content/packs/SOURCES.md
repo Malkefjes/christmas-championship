@@ -2,7 +2,7 @@
 
 ## Landmark photography
 
-The championship uses seven photorealistic images generated with ImageGen and bundled as landmark-1.jpg through landmark-7.jpg. Pins mark the structure itself, independent of the camera position. The final two targets are [Big Ben](https://en.wikipedia.org/wiki/Big_Ben) and the [Eiffel Tower](https://en.wikipedia.org/wiki/Eiffel_Tower).
+The championship uses seven photorealistic images generated with ImageGen and bundled as landmark-1.jpg through landmark-7.jpg. Pins mark the structure itself, independent of the camera position. The fifth target is the [Statue of Liberty](https://en.wikipedia.org/wiki/Statue_of_Liberty). The final two targets are [Big Ben](https://en.wikipedia.org/wiki/Big_Ben) and the [Eiffel Tower](https://en.wikipedia.org/wiki/Eiffel_Tower).
 
 ### Previous image set
 
@@ -61,11 +61,9 @@ Fixed for the show, rounded to whole kroner. No discounts or delivery. Illustrat
 ## Team price additions · snapshot for Christmas 2026
 
 - [MATCH Mario Conti Marco, Bleach White](https://www.matchfashion.no/herreklaer/skjorter/mario-strykefri-skjorte/) · 999 kr before discounts
-- [Det Norske Travselskap, 9 September 2023](https://old.travsport.no/Nyhetsarkiv/2023/September/Tidenes-dyreste-kaldblodshoppe/) · lot 92 Kihlstrømpa, hammer price 600 000 kr. Southern Volo was second at 360 000 kr.
-- [Peer Gynt](https://www.norskegarn.no/no/products/peer-gynt) · 10 × 59 kr
 - [Emergency passport](https://www.politiet.no/tjenester/pass-og-id-kort/pris-og-betaling) · 1 320 kr
 - [The Thief parking](https://thethief.com/faq) · 525 kr per 24 hours
-- [Bjerke 2020 pre-owned Rolex](https://www.urmaker-bjerke.no/rolex-certified-pre-owned/klokker/rolex-submariner-date-5) · 190 000 kr
+- [Bjerke · new Rolex Submariner Date 126610LN](https://www.urmaker-bjerke.no/rolex/klokker/submariner/m126610ln-0001) · 134 300 kr, recommended retail price including VAT
 - [Dyson Airwrap](https://www.dyson.no/harpleie/multistyler/airwrap-id/straight-wavy-plum-copper) · 4 099 kr
 - [Strandgaten 201, FINN 479771773](https://www.finn.no/realestate/homes/ad.html?finnkode=479771773) · 3 390 000 kr asking price, illustrative artwork
 - [VG on Haaland](https://www.vg.no/sport/i/j3zvXq/kan-bli-dobbelt-saa-dyr-som-haaland) · reported rounded NOK amount 600 million

@@ -162,7 +162,7 @@ async function runSimulation() {
       const qState = await waitForPhase(tv, 'question');
       const q = qState.currentQuestion!;
       assert.equal(q.type, roundType);
-      assert.equal(qState.totalQuestionsInRound, rehearsal ? 1 : [7,7,family?9:5,13][roundIdx]);
+      assert.equal(qState.totalQuestionsInRound, rehearsal ? 1 : [7,7,family?9:5,11][roundIdx]);
       if (q.type === 'song_blitz') {
         assert.equal(q.options.length,0);
         send(tvWs,{type:'host_skip_timer'});

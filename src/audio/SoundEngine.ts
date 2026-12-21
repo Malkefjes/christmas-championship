@@ -28,7 +28,7 @@ const partials:Record<Voice,number[][]>={
 // All presets use the original recordings at their natural speed. The level
 // trim comes after compression so its automatic gain can't undo the blend.
 // Varm · keep the recordings at their original speed and soften the embedded bell.
-const mix={body:2,mid:-3.5,shelf:-5,cut:9000,trim:.66,ring:.60,room:.78,delay:.026};
+const mix={body:3.5,mid:-5.8,shelf:-7,cut:6800,trim:.64,ring:.45,room:.80,delay:.026};
 
 class SoundEngine {
   private ctx?:AudioContext;
@@ -60,18 +60,18 @@ class SoundEngine {
     // Give the call chest resonance without changing its pitch or pace.
     const body=ctx.createBiquadFilter();
     body.type='peaking';
-    body.frequency.value=155;
+    body.frequency.value=190;
     body.Q.value=.86;
     body.gain.value=mix.body;
     // Tame the PA bite and sibilance while leaving the call's attack intact.
     const presence=ctx.createBiquadFilter();
     presence.type='peaking';
-    presence.frequency.value=3250;
+    presence.frequency.value=3000;
     presence.Q.value=1.1;
     presence.gain.value=mix.mid;
     const treble=ctx.createBiquadFilter();
     treble.type='highshelf';
-    treble.frequency.value=5400;
+    treble.frequency.value=4700;
     treble.gain.value=mix.shelf;
     voice.connect(body).connect(presence).connect(treble);
     if(mix.cut){

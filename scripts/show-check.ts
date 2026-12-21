@@ -25,7 +25,7 @@ for (const song of content.defaultPack.song_blitz) {
   assert.equal(song.prompt,'Hvem synger?');
   assert.equal(song.options[song.correctIndex],song.artist);
 }
-assert.deepEqual(content.defaultPack.guess_price.map(q=>q.actualPrice),[129,999,1320,190000,590,2650,3390000,525,600000,4099,499990,600000000,31000000]);
+assert.deepEqual(content.defaultPack.guess_price.map(q=>q.actualPrice),[129,999,1320,134300,2650,3390000,525,4099,499990,600000000,31000000]);
 const ids = new Set<string>();
 for (const pack of [content.defaultPack, content.rehearsalPack]) {
   for (const q of [...pack.song_blitz, ...pack.memory, ...pack.mystery, ...pack.higher_lower, ...pack.guess_price, ...pack.geoguessr]) {
@@ -274,8 +274,8 @@ for(const r of teams.getSnapshot().revealData!.results){
 }
 teams.restartToLobby();
 // The last price should give two tied teams the podium together, with no second place.
-teams.preview('guess_price',12);
-const finalPrice=content.defaultPack.guess_price[12];
+teams.preview('guess_price',content.defaultPack.guess_price.length-1);
+const finalPrice=content.defaultPack.guess_price.at(-1)!;
 for(const p of [a,b,c])teams.submitAnswer(p.id,{questionId:finalPrice.id,price:finalPrice.actualPrice});
 teams.hostNext(); teams.hostNext(); teams.hostNext();
 assert.equal(teams.getSnapshot().phase,'podium');

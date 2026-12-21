@@ -27,7 +27,9 @@ export class MediaManager {
     if (!ref) return null;
     if (!ref.localFile && !ref.wikiTitle && !ref.url) return null;
     this.registry.set(id, ref);
-    return `/media/${encodeURIComponent(id)}`;
+    const local=ref.localFile && path.join(PHOTOS_DIR,path.basename(ref.localFile));
+    const revision=local && fs.existsSync(local) ? '?v='+fs.statSync(local).mtimeMs : '';
+    return '/media/'+encodeURIComponent(id)+revision;
   }
 
   registerAudio(id: string, ref?: AudioRef): string | null {

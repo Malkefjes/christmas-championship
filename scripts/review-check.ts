@@ -11,8 +11,8 @@ const file='.hotel-tools/review-check-'+process.pid+'.json';
 const content=loadContent(new MediaManager());
 const rows=reviewItems(content);
 assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
-assert.equal(rows.filter(r=>r.answer).length,36);
-assert.equal(rows.filter(r=>r.source).length,13);
+assert.equal(rows.filter(r=>r.answer).length,34);
+assert.equal(rows.filter(r=>r.source).length,11);
 assert.deepEqual(rows.filter(r=>r.id.startsWith('family-')).map(r=>r.preview?.index),[0,1,2,3,4,5,6,7,8]);
 const first=rows.find(r=>r.id==='sb-09')!;
 async function run(test:(url:string)=>Promise<void>){

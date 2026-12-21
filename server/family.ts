@@ -9,7 +9,7 @@ export const roadTrip=[
   picture('india','Which country is Brian driving through?', ['Italy','India','Morocco','Mexico'],1,true),
   picture('border','Which country is Brian trying to enter?', ['Canada','Mexico','Brazil','USA'],3,true),
   picture('parade','Who put on a parade for Brian?', ['North Korea','China','South Korea','Japan'],0,true),
-  picture('safari','How many monkeys are in the photo?', ['8','9','10','11'],2,true),
+  picture('safari','Where is Brian?', ['South America','Asia','Africa','Australia'],2,true),
 ];
 
 export const archives=[

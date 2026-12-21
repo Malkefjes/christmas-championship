@@ -27,12 +27,12 @@
     ]
   },
   "family-safari": {
-    "prompt": "Hvor mange aper er det på bildet?",
+    "prompt": "Hvor er Brian?",
     "options": [
-      "8",
-      "9",
-      "10",
-      "11"
+      "Sør-Amerika",
+      "Asia",
+      "Afrika",
+      "Australia"
     ]
   },
   "family-costumes": {

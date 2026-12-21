@@ -863,7 +863,7 @@ function QuestionStageView({
   const {tr}=useLanguage();
   const q = state.currentQuestion!;
   const shop = ['number-1','number-3','number-4','number-2'].indexOf(q.id);
-  const product = q.id==='number-13' ? 0 : shop>=0 ? shop : [5,6,7,8,9,10,11,12,0].indexOf(Number(q.id.match(/^number-(\d+)$/)?.[1]));
+  const product = shop>=0 ? shop : [5,6,7,8,9,10,11,12,0].indexOf(Number(q.id.match(/^number-(\d+)$/)?.[1]));
   const cols=shop>=0?2:3;
   const lockedCount = state.players.filter((p) => p.hasSubmitted).length;
   const solo = state.tvSoloMode;
@@ -956,9 +956,8 @@ function QuestionStageView({
       {q.type === 'guess_price' && (
         <div className="glass-panel grid grid-cols-12 gap-7 rounded-3xl p-6">
           {product>=0 ? <div className="col-span-5 self-center">
-            {q.id==='number-13' ? <img src="/cast/horse.png" className="product-art object-contain" alt="Kihlstrømpa"/> :
-            <div className="product-art" style={{backgroundImage:shop>=0?"url('/cast/shop.png')":"url('/cast/market.png')",backgroundSize:cols*100+'% '+cols*100+'%',backgroundPosition:(product%cols)*100/(cols-1)+'% '+Math.floor(product/cols)*100/(cols-1)+'%'}}/>}
-            {['number-11','number-13'].includes(q.id) && <p className="text-center text-white/60">{tr("Illustration")}</p>}
+            <div className="product-art" style={{backgroundImage:shop>=0?"url('/cast/shop.png')":"url('/cast/market.png')",backgroundSize:cols*100+'% '+cols*100+'%',backgroundPosition:(product%cols)*100/(cols-1)+'% '+Math.floor(product/cols)*100/(cols-1)+'%'}}/>
+            {q.id==='number-11' && <p className="text-center text-white/60">{tr("Illustration")}</p>}
           </div> : q.mediaUrl && <div className="col-span-7"><MediaCard mediaUrl={q.mediaUrl} alt={q.title} className="h-[410px] w-full"/></div>}
           <div className={product>=0?'col-span-7 self-center space-y-6 text-center':q.mediaUrl?'col-span-5':'col-span-12 mx-auto max-w-4xl space-y-8 py-6 text-center'}>
             <div>

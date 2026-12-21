@@ -6,15 +6,15 @@
 
 Freeze the running order. Keep a question if the group can understand it in one reading, make a reasoned guess and accept the reveal. Only reopen an approved item for a specific problem. A new idea can wait until next Christmas.
 
-Use one block per sitting. Each block is a stopping point, even if a few fixes remain. Times are estimates. The 47 decisions include the 36 questions and 11 other checks.
+Use one block per sitting. Each block is a stopping point, even if a few fixes remain. Times are estimates. The 45 decisions include the 34 questions and 11 other checks.
 
 | Block | What to approve | Time |
 | --- | --- | --- |
 | 1 | Entrance, seven songs and first standings. Listen for name pronunciation, audible clips and fair spelling traps. | 10 min |
 | 2 | Seven landmarks. Check recognition from across the room and the target on the reveal. | 10 min |
-| 3 | Four Brian photos, five family photos and solo podium. Check the monkey count at TV size, the homecoming transition and the move to teams. | 10 min |
+| 3 | Four Brian photos, five family photos and solo podium. Check the safari picture at TV size, the homecoming transition and the move to teams. | 10 min |
 | 4 | Team intro and prices 1–6. Read the exact item, date, quantity and price basis. Rehearse the rule below. | 10 min |
-| 5 | Prices 7–13 and ending. Check the Tesla exclusions, Haaland transfer figure and Bybanen delivery year. Hear the applause and let the Christmas photos breathe. | 10–15 min |
+| 5 | Prices 7–11 and ending. Check the Tesla exclusions, Haaland transfer figure and Bybanen delivery year. Hear the applause and let the Christmas photos breathe. | 10–15 min |
 | 6 | Four live phone checks. One phone plus opponents covers most of it. Use two phones for the same-seat check and partner bids. | 10–15 min |
 | 7 | Mac rehearsal before departure and a short hotel check on arrival. | Allow setup time separately |
 

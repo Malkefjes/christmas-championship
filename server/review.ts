@@ -13,8 +13,12 @@ export function reviewItems(content:LoadedContent) {
   const sources=fs.readFileSync('content/packs/SOURCES.md','utf8');
   const links=[...sources.matchAll(/\[([^\]]+)\]\((https:\/\/[^)]+)\)/g)];
   const photo=(key:string)=>'private-family/'+key[0].toUpperCase()+key.slice(1)+'.jpg';
+  // Preserve original review keys across reordering and cuts. Only the preview uses the live position.
+  const originalPrices=['number-1','number-5','number-7','number-9','','number-3','number-11','number-8','','number-10','number-4','number-12','number-2'];
   function add(item:Omit<ReviewItem,'version'|'missing'>, data:unknown,files:string[]=[]){
-    const hash=createHash('sha256').update(JSON.stringify([item,data]));
+    const slot=item.id==='finish'?originalPrices.length-1:originalPrices.indexOf(item.id);
+    const identity=slot<0?item:{...item,group:item.id==='finish'?item.group:slot<6?'Prisene 1–6':'Prisene 7–13',preview:{...item.preview,index:slot}};
+    const hash=createHash('sha256').update(JSON.stringify([identity,data]));
     const missing:string[]=[];
     for(const file of files){
       try{
@@ -49,16 +53,16 @@ export function reviewItems(content:LoadedContent) {
   [...roadTrip,...archives].forEach((raw,index)=>{
     const q={...raw,...content.familyText[raw.id]};
     add({id:q.id,group:q.rapid?'Hvor er Brian?':'Familiearkivet',title:q.prompt,
-      task:q.id==='family-safari'?'Rekker du å telle på åtte sekunder? Sjekk også overgangen til familiearkivet.':q.rapid?'Se etter én tydelig ledetråd. Rekker du å svare?':'Se bildet én gang. Er detaljen synlig, og er bare ett svar riktig?',
+      task:q.id==='family-safari'?'Er det tydelig hvilket kontinent vi er på? Sjekk også overgangen til familiearkivet.':q.rapid?'Se etter én tydelig ledetråd. Rekker du å svare?':'Se bildet én gang. Er detaljen synlig, og er bare ett svar riktig?',
       options:q.options,answer:q.options[q.correctIndex],preview:{round:q.type,index}},q,[photo(q.id.slice(7)),...(q.id==='family-safari'?[photo('homecoming')]:[])]);
   });
   scene('solo','Familiearkivet','Fra siste bilde til lagkampen','Fullfør siste bilde. Sjekk pallen, applausen, poenglisten og lagene. Velg «Gå til lagkampen» og sjekk at poengene starter på null.',{round:'memory',index:roadTrip.length+archives.length-1},['public/solo-ovation.mp3'],pricePairs);
   scene('team-intro','Lagkampen','Lagene og juryen','Se at lagene stemmer og at musikken fortsetter. Øv på å forklare like og ulike bud med én setning.',{round:'guess_price',index:0,intro:true},['public/cast/jury.png'],pricePairs);
-  const refs=['IKEA BLÅVINGAD','Teknisk Ukeblad','Vinmonopolet','Tesla Model','MATCH','Peer Gynt','Emergency passport','The Thief parking','Bjerke','Dyson Airwrap','Strandgaten','VG on Haaland','Det Norske Travselskap'];
+  const refs=['IKEA BLÅVINGAD','Teknisk Ukeblad','Vinmonopolet','Tesla Model','MATCH','','Emergency passport','The Thief parking','Bjerke','Dyson Airwrap','Strandgaten','VG on Haaland'];
   pack.guess_price.forEach((q,index)=>{
     const num=Number(q.id.split('-')[1]);
-    const art=num===13?'horse':num<=4?'shop':'market';
-    add({id:q.id,group:index<6?'Prisene 1–6':'Prisene 7–13',title:q.title,
+    const art=num<=4?'shop':'market';
+    add({id:q.id,group:index<6?'Prisene 1–6':'Prisene 7–'+pack.guess_price.length,title:q.title,
       task:q.locationOrBrand+' · '+q.description,answer:q.actualPrice.toLocaleString('nb-NO')+' kr',
       source:links.find(m=>m[1].startsWith(refs[num-1]))?.[2],preview:{round:q.type,index}},q,['public/cast/'+art+'.png']);
   });
