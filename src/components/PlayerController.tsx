@@ -929,7 +929,7 @@ function Receipt({result:r,reveal,team}:{result:PlayerRevealResult;reveal:Reveal
     <Portrait name={r.name} size="min(32vw,17vh)"/>
     {team && <strong className="text-amber-200">{team}</strong>}
     <div className="text-sm text-white/65">{tr(price?'Your bid':geo?'Your pin':'Your answer')}</div>
-    <strong className="text-xl">{r.detailText}</strong>
+    <strong className={r.pinpoint?'phone-pinpoint':'text-xl'}>{r.pinpoint && tr('PINPOINT')+' · '}{r.detailText}</strong>
     {solution && (price||geo||!r.correct) && <div className="text-emerald-200">{tr('Correct answer')} · {solution}</div>}
     {price && r.teamBid && <div className="text-amber-100 font-semibold">
       {tr(r.teamBid.split?'Half credit':'Full credit')}

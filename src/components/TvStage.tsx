@@ -1620,6 +1620,7 @@ function RankedRevealList({
         return (
           <div
             key={r.playerId}
+            data-pinpoint={r.pinpoint}
             className={`flex items-center justify-between rounded-2xl border px-4 py-3 transition ${
               isTopWinner
                 ? 'border-[#f0c46c] bg-gradient-to-r from-[#f0c46c]/22 to-emerald-950/50 shadow-[0_0_24px_rgba(240,196,108,0.25)]'
@@ -1640,6 +1641,7 @@ function RankedRevealList({
                 <div className="truncate text-base font-extrabold text-white"><Portrait name={r.name} size="1.6em"/> {r.name}</div>
                 <div className="truncate text-xs font-medium text-white/60">{r.detailText}</div>
               </div>
+              {r.pinpoint && <strong className="pinpoint-label">{tr('PINPOINT')}</strong>}
             </div>
 
             <div

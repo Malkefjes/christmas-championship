@@ -322,9 +322,17 @@ class SoundEngine {
     const motif:Record<SoundCueType,number[]>={
       join:[[74,78,81],[78,81,86],[81,86,90]][this.joinIndex%3],
       round_start:[62,69,74,78,81,86],question_start:[69,74],lock_in:[81],
-      bet_phase:[66,69,74],reveal_good:[74,78,81,86],reveal_drama:[47,54,59,66],
+      pinpoint:[74,81,86,90],bet_phase:[66,69,74],reveal_good:[74,78,81,86],reveal_drama:[47,54,59,66],
       leaderboard:[66,69,74,76,78],podium:[62,69,74,78,81,86,90,93]
     };
+    if(cue==='pinpoint'){
+      this.note(bus,'keys',62,now,1.5,.1);
+      this.note(bus,'keys',69,now+.08,1.35,.08);
+      motif.pinpoint.forEach((key,i)=>this.note(bus,'chime',key,now+[.06,.16,.27,.52][i],1.5,.081-i*.006,i*.15-.22));
+      this.note(bus,'sleigh',101,now+.5,.53,.032);
+      setTimeout(()=>bus.disconnect(),2400);
+      return;
+    }
     if(cue==='join') this.joinIndex++;
     const big=['podium','round_start','leaderboard'].includes(cue);
     motif[cue].forEach((key,i)=>{

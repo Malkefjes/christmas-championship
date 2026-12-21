@@ -122,13 +122,14 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
 
 /**
  * Round 3: Living Room GeoGuessr
- * Classic GeoGuessr exponential curve tuned for global/continental play.
+ * A pinpoint adds 10 to the city score. Closest is awarded once all pins are in.
  */
 export function scoreGeoGuessr(
   distanceKm: number
 ): { base: number; bonus: number; total: number; badge?: string } {
-  const base = accuracy(distanceKm,[5,50,250,750,2000]);
-  const bonus = 0;
+  const base = distanceKm<=5 ? 80 : distanceKm<=50 ? 70 : distanceKm<=250 ? 60 :
+    distanceKm<=750 ? 40 : distanceKm<=2000 ? 20 : 0;
+  const bonus = distanceKm<=1 ? 10 : 0;
   const badge = distanceKm <= 1 ? 'PINPOINT' : distanceKm <= 20 ? 'LOCAL GUIDE' : undefined;
   return { base, bonus, total: base + bonus, badge };
 }

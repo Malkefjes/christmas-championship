@@ -1031,7 +1031,8 @@ export class GameEngine {
         break;
     }
 
-    this.emitSound(q.type === 'bet_room' || q.type === 'geoguessr' ? 'reveal_drama' : 'reveal_good');
+    const pinpoint=q.type==='geoguessr' && this.revealData?.results.some(r=>r.pinpoint);
+    this.emitSound(pinpoint ? 'pinpoint' : q.type === 'bet_room' || q.type === 'geoguessr' ? 'reveal_drama' : 'reveal_good');
     this.broadcast();
   }
 
@@ -1328,8 +1329,9 @@ export class GameEngine {
         lat,
         lng,
         distanceKm: km,
+        pinpoint: scored.bonus>0,
         badge: scored.badge ? this.tr(scored.badge) : undefined,
-        detailText: km<1 ? Math.round(km*1000)+this.tr(' m away') : km.toLocaleString(this.locale,{maximumFractionDigits:2})+this.tr(' km away'),
+        detailText: km<=1 ? Math.round(km*1000)+this.tr(' m away') : km.toLocaleString(this.locale,{maximumFractionDigits:2})+this.tr(' km away'),
       });
     }
 
@@ -1337,7 +1339,7 @@ export class GameEngine {
     if (best && pinCount >= 2) {
       for (const row of results.filter(r=>r.distanceKm === best!.km)) {
         const pl = this.players.get(row.playerId)!;
-        const bonus = 20;
+        const bonus = 10;
         row.closestBonus = bonus;
         row.bonusPoints += bonus;
         pl.score += bonus;

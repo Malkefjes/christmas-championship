@@ -31,10 +31,10 @@ For the current Windows hotel setup, use [START_HOTEL.bat and the Norwegian chec
 | Individual event | Scoring |
 |---|---|
 | 7 songs | 100 for the correct singer. Add 20 within four seconds or 10 within eight seconds at normal speed. The listening intro is free. |
-| 7 landmarks | 100, 80, 60, 40 or 20 within 5, 50, 250, 750 or 2,000 km respectively. Add 20 for closest. |
+| 7 landmarks | 80, 70, 60, 40 or 20 within 5, 50, 250, 750 or 2,000 km respectively. Add 10 within 1 km and 10 for closest. |
 | 4 Brian photos and 5 family photos | 100 per correct answer. |
 
-The complete family show has 2,580 individual points available. The host advances the medal ceremony with Space. The three pairs then start from zero.
+The complete family show has 2,440 individual points available. The host advances the medal ceremony with Space. The three pairs then start from zero.
 
 All 13 prices form one team event. A bid within 5%, 10%, 20%, 35% or 50% earns 100, 80, 60, 40 or 20 respectively. Larger misses earn zero accuracy points. Add 20 for closest. Matching bids keep the full score. Different bids earn half the nearer bid's score including its bonus. Each pair receives one shared score. The two-minute clock allows overtime until the host closes bidding.
 

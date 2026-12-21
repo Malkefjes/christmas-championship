@@ -349,6 +349,7 @@ export interface PlayerRevealResult {
   percentError?: number;
   lat?: number;
   lng?: number;
+  pinpoint?: boolean;
   distanceKm?: number;
   targetPlayerId?: string;
   yearGuess?: number;
@@ -477,6 +478,7 @@ export type SoundCueType =
   | 'lock_in'
   | 'bet_phase'
   | 'reveal_good'
+  | 'pinpoint'
   | 'reveal_drama'
   | 'leaderboard'
   | 'podium';

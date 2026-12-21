@@ -71,9 +71,9 @@ export function GeoMapReveal({
       ).addTo(map);
 
       const icon = L.divIcon({
-        className: 'custom-player-pin',
+        className: r.pinpoint?'custom-player-pin pinpoint-pin':'custom-player-pin',
         html: `<div style="
-          display:flex;align-items:center;gap:6px;
+          display:flex;width:max-content;align-items:center;gap:6px;
           background:#071712;border:2px solid ${r.color || '#f0c46c'};
           color:#f7f4ec;padding:4px 10px;border-radius:999px;
           font-weight:700;font-size:12px;white-space:nowrap;
@@ -83,7 +83,7 @@ export function GeoMapReveal({
         iconSize: [0, 0],
       });
 
-      L.marker([r.lat, r.lng], { icon }).addTo(map);
+      L.marker([r.lat, r.lng], { icon, zIndexOffset:r.pinpoint?900:0 }).addTo(map);
     }
 
     const targetIcon = L.divIcon({

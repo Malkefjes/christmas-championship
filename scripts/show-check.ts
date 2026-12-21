@@ -17,7 +17,7 @@ for(const pack of ['defaultPack','rehearsalPack'] as const){
 }
 assert.equal(content.defaultPack.geoguessr.length,7);
 assert.deepEqual([0,4000,4001,8000,8001,12000].map(ms=>scoreSongBlitz(true,ms,12000).total),[120,120,110,110,100,100]);
-assert.deepEqual([5,50,250,750,2000,2001].map(km=>scoreGeoGuessr(km).total),[100,80,60,40,20,0]);
+assert.deepEqual([0,1,1.001,5,50,250,750,2000,2001].map(km=>scoreGeoGuessr(km).total),[90,90,80,80,70,60,40,20,0]);
 assert.deepEqual([5,10,20,35,50,51].map(p=>scoreGuessPrice(100+p,100).total),[100,80,60,40,20,0]);
 assert.equal(content.defaultPack.song_blitz.length,7);
 assert.equal(content.defaultPack.song_blitz.at(-1)?.songTitle,'Feliz Navidad');
@@ -47,6 +47,23 @@ for(const id of media.getAllAudioIds()) {
   const item=await media.resolveAudio(id);
   assert(item && item.buffer.toString('ascii',4,8)==='ftyp' && item.buffer.length>100000,id);
 }
+const pins=new GameEngine(content,'https://example.org/play','',true,'demo',()=>{});
+pins.updateConfig({enabledRounds:['geoguessr']});
+const competitors=['Malin','Julie','Jessica','Svenni'].map(name=>pins.joinPlayer(name,'','').player);
+pins.startGame();
+for(const offsets of [[0,0,.005,.02],[.02,.03,.04,.06]]){
+  pins.hostNext();
+  const target=content.defaultPack.geoguessr[pins.getSnapshot().questionIndex];
+  for(const p of competitors)pins.phoneReady(p.id,pins.stepId,'question_ready');
+  competitors.forEach((p,i)=>pins.submitAnswer(p.id,{lat:target.lat+offsets[i],lng:target.lng}));
+  pins.hostSkipTimer();
+  const snapshot=pins.getSnapshot();
+  const rows=snapshot.revealData!.results;
+  assert.deepEqual(rows.map(r=>r.pointsEarned+r.bonusPoints),offsets[0]?[90,80,80,70]:[100,100,90,80]);
+  assert.equal(rows.filter(r=>r.pinpoint).length,offsets[0]?0:3);
+  assert.equal(snapshot.soundCue?.cue,offsets[0]?'reveal_drama':'pinpoint');
+}
+pins.restartToLobby();
 const game=new GameEngine(content,'https://example.org/play','',true,'demo',()=>{});
 game.updateConfig({rehearsal:true,enabledRounds:['geoguessr','memory','mystery']});
 game.startGame();
@@ -58,7 +75,8 @@ const geo=game.getSnapshot().currentQuestion;
 assert(geo?.type==='geoguessr' && game.getSnapshot().timerDurationMs===40000);
 game.tvSubmitAnswer(content.rehearsalPack.geoguessr[0]);
 game.hostSkipTimer();
-assert.equal(game.getSnapshot().players[0].score,100);
+assert.equal(game.getSnapshot().players[0].score,90);
+assert.equal(game.getSnapshot().soundCue?.cue,'pinpoint');
 game.hostNext();
 game.hostNext();
 game.hostNext();
@@ -67,7 +85,7 @@ assert(!game.getSnapshot().players[0].hasSubmitted);
 game.hostSkipTimer();
 game.tvSubmitAnswer({optionIndex:1});
 game.hostSkipTimer();
-assert.equal(game.getSnapshot().players[0].score,200);
+assert.equal(game.getSnapshot().players[0].score,190);
 game.hostNext();
 game.hostNext();
 game.hostNext();

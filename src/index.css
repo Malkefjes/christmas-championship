@@ -303,3 +303,25 @@ input[type='range'].gold-slider::-webkit-slider-thumb {
 .round-title .price-team>div {animation-delay:inherit}
 .round-title .price-team .cast-face:nth-child(2) {--distance:2em}
 @keyframes pair-up {from {opacity:0;transform:translateX(var(--distance,-2em))} to {opacity:1;transform:none}}
+
+[data-pinpoint=true] {
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(110deg,#593912,#382608 54%,#1b160f);
+  border-color:#ffde82;box-shadow:0 0 1.1rem #ffbf3d40,inset 0 0 1rem #ffd27226;
+}
+[data-pinpoint=true]::before {
+  content:'';position:absolute;inset:-50% -10%;z-index:-1;
+  background:linear-gradient(115deg,transparent 35%,#fff5ad52,transparent 65%);
+  animation:pin-glint 1.05s ease-out both;
+}
+@keyframes pin-glint {from{transform:translateX(-80%)}to{transform:translateX(80%)}}
+[data-pinpoint=true] .text-xs {color:#ffe7a4;font-weight:800;font-size:.93rem}
+[data-pinpoint=true] .text-xl {color:#ffe198}
+.pinpoint-label,.phone-pinpoint {
+  color:#361d00;background:linear-gradient(#fff3c2,#eeb54b);text-shadow:none;
+  padding:.32em .75em;border-radius:2em;font-size:clamp(.65rem,.92vw,1.25rem);
+  font-weight:900;letter-spacing:.07em;
+}
+.phone-pinpoint {font-size:1rem}
+.pinpoint-pin>div {background:#493007!important;border-color:#ffda71!important;color:#fff2b6!important;box-shadow:0 0 16px #ffb52c!important}
+@media(prefers-reduced-motion:reduce){[data-pinpoint=true]::before{display:none}}
