@@ -25,7 +25,30 @@ const partials:Record<Voice,number[][]>={
   sleigh:[[1,.48,.6],[1.245,.54,.84],[1.846,.44,.9],[2.08,.25,1],[2.47,.33,.54]],
 };
 
+// All presets use the original recordings at their natural speed. The level
+// trim comes after compression so its automatic gain can't undo the blend.
+export const mixes={
+  original:{body:3.2,mid:-2.6,shelf:-3.5,cut:0,trim:1,ring:1,room:1.56,delay:.036},
+  warm:{body:2,mid:-3.5,shelf:-5,cut:9000,trim:.66,ring:.60,room:.78,delay:.026},
+  velvet:{body:1.4,mid:-4.6,shelf:-7,cut:6800,trim:.52,ring:.39,room:1.04,delay:.018},
+  hall:{body:.6,mid:-3,shelf:-5.5,cut:7400,trim:.42,ring:.46,room:1.72,delay:.054},
+};
+export type Mix=keyof typeof mixes;
+const mixKey='christmas.announcer.v1';
+function preferredMix():Mix{
+  try{
+    const key=localStorage.getItem(mixKey);
+    if(key && Object.hasOwn(mixes,key))return key as Mix;
+  }catch{ /* Private browsing can disable storage. */ }
+  return 'velvet';
+}
+
 class SoundEngine {
+  mix:Mix=preferredMix();
+  selectMix(mix:Mix){
+    this.mix=mix;
+    try{localStorage.setItem(mixKey,mix)}catch{ /* Keep the selection in this tab. */ }
+  }
   private ctx?:AudioContext;
   private master?:GainNode;
   private room?:ConvolverNode;
@@ -50,6 +73,7 @@ class SoundEngine {
     const ctx=this.ctx;
     if(!ctx || !this.enabled)return;
     let stopped=false;
+    const mix=mixes[this.mix];
     const voice=ctx.createBufferSource();
     const level=ctx.createGain();
     // Give the call chest resonance without changing its pitch or pace.
@@ -57,28 +81,41 @@ class SoundEngine {
     body.type='peaking';
     body.frequency.value=155;
     body.Q.value=.86;
-    body.gain.value=3.2;
+    body.gain.value=mix.body;
     // Tame the PA bite and sibilance while leaving the call's attack intact.
     const presence=ctx.createBiquadFilter();
     presence.type='peaking';
     presence.frequency.value=3250;
     presence.Q.value=1.1;
-    presence.gain.value=-2.6;
+    presence.gain.value=mix.mid;
     const treble=ctx.createBiquadFilter();
     treble.type='highshelf';
     treble.frequency.value=5400;
-    treble.gain.value=-3.5;
-    voice.connect(body).connect(presence).connect(treble).connect(level).connect(this.announcer!);
+    treble.gain.value=mix.shelf;
+    voice.connect(body).connect(presence).connect(treble);
+    if(mix.cut){
+      const soft=ctx.createBiquadFilter();
+      soft.type='lowpass';
+      soft.frequency.value=mix.cut;
+      soft.Q.value=-3;
+      treble.connect(soft).connect(level);
+    }else treble.connect(level);
+    const compressor=ctx.createDynamicsCompressor();
+    compressor.threshold.value=-13;
+    compressor.ratio.value=4;
+    const dry=ctx.createGain();
+    dry.gain.value=mix.trim;
+    level.connect(compressor).connect(dry).connect(this.announcer!);
 
     // Keep the first consonant dry, then let a darker reflection reach the hall.
     if(this.room){
       const delay=ctx.createDelay(.1);
-      delay.delayTime.value=.036;
+      delay.delayTime.value=mix.delay;
       const warmth=ctx.createBiquadFilter();
       warmth.type='lowpass';
       warmth.frequency.value=4100;
       const send=ctx.createGain();
-      send.gain.value=1.56;
+      send.gain.value=mix.room*mix.trim;
       level.connect(delay).connect(warmth).connect(send).connect(this.room);
     }
 
@@ -88,12 +125,19 @@ class SoundEngine {
     }).then(buffer=>{
       if(!buffer || stopped || ctx.currentTime-start>.55)return;
       voice.buffer=buffer;
-      voice.start(Math.max(ctx.currentTime,start+.045));
+      const at=Math.max(ctx.currentTime,start+.045);
+      // The short bell is baked into the first 300 ms of all six recordings.
+      level.gain.setValueAtTime(mix.ring,at);
+      level.gain.linearRampToValueAtTime(mix.ring,at+.21);
+      level.gain.linearRampToValueAtTime(1,at+.34);
+      voice.start(at);
     }).catch(()=>this.entrances.delete(name));
     return ()=>{
       stopped=true;
-      if(voice.buffer)voice.stop();
-      level.disconnect();
+      level.gain.cancelScheduledValues(ctx.currentTime);
+      level.gain.setTargetAtTime(0,ctx.currentTime,.008);
+      if(voice.buffer)voice.stop(ctx.currentTime+.05);
+      setTimeout(()=>{level.disconnect();dry.disconnect()},80);
     };
   }
   private spectrum?:AnalyserNode;
@@ -129,16 +173,13 @@ class SoundEngine {
       limiter.ratio.value=4;
       // Compress the dry voice independently so each entrance leaves the music level alone.
       this.announcer=ctx.createGain();
-      const voiceCompressor=ctx.createDynamicsCompressor();
-      voiceCompressor.threshold.value=-13;
-      voiceCompressor.ratio.value=4;
       const output=ctx.createDynamicsCompressor();
       output.threshold.value=-1;
       output.knee.value=0;
       output.ratio.value=20;
       output.attack.value=.002;
       this.master.connect(limiter).connect(output);
-      this.announcer.connect(voiceCompressor).connect(output);
+      this.announcer.connect(output);
       output.connect(ctx.destination);
       // Short stereo hall, generated once on the TV.
       const impulse=ctx.createBuffer(2,Math.round(ctx.sampleRate*1.9),ctx.sampleRate);

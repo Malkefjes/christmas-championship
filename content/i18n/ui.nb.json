@@ -1,4 +1,10 @@
 {
+  "Announcer": "Speaker",
+  "Warm": "Varm",
+  "Soft": "Myk",
+  "Concert hall": "Konsertsal",
+  "Tap to hear and select": "Trykk for å høre og velge",
+  "Enable sound to preview": "Slå på lyden for å lytte",
   "Start introductions": "Start presentasjonen",
   "That name is already taken.": "Navnet er allerede valgt.",
   "Start the show": "Start showet",

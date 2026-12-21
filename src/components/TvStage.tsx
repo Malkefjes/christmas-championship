@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import type { ClientMessage, RoundType, ServerStateSnapshot } from '../../shared/types';
 import { formatCurrency } from '../../shared/scoring';
-import { soundEngine } from '../audio/SoundEngine';
+import { soundEngine, type Mix } from '../audio/SoundEngine';
 import { useCountdown } from '../hooks/useGameSocket';
 import { MediaCard } from './MediaCard';
 import { GeoMapReveal } from './GeoMapReveal';
@@ -35,6 +35,7 @@ interface TvStageProps {
 }
 
 export function TvStage({ state, connected, send }: TvStageProps) {
+  const [presenting,setPresenting]=useState(false);
   const {tr,locale}=useLanguage();
   const part=segment(state);
   const [photos,setPhotos]=useState<Record<string,string>>({});
@@ -530,7 +531,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       <FamilyPhotos.Provider value={photos}>
       <main key={state.phase} className="relative z-10 flex flex-1 flex-col justify-center px-8 py-6">
         {state.phase === 'lobby' && (
-          <Opening state={state} send={send} audioUnlocked={audioUnlocked}
+          <Opening onPresenting={setPresenting} state={state} send={send} audioUnlocked={audioUnlocked}
             connected={connected} blocked={browse||closing}/>
         )}
 
@@ -626,6 +627,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
             <h2 className="font-display text-4xl">Testmeny</h2>
             <button aria-label={tr("Close")} onClick={toggleTestMenu}><X/></button>
           </div>
+          {atStart && !presenting && <VoicePreview enabled={state.config.soundEnabled}/>}
           {atStart && !state.hostPractice && <div className="mb-5 flex items-center gap-3">
             {state.players.length<cast.length && <button className="rounded-xl bg-amber-200 px-4 py-3 font-bold text-slate-950"
               onClick={()=>{send({type:'tv_fill',enabled:true});setBrowse(false)}}>Fyll ledige plasser</button>}
@@ -1895,4 +1897,31 @@ function PodiumView({
       </button>
     </div>
   );
+}
+
+function VoicePreview({enabled}:{enabled:boolean}){
+  const {tr}=useLanguage();
+  const [name,setName]=useState('Julie');
+  const [choice,setChoice]=useState<Mix>(soundEngine.mix);
+  const stop=useRef<(()=>void)|undefined>(undefined);
+  useEffect(()=>()=>stop.current?.(),[]);
+  function audition(mix:Mix){
+    stop.current?.();
+    soundEngine.unlock();
+    soundEngine.selectMix(mix);
+    setChoice(mix);
+    stop.current=soundEngine.announce(name);
+  }
+  return <div className="mb-5 flex flex-wrap items-center gap-2">
+    <label className="font-bold">{tr('Announcer')}
+      <select className="mx-2 rounded-lg bg-slate-900 p-2" value={name} onChange={e=>setName(e.target.value)}>
+        {cast.map(p=><option key={p.name}>{p.name}</option>)}
+      </select>
+    </label>
+    {([['original','Original'],['warm','Warm'],['velvet','Soft'],['hall','Concert hall']] as const).map(([key,label])=>
+      <button key={key} type="button" disabled={!enabled} aria-pressed={key===choice}
+        className="rounded-lg bg-white/10 px-3 py-2 font-bold aria-pressed:bg-amber-200 aria-pressed:text-slate-950 disabled:opacity-50"
+        onClick={()=>audition(key)}>{tr(label)}</button>)}
+    <small className="text-white/70">{tr(enabled?'Tap to hear and select':'Enable sound to preview')}</small>
+  </div>;
 }
