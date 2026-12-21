@@ -172,15 +172,21 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       return soundEngine.thinkingMusic(part.travel?'travel':state.currentRoundType,state.questionIndex);
   }, [audioUnlocked,state.config.soundEnabled,state.paused,state.phase,state.currentRoundType,state.questionIndex,part.travel]);
 
+  // Ring once on the first intro. Leaving the screen fades any remaining tail.
+  const firstIntro=state.phase==='round_intro' && state.roundIndex===0 && state.questionIndex===0;
+  useEffect(()=>{
+    if(firstIntro && audioUnlocked)return soundEngine.boxingBell();
+  },[firstIntro,audioUnlocked]);
+
   // Play server sound cues
   useEffect(() => {
     if (!state.soundCue) return;
     if (state.soundCue.id !== lastSoundIdRef.current) {
       lastSoundIdRef.current = state.soundCue.id;
-      // The ring bell is already part of each lobby announcement.
+      if(firstIntro && state.soundCue.cue==='round_start')return;
       if(state.phase!=='lobby'||state.soundCue.cue!=='join')soundEngine.playCue(state.soundCue.cue);
     }
-  }, [state.soundCue,state.phase]);
+  }, [state.soundCue,state.phase,firstIntro]);
 
   // Play real Christmas Songs audio clips on TV speakers with smooth fade-in / fade-out
   useEffect(() => {

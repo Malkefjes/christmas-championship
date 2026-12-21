@@ -58,8 +58,17 @@ class SoundEngine {
     body.frequency.value=155;
     body.Q.value=.86;
     body.gain.value=3.2;
-    level.gain.value=1;
-    voice.connect(body).connect(level).connect(this.announcer!);
+    // Tame the PA bite and sibilance while leaving the call's attack intact.
+    const presence=ctx.createBiquadFilter();
+    presence.type='peaking';
+    presence.frequency.value=3250;
+    presence.Q.value=1.1;
+    presence.gain.value=-2.6;
+    const treble=ctx.createBiquadFilter();
+    treble.type='highshelf';
+    treble.frequency.value=5400;
+    treble.gain.value=-3.5;
+    voice.connect(body).connect(presence).connect(treble).connect(level).connect(this.announcer!);
 
     // Keep the first consonant dry, then let a darker reflection reach the hall.
     if(this.room){
@@ -253,6 +262,34 @@ class SoundEngine {
   thinkingMusic(mode:Parameters<SoundEngine['score']>[0],question=0){
     return this.score(mode,(question*3)%16);
   }
+  boxingBell(){
+    const ctx=this.ctx;
+    if(!ctx || !this.enabled)return;
+    const bus=this.bus();
+    // Slightly detuned pairs beat against each other like a metal ring bell.
+    const modes=[
+      [574,.048,1.85],[579,.031,1.48],[896,.12,2.65],[901,.062,2.35],
+      [1487,.044,1.34],[2016,.032,.86],[2834,.017,.32],[3381,.014,.095]
+    ];
+    const start=ctx.currentTime+.13;
+    for(const [offset,power] of [[0,.97],[.31,.84],[.68,1.06]]){
+      const at=start+offset;
+      for(const [frequency,level,length] of modes){
+        const tone=ctx.createOscillator(),env=ctx.createGain();
+        tone.frequency.value=frequency;
+        env.gain.setValueAtTime(0,at);
+        env.gain.linearRampToValueAtTime(level*power,at+.003);
+        env.gain.exponentialRampToValueAtTime(.00001,at+length);
+        tone.connect(env).connect(bus);
+        tone.start(at);tone.stop(at+length+.01);
+      }
+    }
+    return ()=>{
+      bus.gain.setTargetAtTime(0,ctx.currentTime,.012);
+      setTimeout(()=>bus.disconnect(),100);
+    };
+  }
+
   playTick(urgent=false){
     if(this.enabled && this.ctx && !this.paused) this.note(this.master!,'keys',urgent?78:74,this.ctx.currentTime,.26,.055);
   }
