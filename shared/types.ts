@@ -434,6 +434,7 @@ export interface ServerStateSnapshot {
   isCloudHosted: boolean;
   tvSoloMode: boolean;
   hostPractice: boolean;
+  medalists?: PublicPlayer[];
   individualWinners: PublicPlayer[];
   standingsHidden: boolean;
   priceTeams: {ids:string[];name:string;locked:boolean;points:number}[];
@@ -456,6 +457,7 @@ export interface ServerStateSnapshot {
   stepId: number;
   answersClosed: boolean;
   preparing: boolean;
+  discussionMs?: number;
   timerEndsAt: number | null;
   timerDurationMs: number;
   paused: boolean;

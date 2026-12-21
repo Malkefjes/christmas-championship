@@ -1,0 +1,30 @@
+.standings {text-align:center;margin:auto;width:min(92vw,150vh)}
+.standings h2 {font-size:min(8vh,6vw);font-weight:900;line-height:1.1;margin-bottom:5vh}
+.standings>div {display:flex;gap:1.15vw;justify-content:center}
+.standings figure {flex:1;max-width:16%;--metal:#dae9f6;animation:arrive .65s both}
+.standings [data-rank="1"] {--metal:#ffda7c}
+.standings [data-rank="2"] {--metal:#e3ecff}
+.standings [data-rank="3"] {--metal:#f1ad82}
+.standing-portrait {height:min(31vh,19vw);display:flex;justify-content:center;position:relative;z-index:1}
+.standings figcaption {margin-top:-1vh;padding:3vh 0 1.8vh;position:relative;border-radius:2vh;background:linear-gradient(#203451ed,#07172eee);border:1px solid #fff3;font-size:min(2vw,3.4vh);font-weight:800}
+.standings [data-rank="1"] figcaption {background:linear-gradient(#69451e,#261909);border-color:#ffc953;box-shadow:0 0 4vh #ffb12844}
+.standings small {display:grid;place-items:center;position:absolute;top:0;left:50%;transform:translate(-50%,-50%);border-radius:50%;height:4.2vh;aspect-ratio:1;background:var(--metal);color:#132138;font-size:2.5vh;z-index:2}
+.standings b {display:block;color:var(--metal);font-size:min(3.5vw,5.8vh);line-height:1.25;font-variant-numeric:tabular-nums}
+.medals {--metal:#ffdb83;text-align:center}
+.medals[data-rank="2"] {--metal:#def1ff}
+.medals[data-rank="3"] {--metal:#ffc18e}
+.medals .velvet {animation-duration:1s;animation-delay:.52s}
+.tv-show .medals header {background:none;position:absolute;top:11vh;width:100%;z-index:4;text-shadow:0 .5vh 1vh #190802}
+.medals header span {font-size:2.2vh;letter-spacing:.25em;text-transform:uppercase;font-weight:800}
+.medals h2 {font-size:8vh;line-height:1.15;font-weight:900;color:var(--metal);animation:arrive .55s both}
+.medal-row {position:absolute;bottom:28vh;left:0;right:0;display:flex;justify-content:center;gap:3vw;animation:arrive .85s .75s both}
+.medal-row figure {position:relative;display:flex;justify-content:center;filter:drop-shadow(0 0 2vh #ffe59738)}
+.medal-row figcaption,.medal-total {position:absolute;left:50%;transform:translateX(-50%);font-weight:900;white-space:nowrap;text-shadow:0 .3vh .8vh #1d0800,0 0 2vh #100300}
+.medal-row figcaption {top:100%;font:900 min(4vw,6.8vh)/1.2 var(--font-display);color:#fff4d6}
+.medal-total {top:80.5vh;font-size:3.7vh;color:var(--metal);background:#211103ce;border:1px solid #ffdc885e;border-radius:6vh;padding:0 2vw}
+.medal-action {position:absolute;bottom:3vh;width:100%;animation:arrive .5s 1.9s both}
+.medal-action button {font-weight:800;font-size:2.2vh;background:linear-gradient(#ffeab4,#d8a248);padding:.45em 1.6em;border-radius:2em;color:#291b09}
+.tv-show:is([data-phase=countdown],[data-phase=podium])>header:not(:hover):not(:focus-within):not(:has([role=alert])) {opacity:0}
+
+.medal-row:has(figure:nth-child(3)) figcaption {font-size:min(3.1vw,5.7vh)}
+.medal-row:has(figure:nth-child(2)) figure:has(.stage-figure + .stage-figure) figcaption {font-size:min(3.15vw,5.8vh)}

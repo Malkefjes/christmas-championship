@@ -529,6 +529,32 @@
       "media": {
         "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg/1280px-Burj_Khalifa_%28worlds_tallest_building%29_and_the_Dubai_skyline_%2825781049892%29.jpg"
       }
+    },
+    {
+      "id": "geo-03",
+      "type": "geoguessr",
+      "title": "Rockefeller Center",
+      "country": "United States",
+      "lat": 40.7587,
+      "lng": -73.9787,
+      "funFact": "",
+      "media": {
+        "wikiTitle": "Rockefeller Center Christmas Tree",
+        "fallbackSubtitle": "Famous Winter Plaza"
+      }
+    },
+    {
+      "id": "geo-05",
+      "type": "geoguessr",
+      "title": "Reine, Lofoten Islands",
+      "country": "Norway",
+      "lat": 67.9325,
+      "lng": 13.0886,
+      "funFact": "",
+      "media": {
+        "wikiTitle": "Lofoten",
+        "fallbackSubtitle": "Arctic Fishing Village"
+      }
     }
   ],
   "memory": [

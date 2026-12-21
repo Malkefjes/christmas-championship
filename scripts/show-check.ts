@@ -1,4 +1,4 @@
-import {scoreGuessPrice} from '../shared/scoring.js';
+import {scoreGeoGuessr,scoreSongBlitz,scoreGuessPrice} from '../shared/scoring.js';
 import assert from 'node:assert/strict';
 import { loadContent } from '../server/contentLoader.js';
 import { MediaManager } from '../server/media.js';
@@ -15,6 +15,10 @@ for(const pack of ['defaultPack','rehearsalPack'] as const){
     assert.deepEqual(content[pack][round].map(identity),english[pack][round].map(identity));
   }
 }
+assert.equal(content.defaultPack.geoguessr.length,7);
+assert.deepEqual([0,4000,4001,8000,8001,12000].map(ms=>scoreSongBlitz(true,ms,12000).total),[120,120,110,110,100,100]);
+assert.deepEqual([5,50,250,750,2000,2001].map(km=>scoreGeoGuessr(km).total),[100,80,60,40,20,0]);
+assert.deepEqual([5,10,20,35,50,51].map(p=>scoreGuessPrice(100+p,100).total),[100,80,60,40,20,0]);
 assert.equal(content.defaultPack.song_blitz.length,7);
 assert.equal(content.defaultPack.song_blitz.at(-1)?.songTitle,'Feliz Navidad');
 for (const song of content.defaultPack.song_blitz) {
@@ -54,7 +58,7 @@ const geo=game.getSnapshot().currentQuestion;
 assert(geo?.type==='geoguessr' && game.getSnapshot().timerDurationMs===40000);
 game.tvSubmitAnswer(content.rehearsalPack.geoguessr[0]);
 game.hostSkipTimer();
-assert.equal(game.getSnapshot().players[0].score,1000);
+assert.equal(game.getSnapshot().players[0].score,100);
 game.hostNext();
 game.hostNext();
 game.hostNext();
@@ -63,7 +67,7 @@ assert(!game.getSnapshot().players[0].hasSubmitted);
 game.hostSkipTimer();
 game.tvSubmitAnswer({optionIndex:1});
 game.hostSkipTimer();
-assert.equal(game.getSnapshot().players[0].score,1800);
+assert.equal(game.getSnapshot().players[0].score,200);
 game.hostNext();
 game.hostNext();
 game.hostNext();
@@ -90,7 +94,7 @@ const intro = game.getSnapshot().currentQuestion;
 assert.ok(intro?.type==='song_blitz' && !intro.options.length);
 game.tvSubmitAnswer(bieber);
 game.hostSkipTimer();
-assert.equal(game.getSnapshot().timerDurationMs,10000);
+assert.equal(game.getSnapshot().timerDurationMs,12000);
 game.tvSubmitAnswer({...bieber,optionIndex:1});
 game.tvSubmitAnswer(bieber);
 game.hostSkipTimer();
@@ -99,7 +103,7 @@ game.preview('song_blitz',3);
 game.hostSkipTimer();
 game.tvSubmitAnswer(bieber);
 game.hostSkipTimer();
-assert.equal(game.getSnapshot().players[0].score,350);
+assert.equal(game.getSnapshot().players[0].score,120);
 game.restartToLobby();
 game.updateConfig({enabledRounds:['memory'],costumePhoto:true});
 game.preview('memory',0);
@@ -107,7 +111,7 @@ assert.equal(game.getSnapshot().currentQuestion?.id,'family-costumes');
 game.hostSkipTimer();
 game.tvSubmitAnswer({optionIndex:2});
 game.hostSkipTimer();
-assert.equal(game.getSnapshot().players[0].score,800);
+assert.equal(game.getSnapshot().players[0].score,100);
 game.restartToLobby();
 game.updateConfig({roadTrip:true,familyArchives:true});
 game.preview('memory',0);
@@ -118,7 +122,7 @@ for (const answer of [1,3,0,2]) {
   assert.equal(game.getSnapshot().timerDurationMs,8000);
   game.tvSubmitAnswer({optionIndex:answer});
   game.hostSkipTimer();
-  assert.equal(game.getSnapshot().revealData?.results[0].pointsEarned,250);
+  assert.equal(game.getSnapshot().revealData?.results[0].pointsEarned,100);
   game.hostNext();
 }
 assert.equal(game.getSnapshot().phase,'round_intro');
@@ -131,10 +135,10 @@ for (const [key,answer] of [['costumes',2],['band',0],['golf',3],['cowboy',1],['
   game.hostSkipTimer();
   game.tvSubmitAnswer({optionIndex:answer});
   game.hostSkipTimer();
-  assert.equal(game.getSnapshot().revealData?.results[0].pointsEarned,800);
+  assert.equal(game.getSnapshot().revealData?.results[0].pointsEarned,100);
   game.hostNext();
 }
-assert.equal(game.getSnapshot().players[0].score,5000);
+assert.equal(game.getSnapshot().players[0].score,900);
 game.restartToLobby();
 console.log('Verified 4 travel stops and 5 archive reveals.');
 console.log('Verified',ids.size,'unique questions,',media.getAllIds().length,'images and',media.getAllAudioIds().length,'audio containers. Pause, maps, memory, one-tap songs and finale passed.');
@@ -146,8 +150,21 @@ const [a,b,c]=['Malin','Silje','Julie'].map(name=>teams.joinPlayer(name,'','').p
 teams.startGame();
 teams.hostNext();
 const questionId=teams.getSnapshot().currentQuestion!.id;
-teams.submitAnswer(a.id,{questionId,draft:'129'});
+const actualNow=Date.now;
+assert((teams.getSnapshot().discussionMs??0)>119000);
+try {
+  const start=actualNow();
+  Date.now=()=>start+121000;
+  assert.equal(teams.getSnapshot().discussionMs,0);
+  teams.submitAnswer(a.id,{questionId,draft:'129'});
+  assert.equal(teams.getSnapshot(a.id).priceDraft?.value,'129');
+}finally {Date.now=actualNow}
 teams.togglePause();
+const frozen=teams.getSnapshot().discussionMs;
+try{
+  Date.now=()=>actualNow()+60000;
+  assert.equal(teams.getSnapshot().discussionMs,frozen);
+}finally{Date.now=actualNow}
 teams.submitAnswer(b.id,{questionId,price:129});
 assert(!teams.getSnapshot().players.some(p=>p.hasSubmitted));
 teams.togglePause();
@@ -177,7 +194,7 @@ teams.hostNext();
 const receipts=teams.getSnapshot().revealData!.results;
 for(const seat of [a,b]){
   const r=receipts.find(p=>p.playerId===seat.id)!;
-  assert.deepEqual([r.pointsEarned,r.bonusPoints-(r.closestBonus??0),r.closestBonus,r.totalScore],[500,150,75,725]);
+  assert.deepEqual([r.pointsEarned,r.bonusPoints-(r.closestBonus??0),r.closestBonus,r.totalScore],[50,0,10,60]);
   assert.equal(r.teamBid?.price,129);
   assert.equal(r.priceGuess,seat===a?999:129);
 }
@@ -190,9 +207,17 @@ teams.hostNext();
 assert.equal(teams.getSnapshot().picks.length,2);
 teams.hostNext();
 for(const r of teams.getSnapshot().revealData!.results){
-  assert.equal(r.pointsEarned+r.bonusPoints,1450);
-  if(r.playerId!==c.id)assert.equal(r.totalScore,2175);
+  assert.equal(r.pointsEarned+r.bonusPoints,120);
+  if(r.playerId!==c.id)assert.equal(r.totalScore,180);
 }
+teams.restartToLobby();
+// The last price should give two tied teams the podium together, with no second place.
+teams.preview('guess_price',12);
+const finalPrice=content.defaultPack.guess_price[12];
+for(const p of [a,b,c])teams.submitAnswer(p.id,{questionId:finalPrice.id,price:finalPrice.actualPrice});
+teams.hostNext(); teams.hostNext(); teams.hostNext();
+assert.equal(teams.getSnapshot().phase,'podium');
+assert(teams.getSnapshot().players.every(p=>p.rank===1));
 teams.restartToLobby();
 console.log('Verified paired lock, pause, reconnect, private draft, scoring symmetry and host reveal.');
 
@@ -216,7 +241,7 @@ assert(phones.getSnapshot().preparing);
 phones.setPlayerDisconnected(slow.id);
 const released = phones.getSnapshot();
 assert(!released.preparing && released.timerEndsAt);
-assert(released.timerEndsAt - released.serverNow >= 9900);
+assert(released.timerEndsAt - released.serverNow >= 11900);
 const realNow = Date.now;
 try {
   Date.now = () => released.timerEndsAt! + 501;

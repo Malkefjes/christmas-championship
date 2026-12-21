@@ -1,8 +1,10 @@
+import {DiscussionClock} from './DiscussionClock';
+import {Ceremony,Standings} from './Ceremony';
 import {Opening} from './Opening';
 import {useLanguage} from '../language';
 import {pricePairs, segment, travelKeys, archiveKeys} from '../../shared/familyShow';
 import { cast, Portrait } from './Cast';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ChevronRight,
   FastForward,
@@ -15,7 +17,7 @@ import {
 } from 'lucide-react';
 import type { ClientMessage, RoundType, ServerStateSnapshot } from '../../shared/types';
 import { formatCurrency } from '../../shared/scoring';
-import { soundEngine, type Mix } from '../audio/SoundEngine';
+import { soundEngine } from '../audio/SoundEngine';
 import { useCountdown } from '../hooks/useGameSocket';
 import { MediaCard } from './MediaCard';
 import { GeoMapReveal } from './GeoMapReveal';
@@ -35,7 +37,6 @@ interface TvStageProps {
 }
 
 export function TvStage({ state, connected, send }: TvStageProps) {
-  const [presenting,setPresenting]=useState(false);
   const {tr,locale}=useLanguage();
   const part=segment(state);
   const [photos,setPhotos]=useState<Record<string,string>>({});
@@ -346,7 +347,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
   const reviewQuestions=state.config.enabledRounds.flatMap((round,r)=>
     Array.from({length:state.showLengths[round]??0},(_,index)=>({round,r,index})));
   const atStart=state.phase==='lobby';
-  const pending=state.phase==='round_intro' || (state.phase==='leaderboard' && state.currentRoundType==='guess_price');
+  const pending=state.phase==='round_intro';
   const nextText=reviewQuestions.find(q=>atStart || q.r>state.roundIndex ||
     (q.r===state.roundIndex && q.index>=state.questionIndex+(pending?0:1)));
   const reviewButton=(state.hostPractice || state.tvSoloMode) && nextText && !closing && (
@@ -381,7 +382,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
   const testButton=<button className="rounded-full border border-amber-200/50 px-3 py-2 text-sm font-bold text-amber-100"
     onClick={toggleTestMenu} title="Testmeny (Q)">Testmeny</button>;
   const simulatedCount=state.players.filter(p=>p.simulated).length;
-  const priceRound = state.currentRoundType==='guess_price';
   const beforeTeams = state.config.enabledRounds[state.roundIndex+1]==='guess_price';
   const individualPodium = beforeTeams && state.phase==='podium';
   // Keyboard shortcuts for host (Space / ArrowRight = Next, P = Pause/Resume)
@@ -531,7 +531,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       <FamilyPhotos.Provider value={photos}>
       <main key={state.phase} className="relative z-10 flex flex-1 flex-col justify-center px-8 py-6">
         {state.phase === 'lobby' && (
-          <Opening onPresenting={setPresenting} state={state} send={send} audioUnlocked={audioUnlocked}
+          <Opening state={state} send={send} audioUnlocked={audioUnlocked}
             connected={connected} blocked={browse||closing}/>
         )}
 
@@ -563,24 +563,13 @@ export function TvStage({ state, connected, send }: TvStageProps) {
           <RevealStageView state={state} />
         )}
 
-        {state.phase === 'leaderboard' && <LeaderboardView state={state} t={t} />}
-
-        {state.phase === 'countdown' && priceRound && <div className="team-countdown text-center">
-          <PriceTeams state={state}/>
-          <h2 className="font-display gold-shimmer">{tr('Who takes the title?')}</h2>
-        </div>}
-        {state.phase === 'countdown' && !priceRound && <div className="mx-auto w-full max-w-2xl space-y-4 text-center">
-          <h2 className="font-display mb-8 text-5xl font-bold gold-shimmer">{tr("The final standings")}</h2>
-          {state.players.filter(p=>p.rank>2).reverse().map((p,i,all)=>
-            <div key={p.id} className="glass-panel animate-pop-in flex justify-between rounded-2xl px-8 py-4 text-2xl font-bold" style={{ animationDelay: (i*4200/all.length)+'ms',animationFillMode:'both' }}>
-              <span className="text-amber-200">#{p.rank}</span>{p.name}<span>{p.score.toLocaleString(locale)}</span>
-            </div>)}
-          <div className="animate-pop-in pt-4 text-3xl font-bold" style={{animationDelay:'4300ms',animationFillMode:'both'}}>{tr("And the winner is…")}</div>
-        </div>}
-        {individualPodium && <SoloVictory state={state} send={send}/>}
-        {state.phase === 'podium' && !individualPodium && <>
-            {priceRound ? <TeamVictory state={state}/> : <PodiumView state={state} t={t} send={send} />}
-            {closingPhotos.length>0 && <button className="studio-link mx-auto mt-3" onClick={()=>{setSlide(0);setClosing(true)}}>{tr("Christmas greeting")}</button>}</>}
+        {state.phase === 'leaderboard' && <Standings state={state}/>}
+        {(state.phase==='countdown' || state.phase==='podium') &&
+          <Ceremony key={state.medalists?.[0]?.rank??1} state={state}>
+            {individualPodium && <button onClick={()=>send({type:'host_next'})}>{tr('Reveal teams')}</button>}
+            {state.phase==='podium' && !individualPodium && closingPhotos.length>0 &&
+              <button onClick={()=>{setSlide(0);setClosing(true)}}>{tr('Christmas greeting')}</button>}
+          </Ceremony>}
       </main>
       </FamilyPhotos.Provider>
 
@@ -627,7 +616,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
             <h2 className="font-display text-4xl">Testmeny</h2>
             <button aria-label={tr("Close")} onClick={toggleTestMenu}><X/></button>
           </div>
-          {atStart && !presenting && <VoicePreview enabled={state.config.soundEnabled}/>}
           {atStart && !state.hostPractice && <div className="mb-5 flex items-center gap-3">
             {state.players.length<cast.length && <button className="rounded-xl bg-amber-200 px-4 py-3 font-bold text-slate-950"
               onClick={()=>{send({type:'tv_fill',enabled:true});setBrowse(false)}}>Fyll ledige plasser</button>}
@@ -647,10 +635,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
             const bonus=round==='memory' && state.config.roadTrip ? travelKeys.length : 0;
             const title=round==='memory' && state.config.familyArchives?tr("The Family Archives"):t('round.'+round+'.title');
             const rows=[{label:title,start:bonus,length:count-bonus}];
-            if(round==='guess_price' && count>3){
-              rows[0].length-=3;
-              rows.push({label:'De tre siste prisene',start:count-3,length:3});
-            }
             if(bonus) rows.unshift({label:tr("Where the hell is Brian?"),start:0,length:bonus});
             return rows.map(({label,start,length})=><div className="picker-row" key={round+start}>
               <button className="section-jump" onClick={()=>jump(round,start,true)}>{label}</button>
@@ -705,7 +689,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
                 className="gold-glow flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#f2cb74] to-[#d99b38] px-7 py-3 text-base font-extrabold text-[#06110e] transition hover:brightness-110 active:scale-95"
               >
                 {state.answersClosed ? tr(state.currentRoundType==='guess_price'?'Show guesses':'Show answer') : state.phase==='suspense' ? tr('Show answer') : state.phase==='countdown'
-                  ? tr("Reveal Podium")
+                  ? tr('Next place')
                   : t('controls.next', 'Next')}
                 <ChevronRight className="h-5 w-5" />
                 <span className="ml-1 rounded bg-[#06110e]/15 px-1.5 py-0.5 text-[10px] font-mono-num">
@@ -751,18 +735,15 @@ function ScoreRace({state}:{state:ServerStateSnapshot}) {
 }
 
 function PriceTeams({state,compact=false}:{state:ServerStateSnapshot;compact?:boolean}){
-  const {locale}=useLanguage();
-  const ranking=state.phase==='leaderboard';
   const teams=state.tvSoloMode && state.phase==='round_intro'
     ? pricePairs.map(names=>({name:names.join(' & '),ids:names,points:0,locked:false}))
     : [...state.priceTeams];
-  if(ranking) teams.sort((a,b)=>b.points-a.points);
+
   return <div className={'price-teams '+(compact?'compact':'')}>
-    {teams.map((team,i)=><div key={team.name} className={'price-team '+(ranking && team.points===teams[0].points?'gold-glow ring-2 ring-amber-200':'')} style={{animationDelay:compact?'0s':state.phase==='round_intro'?(.5+i*1.25)+'s':i*.32+'s'}}>
+    {teams.map((team,i)=><div key={team.name} className="price-team" style={{animationDelay:compact?'0s':state.phase==='round_intro'?(.5+i*1.25)+'s':i*.32+'s'}}>
       <div className="flex justify-center">{team.ids.map(id=><Portrait key={id} name={state.players.find(p=>p.id===id)?.name??id} size={compact?'2em':'min(7.4vw,12vh)'}/>)}</div>
       <strong>{team.name}</strong>
       {compact && <span className={team.locked?'text-emerald-300':'text-white/50'}>{team.locked?'✓':team.ids.filter(id=>state.players.some(p=>p.id===id&&p.hasSubmitted)).length+'/'+team.ids.length}</span>}
-      {ranking && <b className="font-mono-num text-amber-200">{team.points.toLocaleString(locale)}</b>}
     </div>)}
   </div>
 }
@@ -784,6 +765,7 @@ function RoundIntroView({
   return (
     <div className="round-title mx-auto flex max-w-4xl flex-col items-center gap-10 text-center animate-pop-in">
       <h2 className="font-display text-7xl font-extrabold tracking-tight text-white">
+        {round==='guess_price' && <span className="block text-2xl tracking-widest uppercase">{tr('Team championship')}</span>}
         {part.title ?? t(`round.${round}.title`)}
       </h2>
       {round==='guess_price' && <>
@@ -880,6 +862,7 @@ function QuestionStageView({
         </div>
 
         <div className="flex items-center gap-4">
+          {q.type==='guess_price' && <DiscussionClock state={state}/>}
           {state.answersClosed ? <strong className="text-amber-200">{tr('Answers locked')}</strong> : q.type==='song_blitz' && !q.options.length ? null : q.type==='guess_price' ? (!solo && <strong className="text-amber-100">{tr('Teams ready')} · {state.priceTeams.filter(t=>t.locked).length}/{state.priceTeams.length}</strong>) : <>
           <div hidden={q.type==='song_blitz' || (q.type==='memory' && q.studying)} className="text-sm font-semibold text-white/70">
             {tr("Locked in:")}{' '}
@@ -1674,254 +1657,3 @@ function RankedRevealList({
 }
 
 /* =========================== LEADERBOARD =========================== */
-
-function LeaderboardView({
-  state,
-  t,
-}: {
-  state: ServerStateSnapshot;
-  t: (k: string, f?: string) => string;
-}) {
-  const {tr,locale}=useLanguage();
-  if(state.currentRoundType==='guess_price') return <div className="mx-auto flex flex-col gap-8 text-center">
-    <h2 className="font-display text-6xl font-bold text-amber-100">{tr("Three prices left")}</h2>
-    <PriceTeams state={state}/>
-    <p className="text-2xl font-semibold">{tr("Three prices. Standings sealed.")}</p>
-  </div>
-  const maxScore = Math.max(...state.players.map((p) => p.score), 1);
-
-  return (
-    <div className="mx-auto w-full max-w-4xl animate-pop-in">
-      <div className="mb-6 text-center">
-
-        <h2 className="font-display text-5xl font-extrabold text-white">
-          {t('leaderboard.title', 'Championship Standings')}
-        </h2>
-      </div>
-
-      <div className="space-y-3">
-        {state.players.map((p, idx) => {
-          const rankDelta = p.previousRank - p.rank;
-          const barWidth = Math.max(8, (p.score / maxScore) * 100);
-          return (
-            <div
-              key={p.id}
-              className={`glass-panel relative overflow-hidden rounded-2xl p-4 transition-all ${
-                idx === 0 ? 'border-[#f0c46c]/70 gold-glow' : ''
-              }`}
-            >
-              <div
-                className="pointer-events-none absolute inset-y-0 left-0 opacity-20 transition-all duration-700"
-                style={{ width: `${barWidth}%`, backgroundColor: p.color }}
-              />
-              <div className="relative z-10 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div
-                    className={`flex h-11 w-11 items-center justify-center rounded-xl font-mono-num text-xl font-black ${
-                      idx === 0
-                        ? 'bg-gradient-to-br from-[#fff0c2] to-[#d99b38] text-[#06110e]'
-                        : idx === 1
-                        ? 'bg-slate-300 text-[#06110e]'
-                        : idx === 2
-                        ? 'bg-amber-700 text-white'
-                        : 'bg-white/10 text-white/75'
-                    }`}
-                  >
-                    #{p.rank}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2 text-2xl font-extrabold text-white">
-                      <Portrait name={p.name} size="1.55em"/><span>{p.name}</span>
-                      {p.streak >= 2 && (
-                        <span className="rounded-full bg-orange-500/20 px-2.5 py-0.5 text-xs font-bold text-orange-300">
-                          {p.streak}x
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-5">
-                  {rankDelta !== 0 && (
-                    <span
-                      className={`rounded-full px-2.5 py-1 font-mono-num text-xs font-extrabold ${
-                        rankDelta > 0
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'bg-rose-500/20 text-rose-300'
-                      }`}
-                    >
-                      {rankDelta > 0 ? `▲ +${rankDelta}` : `▼ ${rankDelta}`}
-                    </span>
-                  )}
-                  <div className="font-mono-num text-3xl font-black text-[#f0c46c]">
-                    {p.score.toLocaleString(locale)}
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/* =========================== GRAND FINALE PODIUM & AWARDS =========================== */
-
-function SoloVictory({state,send}:{state:ServerStateSnapshot;send:(msg:ClientMessage)=>void}){
-  const {tr,locale}=useLanguage();
-  const winners=state.individualWinners;
-  return <section className="victory">
-    <h2>{tr(winners.length===1?'Individual champion':'Individual champions')}</h2>
-    <div className="champions">{winners.map(p=><Portrait name={p.name} key={p.id} size="min(14vw,24vh)"/>)}</div>
-    <strong className="font-display gold-shimmer">{winners.map(p=>p.name).join(' & ')}</strong>
-    <b>{winners[0]?.score.toLocaleString(locale)} {tr('pts')}</b>
-    <button className="gold-glow" onClick={()=>send({type:'host_next'})}>{tr('Reveal teams')}</button>
-  </section>;
-}
-
-function TeamVictory({state}:{state:ServerStateSnapshot}){
-  const {tr,locale}=useLanguage();
-  const sorted=[...state.priceTeams].sort((a,b)=>b.points-a.points);
-  const winners=sorted.filter(t=>t.points===sorted[0].points);
-  const runners=sorted.filter(t=>t.points<sorted[0].points);
-  return <section className="victory">
-    <h2>{tr(winners.length===1?'Team champions':'Team tie')}</h2>
-    <div className="champions">{winners.flatMap(t=>t.ids).map(id=>
-      <Portrait key={id} name={state.players.find(p=>p.id===id)!.name} size="min(13vw,21vh)"/>)}</div>
-    <strong className="font-display gold-shimmer">{winners.map(t=>t.name).join(' · ')}</strong>
-    <b>{sorted[0]?.points.toLocaleString(locale)} {tr('pts')}</b>
-    <div className="runners">{runners.map(t=>
-      <div key={t.name}><span>#{sorted.findIndex(other=>other.points===t.points)+1}</span> {t.name} · {t.points.toLocaleString(locale)}</div>)}</div>
-    {state.individualWinners.length>0 && <p>{tr(state.individualWinners.length===1?'Individual champion':'Individual champions')} · {state.individualWinners.map(p=>p.name).join(' & ')}</p>}
-  </section>;
-}
-
-function PodiumView({
-  state,
-  t,
-  send,
-}: {
-  state: ServerStateSnapshot;
-  t: (k: string, f?: string) => string;
-  send: (msg: ClientMessage) => void;
-}) {
-  const {tr,locale}=useLanguage();
-  const top3 = useMemo(() => state.players.slice(0, 3), [state.players]);
-  const [first, second, third] = top3;
-  const joint = state.players.filter(p=>p.rank===1);
-
-  return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-7 animate-pop-in">
-      <div className="text-center">
-        <div className="mb-1 text-xs font-extrabold uppercase tracking-[0.25em] text-[#f0c46c]">
-          {tr("Champion")}
-        </div>
-        <h2 className="font-display text-6xl font-extrabold gold-shimmer">
-          {joint.length>1 ? joint.map(p=>p.name).join(' & ') + tr(" tie") : first ? first.name+' '+tr('Wins') : t('podium.title', 'Champion')}
-        </h2>
-      </div>
-
-      {/* 3-Tier Olympic Podium */}
-      <div className="flex w-full max-w-3xl items-end justify-center gap-5 pt-4">
-        {/* 2nd Place */}
-        {second && (
-          <div className="flex w-1/3 flex-col items-center">
-            <Portrait name={second.name} size="9vh"/><div className="text-2xl font-extrabold text-white">{second.name}</div>
-            <div className="mb-3 font-mono-num text-lg font-bold text-slate-300">
-              {second.score.toLocaleString(locale)} {tr("pts")}
-            </div>
-            <div className="flex h-[9vh] w-full flex-col items-center justify-center rounded-t-3xl border-t-4 border-slate-300 bg-gradient-to-b from-slate-300/25 to-slate-800/40">
-              <span className="font-display text-4xl font-black text-slate-200">{second.rank===1 ? tr("1st") : tr("2nd")}</span>
-            </div>
-          </div>
-        )}
-
-        {/* 1st Place */}
-        {first && (
-          <div className="flex w-1/3 flex-col items-center">
-            <Portrait name={first.name} size="9vh"/><div className="text-3xl font-black text-[#fff0c2]">{first.name}</div>
-            <div className="mb-3 font-mono-num text-xl font-black text-[#f0c46c]">
-              {first.score.toLocaleString(locale)} {tr("pts")}
-            </div>
-            <div className="gold-glow flex h-44 w-full flex-col items-center justify-center rounded-t-3xl border-t-4 border-[#f0c46c] bg-gradient-to-b from-[#f0c46c]/35 to-[#6e4e13]/40">
-              <span className="font-display text-5xl font-black text-[#fff0c2]">{tr("1st")}</span>
-            </div>
-          </div>
-        )}
-
-        {/* 3rd Place */}
-        {third && (
-          <div className="flex w-1/3 flex-col items-center">
-            <Portrait name={third.name} size="9vh"/><div className="text-2xl font-extrabold text-white">{third.name}</div>
-            <div className="mb-3 font-mono-num text-lg font-bold text-amber-300">
-              {third.score.toLocaleString(locale)} {tr("pts")}
-            </div>
-            <div className="flex h-[7vh] w-full flex-col items-center justify-center rounded-t-3xl border-t-4 border-amber-600 bg-gradient-to-b from-amber-600/25 to-amber-950/40">
-              <span className="font-display text-4xl font-black text-amber-300">{third.rank===1 ? tr("1st") : third.rank===2 ? tr("2nd") : tr("3rd")}</span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Data-Driven Championship Awards */}
-      {state.awards.length > 0 && (
-        <div className="w-full">
-          <div className="mb-3 text-center text-xs font-extrabold uppercase tracking-[0.25em] text-[#f0c46c]">
-            {t('podium.awards_title', 'Awards')}
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            {state.awards.map((aw) => (
-              <div
-                key={aw.id}
-                className="glass-panel flex flex-col items-center rounded-2xl p-4 text-center"
-              >
-                <div className="font-display text-lg font-extrabold text-[#f0c46c]">{aw.title}</div>
-                <div className="mb-2 text-xs text-white/55">{aw.subtitle}</div>
-                <div className="text-base font-bold text-white">{aw.playerName}</div>
-                <div className="mt-1 font-mono-num text-xs font-bold text-emerald-300">
-                  {aw.statValue}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <button
-        onClick={() => send({ type: 'host_restart_game' })}
-        className="gold-glow mt-2 flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#f5d27e] to-[#d99b38] px-8 py-3.5 text-lg font-extrabold text-[#06110e] transition hover:brightness-110"
-      >
-        <RotateCcw className="h-5 w-5" />
-        {t('controls.play_again', 'Play Again')}
-      </button>
-    </div>
-  );
-}
-
-function VoicePreview({enabled}:{enabled:boolean}){
-  const {tr}=useLanguage();
-  const [name,setName]=useState('Julie');
-  const [choice,setChoice]=useState<Mix>(soundEngine.mix);
-  const stop=useRef<(()=>void)|undefined>(undefined);
-  useEffect(()=>()=>stop.current?.(),[]);
-  function audition(mix:Mix){
-    stop.current?.();
-    soundEngine.unlock();
-    soundEngine.selectMix(mix);
-    setChoice(mix);
-    stop.current=soundEngine.announce(name);
-  }
-  return <div className="mb-5 flex flex-wrap items-center gap-2">
-    <label className="font-bold">{tr('Announcer')}
-      <select className="mx-2 rounded-lg bg-slate-900 p-2" value={name} onChange={e=>setName(e.target.value)}>
-        {cast.map(p=><option key={p.name}>{p.name}</option>)}
-      </select>
-    </label>
-    {([['original','Original'],['warm','Warm'],['velvet','Soft'],['hall','Concert hall']] as const).map(([key,label])=>
-      <button key={key} type="button" disabled={!enabled} aria-pressed={key===choice}
-        className="rounded-lg bg-white/10 px-3 py-2 font-bold aria-pressed:bg-amber-200 aria-pressed:text-slate-950 disabled:opacity-50"
-        onClick={()=>audition(key)}>{tr(label)}</button>)}
-    <small className="text-white/70">{tr(enabled?'Tap to hear and select':'Enable sound to preview')}</small>
-  </div>;
-}

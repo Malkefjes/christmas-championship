@@ -140,6 +140,25 @@ async function runSimulation() {
   // Start the Championship from the TV without a seventh player.
   send(tvWs, { type: 'host_start_game' });
 
+  async function finishMedals(){
+    let previous=4;
+    for(let attempt=0;attempt<150;attempt++){
+      await sleep(40);
+      const state=tv.latestState;
+      if(state?.phase==='podium')return state;
+      if(state?.phase!=='countdown')continue;
+      const rank=state.medalists?.[0]?.rank;
+      assert(rank && rank>1 && rank<=previous);
+      assert(state.medalists!.every(p=>p.rank===rank));
+      assert(state.players.every(p=>!p.rank && !p.score));
+      if(rank<previous){
+        previous=rank;
+        send(tvWs,{type:'host_next'});
+      }
+    }
+    throw Error('Missing medal reveal');
+  }
+
   for (let roundIdx = 0; roundIdx < 4; roundIdx++) {
     const intro = await waitForPhase(tv, 'round_intro');
     const roundType = intro.currentRoundType!;
@@ -158,7 +177,7 @@ async function runSimulation() {
       const qState = await waitForPhase(tv, 'question');
       const q = qState.currentQuestion!;
       assert.equal(q.type, roundType);
-      assert.equal(qState.totalQuestionsInRound, rehearsal ? 1 : [7,5,family?9:5,13][roundIdx]);
+      assert.equal(qState.totalQuestionsInRound, rehearsal ? 1 : [7,7,family?9:5,13][roundIdx]);
       if (q.type === 'song_blitz') {
         assert.equal(q.options.length,0);
         send(tvWs,{type:'host_skip_timer'});
@@ -294,12 +313,8 @@ async function runSimulation() {
         roundDone = true;
       }
       send(tvWs, { type: 'host_next' });
-      if(q.type==='guess_price' && qState.questionIndex===9){
-        const checkpoint=await waitForPhase(tv,'leaderboard');
-        assert(checkpoint.priceTeams.some(t=>t.points>0));
-        send(tvWs,{type:'host_next'});
-      }
-      if(q.type==='guess_price' && (rehearsal || qState.questionIndex>=10)){
+      if(q.type==='guess_price' && !roundDone) assert(!revState.standingsHidden);
+      if(q.type==='guess_price' && roundDone){
         assert(revState.standingsHidden && revState.players.every(p=>!p.score && !p.rank));
         assert(revState.priceTeams.every(t=>!t.points));
         assert(revState.revealData.results.every(r=>!r.totalScore));
@@ -312,9 +327,7 @@ async function runSimulation() {
 
     if (roundIdx === 3) break;
     if(roundIdx===2){
-      await waitForPhase(tv,'countdown');
-      send(tvWs,{type:'host_next'});
-      const individual=await waitForPhase(tv,'podium',8500);
+      const individual=await finishMedals();
       assert(individual.individualWinners.length && individual.individualWinners[0].score>0);
       console.log('Individual winners:',individual.individualWinners.map(p=>p.name));
       send(tvWs,{type:'host_next'});
@@ -328,9 +341,7 @@ async function runSimulation() {
     send(tvWs, { type: 'host_next' });
   }
 
-  await waitForPhase(tv, 'countdown');
-  send(tvWs,{type:'host_next'});
-  const podiumState = await waitForPhase(tv, 'podium', 8500);
+  const podiumState = await finishMedals();
   for(const team of podiumState.priceTeams) {
     const rank = 1+podiumState.priceTeams.filter(t=>t.points>team.points).length;
     assert(podiumState.players.filter(p=>team.ids.includes(p.id)).every(p=>p.rank===rank && p.score===team.points));

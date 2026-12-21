@@ -6,7 +6,7 @@ const offers:Record<string,number[]>={
   'number-7':[1050,1300,1500], 'number-8':[350,550,750], 'number-9':[135000,225000,185000],
   'number-10':[4499,3999,5200], 'number-11':[3750000,3100000,3400000],
   'number-12':[610000000,1100000000,550000000], 'number-13':[475000,620000,850000],
-  'number-3':[2999,2400,2200], 'number-4':[480000,550000,499990], 'number-2':[32000000,50000000,26000000]
+  'number-3':[2999,2400,2200], 'number-4':[480000,550000,499990], 'number-2':[32000000,50000000,28500000]
 };
 
 export function practiceAnswers(q:AnyQuestion,index:number,step:number){

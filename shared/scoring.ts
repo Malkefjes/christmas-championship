@@ -22,21 +22,16 @@ export function scoreHigherLower(
   return { base, bonus, total: base + bonus };
 }
 
-/**
- * Christmas Songs (4-choice audio round + optional written Artist bonus)
- * Base 450 pts + up to 250 speed bonus + hot streak bonus (max +150).
- */
-export function scoreSongBlitz(
-  correct: boolean,
-  elapsedMs: number,
-  durationMs: number,
-  streakAfter: number
-): { base: number; bonus: number; total: number } {
-  if (!correct) return { base: 0, bonus: 0, total: 0 };
-  const speedRatio = clamp(1 - elapsedMs / Math.max(durationMs, 1), 0, 1);
-  const base = Math.round(450 + speedRatio * 250);
-  const bonus = streakAfter >= 2 ? Math.min((streakAfter - 1) * 50, 150) : 0;
-  return { base, bonus, total: base + bonus };
+// The listening lead-in is excluded. Scale both bands with the answer window.
+export function scoreSongBlitz(correct:boolean, elapsedMs:number, durationMs:number) {
+  const base = correct ? 100 : 0;
+  const bonus = !correct ? 0 : elapsedMs <= durationMs/3 ? 20 : elapsedMs <= durationMs*2/3 ? 10 : 0;
+  return {base,bonus,total:base+bonus};
+}
+
+function accuracy(value:number, limits:number[]) {
+  const tier=limits.findIndex(limit=>value<=limit);
+  return tier<0 ? 0 : 100-tier*20;
 }
 
 function normalizeArtistText(input: string): string {
@@ -104,21 +99,10 @@ export function scoreGuessPrice(
   if (guess <= 0 || actual <= 0) {
     return { base: 0, bonus: 0, total: 0, percentError: 100 };
   }
-  const percentError = Math.abs((guess - actual) / actual) * 100;
-
-  const base = Math.round(1000 * Math.exp(-1.85 * percentError / 100));
-  let bonus = 0;
-  let badge: string | undefined;
-
-  if (percentError <= 2) {
-    bonus = 300;
-    badge = 'BULLSEYE';
-  } else if (percentError <= 8) {
-    bonus = 150;
-    badge = 'SHARP EYE';
-  }
-
-  return { base, bonus, total: base + bonus, percentError, badge };
+  const percentError = Math.abs(guess-actual)*100/actual;
+  const base = accuracy(percentError,[5,10,20,35,50]);
+  const badge = percentError===0 ? 'BULLSEYE' : percentError<=5 ? 'SHARP EYE' : undefined;
+  return {base,bonus:0,total:base,percentError,badge};
 }
 
 /**
@@ -143,9 +127,8 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
 export function scoreGeoGuessr(
   distanceKm: number
 ): { base: number; bonus: number; total: number; badge?: string } {
-  // Reward the right region, then the city, then the street. No threshold jumps.
-  const base = Math.round(450*Math.exp(-distanceKm/1200) + 350*Math.exp(-distanceKm/70));
-  const bonus = Math.round(200*Math.exp(-distanceKm/1.5));
+  const base = accuracy(distanceKm,[5,50,250,750,2000]);
+  const bonus = 0;
   const badge = distanceKm <= 1 ? 'PINPOINT' : distanceKm <= 20 ? 'LOCAL GUIDE' : undefined;
   return { base, bonus, total: base + bonus, badge };
 }

@@ -1,3 +1,4 @@
+import {DiscussionClock} from './DiscussionClock';
 import { useLayoutEffect } from 'react';
 import {useLanguage} from '../language';
 import {segment} from '../../shared/familyShow';
@@ -150,6 +151,7 @@ export function PlayerController({
         </div>}
 
         <div className="flex items-center gap-2">
+          {team && <DiscussionClock state={state}/>}
           {(state.phase === 'question' || state.phase === 'betting') &&
             !listening && (state.timerEndsAt || state.pausedRemainingMs !== null) && (
             <div
@@ -271,7 +273,7 @@ export function PlayerController({
 
         {state.phase === 'podium' && (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center animate-pop-in">
-            {team && <strong className="text-xl">{team.name}</strong>}
+            <strong className="text-xl">{team?.name??tr('Individual championship')}</strong>
             <h2 className="font-display text-4xl font-extrabold gold-shimmer">
               {me.rank === 1 ? tr(team ? "Team victory" : "Champion") : tr('Finished #')+me.rank}
             </h2>
@@ -921,7 +923,7 @@ function Receipt({result:r,reveal,team}:{result:PlayerRevealResult;reveal:Reveal
     [price?'Price accuracy':geo?'Distance score':r.correct===false?'Incorrect answer':'Correct answer',r.pointsEarned]
   ];
   if(song && r.correct) rows.push(['Speed bonus',extra]);
-  else if(extra) rows.push([price?(extra===(r.teamBid?.split?150:300)?'Within 2%':'Within 8%'):geo?'Precision bonus':'Bonus',extra]);
+  else if(extra) rows.push([geo?'Precision bonus':'Bonus',extra]);
   if(closest) rows.push([geo?'Closest map pin drop':'Closest estimate',closest]);
   return <section className="my-auto flex flex-col items-center gap-3 text-center animate-pop-in">
     <Portrait name={r.name} size="min(32vw,17vh)"/>

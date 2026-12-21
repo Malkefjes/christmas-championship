@@ -27,28 +27,10 @@ const partials:Record<Voice,number[][]>={
 
 // All presets use the original recordings at their natural speed. The level
 // trim comes after compression so its automatic gain can't undo the blend.
-export const mixes={
-  original:{body:3.2,mid:-2.6,shelf:-3.5,cut:0,trim:1,ring:1,room:1.56,delay:.036},
-  warm:{body:2,mid:-3.5,shelf:-5,cut:9000,trim:.66,ring:.60,room:.78,delay:.026},
-  velvet:{body:1.4,mid:-4.6,shelf:-7,cut:6800,trim:.52,ring:.39,room:1.04,delay:.018},
-  hall:{body:.6,mid:-3,shelf:-5.5,cut:7400,trim:.42,ring:.46,room:1.72,delay:.054},
-};
-export type Mix=keyof typeof mixes;
-const mixKey='christmas.announcer.v1';
-function preferredMix():Mix{
-  try{
-    const key=localStorage.getItem(mixKey);
-    if(key && Object.hasOwn(mixes,key))return key as Mix;
-  }catch{ /* Private browsing can disable storage. */ }
-  return 'velvet';
-}
+// Varm · keep the recordings at their original speed and soften the embedded bell.
+const mix={body:2,mid:-3.5,shelf:-5,cut:9000,trim:.66,ring:.60,room:.78,delay:.026};
 
 class SoundEngine {
-  mix:Mix=preferredMix();
-  selectMix(mix:Mix){
-    this.mix=mix;
-    try{localStorage.setItem(mixKey,mix)}catch{ /* Keep the selection in this tab. */ }
-  }
   private ctx?:AudioContext;
   private master?:GainNode;
   private room?:ConvolverNode;
@@ -73,7 +55,6 @@ class SoundEngine {
     const ctx=this.ctx;
     if(!ctx || !this.enabled)return;
     let stopped=false;
-    const mix=mixes[this.mix];
     const voice=ctx.createBufferSource();
     const level=ctx.createGain();
     // Give the call chest resonance without changing its pitch or pace.

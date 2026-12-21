@@ -10,11 +10,10 @@ type Props={
   send:(msg:ClientMessage)=>void;
   audioUnlocked:boolean;
   blocked:boolean;
-  onPresenting:(active:boolean)=>void;
   connected:boolean;
 };
 
-function Contestant({name}:{name:string}){
+export function Contestant({name}:{name:string}){
   const slot=cast.findIndex(p=>p.name.toLowerCase()===name.toLowerCase());
   if(slot<0)return null;
   if(slot===2)return <span aria-hidden="true" className="stage-figure" style={{background:'url(/julie-stage.png) center / contain no-repeat'}}/>;
@@ -24,7 +23,7 @@ function Contestant({name}:{name:string}){
   }}/>;
 }
 
-export function Opening({state,send,audioUnlocked,blocked,connected,onPresenting}:Props){
+export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   const {tr}=useLanguage();
   const players=state.players.filter(p=>p.connected);
   // Hold the same running order when a phone replaces a stand-in.
@@ -34,10 +33,6 @@ export function Opening({state,send,audioUnlocked,blocked,connected,onPresenting
   const [index,setIndex]=useState(-1);
   const [held,setHeld]=useState(false);
   const finished=index===cast.length;
-  useEffect(()=>{
-    onPresenting(started && !finished);
-    return ()=>onPresenting(false);
-  },[started,finished,onPresenting]);
   const lineup=order.map(name=>state.players.find(p=>p.name===name));
   const player=lineup[index];
   const waiting=state.config.soundEnabled && !audioUnlocked;

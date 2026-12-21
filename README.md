@@ -26,16 +26,19 @@ For the current Windows hotel setup, use [START_HOTEL.bat and the Norwegian chec
 
 ---
 
-## The 6-Round Lineup (Toggle Any Combo in Lobby)
+## Scoring the two championships
 
-| Round | Mechanic | Game-Theory Twist |
-|---|---|---|
-| **Higher or Lower Blitz** | Rapid left/right phone battle | Speed bonus + hot streak multipliers |
-| **Guess the Price** | Real estate & wild luxury keypad | Logarithmic error curve + visual price scale |
-| **Living Room GeoGuessr** | Pinch-zoom Leaflet map pin drop | Haversine distance curve + live TV pin map |
-| **Call Out the Room** | Vote on each other on the couch | Schelling-point majority consensus scoring |
-| **Timeline Slider** | Year dial (1970–2025) | Cross-generational equalizer + exact year bonus |
-| **Bet on the Room (Finale)** | *Wits & Wagers* betting table | Dynamic `2:1`–`5:1` odds, `Lower Than All`, + Finale risk wager |
+| Individual event | Scoring |
+|---|---|
+| 7 songs | 100 for the correct singer. Add 20 within four seconds or 10 within eight seconds at normal speed. The listening intro is free. |
+| 7 landmarks | 100, 80, 60, 40 or 20 within 5, 50, 250, 750 or 2,000 km respectively. Add 20 for closest. |
+| 4 Brian photos and 5 family photos | 100 per correct answer. |
+
+The complete family show has 2,580 individual points available. The host advances the medal ceremony with Space. The three pairs then start from zero.
+
+All 13 prices form one team event. A bid within 5%, 10%, 20%, 35% or 50% earns 100, 80, 60, 40 or 20 respectively. Larger misses earn zero accuracy points. Add 20 for closest. Matching bids keep the full score. Different bids earn half the nearer bid's score including its bonus. Each pair receives one shared score. The two-minute clock allows overtime until the host closes bidding.
+
+Closest bonuses require two competing entries and include ties. Equal final scores share the same place. A gap equal to all remaining points can still be tied. Larger gaps cannot be closed.
 
 ## Adding Family Photos, Inside Jokes, or Translations Later
 

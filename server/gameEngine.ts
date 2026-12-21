@@ -44,7 +44,7 @@ const QUESTION_LEAD_IN_MS = 1_800;
 
 const BASE_TIMERS_MS: Record<RoundType | 'betting', number> = {
   higher_lower: 12_000,
-  song_blitz: 10_000,
+  song_blitz: 12_000,
   guess_price: 0,
   geoguessr: 40_000,
   callout: 22_000,
@@ -104,6 +104,11 @@ export class GameEngine {
   private pendingPhones: Set<string> | null = null;
   private graceMs = 0;
   private displayOffsets = new Map<string, number>();
+  // Advisory only. Never close a bid or reject a submission on this clock.
+  private discussionBudget = 120_000;
+  private discussionLeft() {
+    return this.paused ? this.discussionBudget : Math.max(0,this.discussionBudget-(Date.now()-this.questionStartedAt));
+  }
   private questionStartedAt = 0;
   private timerEndsAt: number | null = null;
   private timerDurationMs = 0;
@@ -113,6 +118,7 @@ export class GameEngine {
   private earlyEndHandle: ReturnType<typeof setTimeout> | null = null;
 
   private priceDrafts = new Map<string,NonNullable<ServerStateSnapshot['priceDraft']>>();
+  private medalRank=4;
   private individualWinners: PublicPlayer[] = [];
 
   private priceTeams() {
@@ -156,8 +162,8 @@ export class GameEngine {
         answersClosed:this.answersClosed, phase:this.phase, config:this.config, telemetry:this.telemetry, roundQueues:this.roundQueues,
         roundIndex:this.roundIndex, questionIndex:this.questionIndex, currentQuestionRaw:this.currentQuestionRaw,
         step:this.step, stepId:this.stepId, doubled:this.doubled, graceMs:this.graceMs,
-        timerDurationMs:this.timerDurationMs, questionStartedAt:this.questionStartedAt,
-        priceDrafts:this.priceDrafts, individualWinners:this.individualWinners,
+        discussionBudget:this.discussionLeft(), timerDurationMs:this.timerDurationMs, questionStartedAt:this.questionStartedAt,
+        priceDrafts:this.priceDrafts, medalRank:this.medalRank, individualWinners:this.individualWinners,
         submissions:this.submissions, betSubmissions:this.betSubmissions, betBoard:this.betBoard,
         revealData:this.revealData, awards:this.awards, displayOffsets:this.displayOffsets,
       }
@@ -186,7 +192,7 @@ export class GameEngine {
     if (!this.paused && (this.phase === 'question' || this.phase === 'betting')) this.togglePause();
   }
 
-  get clockRunning() { return this.timerEndsAt !== null; }
+  get clockRunning() { return this.timerEndsAt !== null || (this.phase==='question' && this.currentQuestionRaw?.type==='guess_price' && !this.paused && this.discussionLeft()>0); }
 
   private onStateChange: (draftTeam?: string[]) => void;
 
@@ -484,6 +490,7 @@ export class GameEngine {
     if (this.phase === 'lobby' || this.phase === 'podium') return;
 
     if (!this.paused) {
+      if(this.currentQuestionRaw?.type==='guess_price') this.discussionBudget=this.discussionLeft();
       this.paused = true;
       if (this.pendingPhones && this.activeTimerHandle) clearTimeout(this.activeTimerHandle);
       this.cancelPractice();
@@ -501,6 +508,7 @@ export class GameEngine {
     }
 
     // Resume from pause
+    if(this.currentQuestionRaw?.type==='guess_price') this.questionStartedAt=Date.now();
     this.paused = false;
     if (this.pendingPhones) return this.waitForPhones();
     const resumeMs = this.pausedRemainingMs;
@@ -529,7 +537,7 @@ export class GameEngine {
       this.pausedRemainingMs = null;
     }
     if (this.phase === 'suspense') return this.evaluateAndReveal();
-    if (this.phase === 'countdown') return this.enterPodium();
+    if (this.phase === 'countdown') return this.nextMedal();
     if (this.phase === 'lobby') {
       this.startGame();
       return;
@@ -554,20 +562,13 @@ export class GameEngine {
       const queue = roundType ? this.roundQueues.get(roundType) ?? [] : [];
       if (this.questionIndex + 1 < queue.length) {
         this.questionIndex += 1;
-        if (roundType==='guess_price' && this.questionIndex===queue.length-3) {
-          this.submissions.clear();
-          return this.enterLeaderboard();
-        }
         if(roundType==='memory' && this.config.roadTrip && !this.config.rehearsal && this.questionIndex===roadTrip.length)
           return this.enterRoundIntro();
         this.startQuestion();
       } else {
         if (this.isFinaleQuestion() || this.config.enabledRounds[this.roundIndex+1]==='guess_price') {
-          if (this.players.size < 2) return this.enterPodium();
-          this.clearTimers();
-          this.phase = 'countdown';
-          this.emitSound('reveal_drama');
-          this.broadcast();
+          this.medalRank=4;
+          this.nextMedal();
         }
         else this.enterLeaderboard();
       }
@@ -585,7 +586,6 @@ export class GameEngine {
       return this.enterRoundIntro();
     }
     if (this.phase === 'leaderboard') {
-      if (this.getCurrentRoundType()==='guess_price' && this.questionIndex>0) return this.startQuestion();
       if (this.roundIndex + 1 < this.config.enabledRounds.length) {
         this.roundIndex += 1;
         this.questionIndex = 0;
@@ -816,6 +816,7 @@ export class GameEngine {
       this.stepId++;
       this.graceMs = 0;
       this.displayOffsets.clear();
+      this.discussionBudget=120_000;
       this.timerDurationMs=0;
       this.timerEndsAt=null;
       this.questionStartedAt=now;
@@ -1030,7 +1031,7 @@ export class GameEngine {
       const guess = q.type === 'memory' ? q.options[sub?.optionIndex ?? -1] : sub?.answer;
       const correct = q.type === 'memory' ? sub?.optionIndex === q.correctIndex :
         !!guess && matchMystery(guess, q.answers);
-      const pointsEarned = correct ? (q.type === 'memory' ? (q.rapid ? 250 : 800) : 2000 - step * 500) : 0;
+      const pointsEarned = correct ? (q.type === 'memory' ? 100 : 2000 - step * 500) : 0;
       p.score += pointsEarned;
       return { playerId:p.id, name:p.name, color:p.color, avatar:p.avatar, correct, pointsEarned,
         bonusPoints:0, totalScore:p.score, detailText: guess ? (q.type === 'memory' ? guess : guess + this.tr(' · Clue ') + (step+1)) : this.tr('No answer') };
@@ -1123,9 +1124,7 @@ export class GameEngine {
         if (tel) tel.songBlitzHits++;
         if (!fastestWinner || elapsed < fastestWinner.ms) fastestWinner = {name:p.name,ms:elapsed};
       }
-      // One-second bands at the default pace keep tiny timing differences insignificant.
-      const pointsEarned = correct ? 300 : 0;
-      const bonusPoints = correct ? 5 * Math.round(10 * Math.max(0, 1 - elapsed / this.timerDurationMs)) : 0;
+      const {base:pointsEarned,bonus:bonusPoints}=scoreSongBlitz(correct,elapsed,this.timerDurationMs);
       p.score += pointsEarned + bonusPoints;
       results.push({
         playerId:p.id, name:p.name, avatar:p.avatar, color:p.color,
@@ -1227,7 +1226,7 @@ export class GameEngine {
       const price=best.priceGuess!;
       const split=rows.some(r=>r.priceGuess!==price);
       const divisor=split?2:1;
-      const closest=guessedCount>=2 && distance(best)===closestDistance ? 150/divisor : 0;
+      const closest=guessedCount>=2 && distance(best)===closestDistance ? 20/divisor : 0;
       const base=Math.round(best.pointsEarned/divisor);
       const bonus=best.bonusPoints/divisor+closest;
       for(const r of rows){
@@ -1326,7 +1325,7 @@ export class GameEngine {
     if (best && pinCount >= 2) {
       for (const row of results.filter(r=>r.distanceKm === best!.km)) {
         const pl = this.players.get(row.playerId)!;
-        const bonus = 100;
+        const bonus = 20;
         row.closestBonus = bonus;
         row.bonusPoints += bonus;
         pl.score += bonus;
@@ -1633,6 +1632,17 @@ export class GameEngine {
     this.betBoard = null;
     this.revealData = null;
     this.emitSound('leaderboard');
+    this.broadcast();
+  }
+
+  private nextMedal() {
+    // Competition ranks skip places after ties. Never invent a tie-break by join order.
+    const ranks=this.getRankedPlayers().map(p=>p.rank);
+    this.medalRank=Math.max(1,...ranks.filter(rank=>rank<this.medalRank));
+    if(this.medalRank===1)return this.enterPodium();
+    this.clearTimers();
+    this.phase='countdown';
+    this.emitSound('reveal_drama');
     this.broadcast();
   }
 
@@ -1943,16 +1953,16 @@ export class GameEngine {
       : null;
 
     const price = roundType==='guess_price';
-    const sealedBids = price && this.questionIndex>=queue.length-3 &&
-      ['question','suspense','reveal','countdown'].includes(this.phase);
+    const sealedBids = price && this.questionIndex===queue.length-1 && ['reveal','countdown'].includes(this.phase);
     const lastSolo = this.config.enabledRounds[this.roundIndex+1]==='guess_price'
       && this.questionIndex===queue.length-1 && this.phase==='reveal';
-    const standingsHidden = sealedBids || lastSolo ||
-      (roundType==='mystery' && this.phase!=='podium' && this.phase!=='countdown');
+    const standingsHidden = this.phase==='countdown' || sealedBids || lastSolo ||
+      (roundType==='mystery' && this.phase!=='podium');
     const players = this.getRankedPlayers();
     const teams = price && this.phase!=='lobby' ? this.priceTeams() : [];
     const partnerId=viewerId && this.phase==='question' ? teams.find(t=>t.ids.includes(viewerId))?.ids.find(id=>id!==viewerId) : undefined;
     return {
+      medalists: !viewerId && this.phase==='countdown' ? players.filter(p=>p.rank===this.medalRank) : undefined,
       individualWinners:this.individualWinners,
       standingsHidden,
       priceTeams:standingsHidden ? teams.map(t=>({...t,points:0})) : teams,
@@ -1989,6 +1999,7 @@ export class GameEngine {
       stepId: this.stepId,
       answersClosed:this.phase==='question' && this.answersClosed,
       preparing: this.pendingPhones !== null,
+      discussionMs: price && this.phase==='question' && !this.answersClosed ? this.discussionLeft() : undefined,
       timerEndsAt: this.timerEndsAt,
       timerDurationMs: this.timerDurationMs,
       paused: this.paused,
