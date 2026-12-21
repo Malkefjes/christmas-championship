@@ -276,7 +276,17 @@ input[type='range'].gold-slider::-webkit-slider-thumb {
   background:radial-gradient(ellipse,#fff7d7,#ffdf9244 55%,#0a142844 76%)}
 .vacant-stage {--accent:#79b7e8;left:14%;bottom:9%;opacity:.8}
 .stage-portrait {position:absolute;top:2%;height:83%;aspect-ratio:1;filter:drop-shadow(0 1.5vh 1.2vh #02071f99)}
-.entrant[data-active=true] .stage-portrait {animation:entrance-push 4.6s ease-out both}
+.entrant[data-active=true] .stage-portrait {animation:entrance-push 5.2s ease-out both}
+@media(prefers-reduced-motion:no-preference){
+  .entrances[data-announcing=true] .entrant[data-active=true] .stage-portrait {
+    animation:entrance-push 5.2s ease-out both, portrait-reveal .85s ease-out backwards
+  }
+  .entrances[data-announcing=true] .entrant[data-active=true] strong {
+    animation:name-reveal .52s .85s cubic-bezier(.18,.85,.3,1) both
+  }
+}
+@keyframes portrait-reveal {from{opacity:0;filter:brightness(.25)}}
+@keyframes name-reveal {from{opacity:0;transform:translateY(.35em)}to{opacity:1;transform:none}}
 @keyframes entrance-push{from{transform:scale(.91)}to{transform:scale(1.035)}}
 .entrant strong {position:absolute;bottom:3%;font:900 min(10cqw,6.5vh)/1.1 var(--font-display);
   letter-spacing:-.025em;color:#fff0ca;text-shadow:0 2px 1px #28182a,0 4px 15px #010416,0 0 28px #010416}

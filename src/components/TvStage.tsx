@@ -852,12 +852,16 @@ function CastSpotlight({state,send,audioUnlocked}:{audioUnlocked:boolean;state:S
   useEffect(()=>{
     // A later arrival must never restart the clip already in progress.
     if(!entrance || (clip && soundOn && !audioUnlocked))return;
-    const stop=soundOn && clip?soundEngine.announce(clip):undefined;
+    // Let the portrait settle, call the name, then hold for the room's reaction.
+    let stop:(()=>void)|undefined;
+    const call=setTimeout(()=>{
+      if(soundOn && clip)stop=soundEngine.announce(clip);
+    },800);
     const timer=setTimeout(()=>{
       setActive(entrance.id);
       setQueue(old=>old.filter(item=>item!==entrance));
-    },1950);
-    return ()=>{clearTimeout(timer);stop?.()};
+    },5200);
+    return ()=>{clearTimeout(call);clearTimeout(timer);stop?.()};
   },[entrance,clip,audioUnlocked,soundOn]);
 
   return <div className="lineup">
