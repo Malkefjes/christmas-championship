@@ -123,10 +123,9 @@ export function PlayerController({
               {cast.map(person=>{
                 const taken=state.players.some(p=>p.connected && !(p.simulated && state.phase==="lobby") && p.name.toLowerCase()===person.name.toLowerCase());
                 return <button key={person.name} disabled={taken || !connected}
-                  className="glass-panel flex flex-col items-center gap-1 rounded-3xl py-3 text-lg font-bold active:scale-95 disabled:opacity-40"
+                  className="glass-panel flex items-center justify-center rounded-2xl py-6 text-xl font-bold active:scale-95 disabled:opacity-40"
                   style={{borderBottomColor:person.color}}
                   onClick={()=>joinAsPlayer(person.name,person.name,person.color)}>
-                  <Portrait name={person.name} size="min(13svh,29vw,130px)"/>
                   {person.name}{taken?tr(" · In"):''}
                 </button>
               })}
@@ -197,8 +196,8 @@ export function PlayerController({
         {tr("Reconnecting…")}
       </div>}
       {/* Compact Top Player Bar */}
-      <header className="flex items-center justify-between border-b border-[#f0c46c]/20 bg-[#05100d]/90 px-4 py-3 backdrop-blur">
-        <div className="min-w-0">
+      <header className={state.phase==='lobby'?'absolute right-4 top-4 z-10':'flex items-center justify-between border-b border-[#f0c46c]/20 bg-[#05100d]/90 px-4 py-3 backdrop-blur'}>
+        {state.phase!=='lobby' && <div className="min-w-0">
           <div className="flex items-center gap-2 truncate text-base font-extrabold text-white">
             <Portrait name={me.name} size="2.6em"/><span className="truncate">{me.name}</span>
             {isHost && (
@@ -210,7 +209,7 @@ export function PlayerController({
           <div className="font-mono-num text-xs font-bold text-[#f0c46c]">
             {team && state.phase==='round_intro' ? tr('Everyone starts at zero') : secret ? tr("Final standings sealed") : '#' + me.rank + ' · ' + me.score.toLocaleString(locale) + tr(" pts")}
           </div>
-        </div>
+        </div>}
 
         <div className="flex items-center gap-2">
           {(state.phase === 'question' || state.phase === 'betting') &&
@@ -258,8 +257,7 @@ export function PlayerController({
         )}
         {state.phase === 'lobby' && (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-            <Portrait name={me.name} size="min(68vw,40vh)"/>
-            <h2 className="font-display text-3xl font-extrabold text-white">{me.name}</h2>
+            <h2 className="font-display text-5xl font-extrabold text-amber-100">{me.name}</h2>
             <p className="text-sm text-white/50">{tr("Look up at the TV")}</p>
           </div>
         )}

@@ -3,7 +3,7 @@
 1. Koble PC-en til strøm og TV-en med HDMI. Logg inn på hotellets nett i nettleseren først. Ha en mobil med internettdeling som reserve.
 2. Dobbeltklikk på **START_HOTEL.bat** i prosjektmappen. La vinduet stå åpent. TV-siden åpnes på [denne PC-en](http://127.0.0.1:3017/).
 3. Bildene i **private-family** lastes automatisk. Trykk **S** og sjekk at Brian har fire bilder, Familiearkivet fem og julehilsenen to. Trykk **Esc**. Bruk **F11** for fullskjerm.
-4. Skann kveldens QR-kode med en mobil på mobildata. Velg en spiller og se at bildet lyser opp på TV-en. Alle kan bruke hvert sitt nett. Vent på **6 / 6** før du starter.
+4. Klikk på bakgrunnen på TV-en for å aktivere lyd. La alle skanne QR-koden og velge navn. De kan bruke hvert sitt nett. Når sjette lys tennes, åpnes sceneteppet. Hvis lyden ikke er aktivert, trykk **Start showet**. Under presentasjonen gir **P** pause, **mellomrom** neste deltaker, **Esc** gruppebildet og **R** ny presentasjon. Start mesterskapet fra gruppebildet når alle er klare.
 5. Bruk **mellomrom** for å gå videre og **P** for pause. I lagkampen venter du til alle seks har låst hvert sitt bud. Lagkamerater ser hverandres bud og kan sende korte beskjeder. Like bud gir full uttelling. Med ulike bud teller halvparten av poengene for det nærmeste budet, inkludert bonuser. Styr fra PC-en.
 6. Etter julehilsenen går du tilbake til lobbyen for å slette lagringen. Avslutt med **Ctrl+C** i servervinduet. Da slutter lenken å virke. En ny oppstart gir ny QR-kode.
 

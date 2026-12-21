@@ -1,3 +1,4 @@
+import {Opening} from './Opening';
 import {useLanguage} from '../language';
 import {pricePairs, segment, travelKeys, archiveKeys} from '../../shared/familyShow';
 import { cast, Portrait } from './Cast';
@@ -413,15 +414,13 @@ export function TvStage({ state, connected, send }: TvStageProps) {
         send({ type: 'host_toggle_pause' });
         return;
       }
+      if(state.phase==='lobby')return;
       if (e.code === 'Space' || e.code === 'ArrowRight') {
         if (e.repeat) return;
         e.preventDefault();
         if (state.paused) {
           if (missingPhoto) return;
           send({ type: 'host_toggle_pause' });
-        } else if (state.phase === 'lobby') {
-          soundEngine.unlock();
-          send({ type: 'host_start_game' });
         } else {
           send({ type: 'host_next' });
         }
@@ -466,7 +465,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
           {state.saveFailed && <span role="alert" className="text-rose-300">{tr("Unable to save game")}</span>}
           {state.config.rehearsal && <span className="rounded-full bg-amber-200 px-3 py-1 text-sm font-bold text-emerald-950">{tr("Rehearsal")}</span>}
           {!connected && (
-            <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-bold text-rose-300">
+            <span role="alert" className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-bold text-rose-300">
               {tr("Reconnecting…")}
             </span>
           )}
@@ -563,10 +562,8 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       <FamilyPhotos.Provider value={photos}>
       <main key={state.phase} className="relative z-10 flex flex-1 flex-col justify-center px-8 py-6">
         {state.phase === 'lobby' && (
-          <div className="opening">
-            <div className="masthead"><span>{tr("The Christmas")}</span><strong>{tr("Championship")}</strong></div>
-            <LobbyView state={state} send={send} audioUnlocked={audioUnlocked} />
-          </div>
+          <Opening state={state} send={send} audioUnlocked={audioUnlocked}
+            connected={connected} blocked={browse||showSettings||closing}/>
         )}
 
         {state.phase === 'round_intro' && state.currentRoundType && (
@@ -663,11 +660,11 @@ export function TvStage({ state, connected, send }: TvStageProps) {
           </div>
           {atStart && !state.hostPractice && <div className="mb-5 flex items-center gap-3">
             {state.players.length<cast.length && <button className="rounded-xl bg-amber-200 px-4 py-3 font-bold text-slate-950"
-              onClick={()=>send({type:'tv_fill',enabled:true})}>Fyll ledige plasser</button>}
+              onClick={()=>{send({type:'tv_fill',enabled:true});setBrowse(false)}}>Fyll ledige plasser</button>}
             {simulatedCount>0 && <button className="rounded-xl bg-white/10 px-4 py-3 font-bold" onClick={()=>send({type:'tv_fill',enabled:false})}>Fjern øvingsspillere ({simulatedCount})</button>}
             <span>{state.players.filter(p=>p.connected).length} / 6</span>
           </div>}
-          {atStart && state.players.filter(p=>!p.connected).map(p=><button key={p.id} className="mb-4 mr-3" onClick={()=>send({type:'host_kick_player',playerId:p.id})}>Fjern {p.name} (frakoblet)</button>)}
+          {atStart && !state.hostPractice && state.players.map(p=><button key={p.id} className="mb-4 mr-3" onClick={()=>send({type:'host_kick_player',playerId:p.id})}>Fjern {p.name}{p.connected?'':' (frakoblet)'}</button>)}
           <p className="mb-5 text-amber-100">Velg en runde eller et spørsmål. Spillerne blir med videre, og poengene nullstilles.</p>
           {state.config.enabledRounds.flatMap(round=>{
             const count=state.showLengths[round]??0;
@@ -824,107 +821,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
           </div>
         </footer>
       )}
-    </div>
-  );
-}
-
-/* =========================== LOBBY =========================== */
-
-function CastSpotlight({state,send,audioUnlocked}:{audioUnlocked:boolean;state:ServerStateSnapshot;send:(msg:ClientMessage)=>void}){
-  const {tr}=useLanguage();
-  const [active,setActive]=useState('');
-  const roster=state.players.filter(p=>p.connected);
-  const seats=roster.map(p=>p.id).join('|');
-  const seen=useRef(new Set(roster.map(p=>p.id)));
-  const [queue,setQueue]=useState<{id:string}[]>([]);
-  useEffect(()=>{for(const c of cast)void soundEngine.preloadEntrance(c.name)},[]);
-  useEffect(()=>{
-    const ids=seats.split('|').filter(Boolean);
-    const joined=ids.filter(id=>!seen.current.has(id)).map(id=>({id}));
-    for(const {id} of joined)seen.current.add(id);
-    setQueue(old=>[...old.filter(item=>ids.includes(item.id)),...joined]);
-  },[seats]);
-  const entrance=queue.find(item=>roster.some(p=>p.id===item.id));
-  const featured=entrance?.id??roster.find(p=>p.id===active)?.id??roster[0]?.id;
-  const name=roster.find(p=>p.id===entrance?.id)?.name;
-  const clip=cast.find(c=>c.name.toLowerCase()===name?.toLowerCase())?.name;
-  const soundOn=state.config.soundEnabled;
-  useEffect(()=>{
-    // A later arrival must never restart the clip already in progress.
-    if(!entrance || (clip && soundOn && !audioUnlocked))return;
-    // Let the portrait settle, call the name, then hold for the room's reaction.
-    let stop:(()=>void)|undefined;
-    const call=setTimeout(()=>{
-      if(soundOn && clip)stop=soundEngine.announce(clip);
-    },800);
-    const timer=setTimeout(()=>{
-      setActive(entrance.id);
-      setQueue(old=>old.filter(item=>item!==entrance));
-    },5200);
-    return ()=>{clearTimeout(call);clearTimeout(timer);stop?.()};
-  },[entrance,clip,audioUnlocked,soundOn]);
-
-  return <div className="lineup">
-    <div className="entrances" data-announcing={!!entrance}>
-      <div className="lineup-count">{state.players.filter(p=>p.connected).length} / {cast.length}</div>
-      <div className="stage-light left-beam"/><div className="stage-light right-beam"/>
-      {!roster.length && <div className="stage-floor vacant-stage"/>}
-      {roster.map(person=><div key={person.id} className="entrant" data-active={featured===person.id}
-        aria-hidden={featured!==person.id} style={{'--accent':person.color} as React.CSSProperties}>
-        <div className="stage-halo"/>
-        <div className="stage-floor"/>
-        <div className="stage-portrait"><Portrait name={person.name} size="100%"/></div>
-        <strong>{person.name}</strong>
-      </div>)}
-    </div>
-    <div className="seat-list">
-      {roster.map(player=><span key={player.id} data-ready="true" data-active={featured===player.id}>
-        <button title={'Presenter '+player.name} onClick={()=>setQueue(old=>[...old,{id:player.id}])} aria-pressed={featured===player.id}>{player.name}</button>
-        <button className="remove-seat" title={tr("Remove ")+player.name} onClick={()=>send({type:'host_kick_player',playerId:player.id})}><X size={14}/></button>
-      </span>)}
-    </div>
-  </div>
-}
-
-function LobbyView({
-  audioUnlocked,
-  state,
-  send,
-}: {
-  audioUnlocked:boolean;
-  state: ServerStateSnapshot;
-  send: (msg: ClientMessage) => void;
-}) {
-  const {tr}=useLanguage();
-
-  return (
-    <div className="lobby-grid mx-auto grid w-full grid-cols-12 items-center gap-8 animate-pop-in">
-      {/* Left: Pure QR Join Card */}
-      <div className="join-card glass-panel gold-glow col-span-5 flex flex-col items-center rounded-[2rem] p-9 text-center">
-        {state.hostPractice ? <a className="font-display text-3xl font-extrabold text-amber-200 underline underline-offset-8" href="/">{tr('Open live lobby')}</a> :
-        !state.qrDataUrl ? <h2 className="font-display text-3xl font-extrabold">{tr('Connecting phones…')}</h2> :
-        <><h2 className="font-display text-3xl font-extrabold text-white">{tr("Scan to Join")}</h2>
-
-        <div className="my-6 rounded-3xl border-4 border-[#f0c46c]/70 bg-[#f7f4ec] p-4 shadow-2xl">
-          <a href={state.isCloudHosted ? state.joinUrl : "/play"} target="_blank" rel="noreferrer" className="block">
-            <img src={state.qrDataUrl} alt={tr("Join QR Code")} className="h-64 w-64" />
-          </a>
-        </div></>}
-      </div>
-
-      <div className="roster col-span-7 flex flex-col justify-between">
-        <CastSpotlight state={state} send={send} audioUnlocked={audioUnlocked}/>
-        <button
-          onClick={() => {
-            soundEngine.unlock();
-            send({ type: 'host_start_game' });
-          }}
-          className="gold-glow flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-[#f5d27e] via-[#e6b14c] to-[#d6952e] py-4.5 text-xl font-extrabold text-[#06110e] transition hover:brightness-110 active:scale-[0.99]"
-        >
-          {state.config.rehearsal ? tr("START REHEARSAL") : tr("START CHAMPIONSHIP")}
-        </button>
-
-      </div>
     </div>
   );
 }
