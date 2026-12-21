@@ -1,3 +1,4 @@
+import {archiveKeys,travelKeys} from '../shared/familyShow.js';
 import {Recovery} from './recovery.js';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -182,6 +183,26 @@ export async function startServer(port = PORT, hotelKey?:string): Promise<{
 
     res.setHeader('Content-Length', String(total));
     res.send(result.buffer);
+  });
+
+  // Only the hotel TV listener has this route. The tunnel uses a separate app.
+  if (hotelKey) app.get('/api/tv-family',async (req,res)=>{
+    if(req.socket.remoteAddress!=='127.0.0.1' ||
+       !['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host??'') ||
+       req.get('X-TV-Local')!=='1' ||
+       (req.get('Sec-Fetch-Site') && req.get('Sec-Fetch-Site')!=='same-origin'))
+      return res.sendStatus(403);
+    res.set({'Cache-Control':'no-store','Cross-Origin-Resource-Policy':'same-origin'});
+    const photos:Record<string,string>={};
+    const keys=['christmas','bestefar','homecoming',...archiveKeys,...travelKeys];
+    await Promise.all(keys.map(async key=>{
+      const file=path.resolve('private-family',key[0].toUpperCase()+key.slice(1)+'.jpg');
+      try{
+        if(!(await fs.promises.lstat(file)).isFile()) return;
+        photos[key]='data:image/jpeg;base64,'+await fs.promises.readFile(file,'base64');
+      }catch{ /* Optional photos can also be loaded from TV settings. */ }
+    }));
+    res.json(photos);
   });
 
   // Serve built Vite client in production

@@ -2,7 +2,7 @@
 
 1. Koble PC-en til strøm og TV-en med HDMI. Logg inn på hotellets nett i nettleseren først. Ha en mobil med internettdeling som reserve.
 2. Dobbeltklikk på **START_HOTEL.bat** i prosjektmappen. La vinduet stå åpent. TV-siden åpnes på [denne PC-en](http://127.0.0.1:3017/).
-3. Trykk **S**, velg alle bildene i **private-family**, og sjekk at Brian har fire bilder, Familiearkivet fem og julehilsenen to. Trykk **Esc**. Bruk **F11** for fullskjerm.
+3. Bildene i **private-family** lastes automatisk. Trykk **S** og sjekk at Brian har fire bilder, Familiearkivet fem og julehilsenen to. Trykk **Esc**. Bruk **F11** for fullskjerm.
 4. Skann kveldens QR-kode med en mobil på mobildata. Velg en spiller og se at bildet lyser opp på TV-en. Alle kan bruke hvert sitt nett. Vent på **6 / 6** før du starter.
 5. Bruk **mellomrom** for å gå videre og **P** for pause. I lagkampen venter du til alle seks har låst hvert sitt bud. Lagkamerater ser hverandres bud og kan sende korte beskjeder. Like bud gir full uttelling. Med ulike bud teller halvparten av poengene for det nærmeste budet, inkludert bonuser. Styr fra PC-en.
 6. Etter julehilsenen går du tilbake til lobbyen for å slette lagringen. Avslutt med **Ctrl+C** i servervinduet. Da slutter lenken å virke. En ny oppstart gir ny QR-kode.
@@ -21,9 +21,9 @@ Velg rundens navn for å vise introduksjonen eller et tall for å gå rett til s
 
 Sett spillet på pause. La spilleren beholde fanen åpen og bytte til mobildata. Hvis fanen ble lukket, skann på nytt og velg samme navn så snart det er ledig. Hvis alle faller ut samtidig, sjekk PC-ens nett først. Bytt til internettdeling ved behov. Hvis mobillenken stopper, prøver spillet å opprette en ny. Skann den nye QR-koden når den vises. Hvis serveren stopper, åpner du **START_HOTEL.bat** på nytt på samme PC. Spillet gjenopprettes på pause. Skann den nye QR-koden og velg samme navn. Last inn bildene fra **private-family** på nytt ved behov. Vent på alle seks før du trykker **Fortsett**.
 
-Hotellspillet lagres lokalt ved endringer og hvert sekund mens klokken går. Etter 24 timer uten lagring utløper kopien. Øving i /host og solospill lagres ikke.
+Hotellspillet lagres lokalt ved endringer og hvert sekund mens klokken går. Etter 24 timer uten lagring utløper kopien. Øving i /practice og solospill lagres ikke.
 
-Lenken gir tilgang til spillerne med navn, avatarer, spørsmål og svar. Del den bare med familien. Originalbildene åpnes lokalt på TV-en. Last dem inn igjen hvis du oppdaterer TV-siden. /host er kun for øving.
+Lenken gir tilgang til spillerne med navn, avatarer, spørsmål og svar. Del den bare med familien. Originalbildene åpnes lokalt på TV-en. Både / og /host viser den samme lobbyen. Velg øving under **S** for seks simulerte spillere.
 
 Hvis et bilde mangler under en bildeoppgave, stopper klokken. Velg **Last inn familiebilder på nytt**, marker alle filene i **private-family** og trykk **Fortsett**.
 

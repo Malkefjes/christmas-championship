@@ -252,10 +252,8 @@ input[type='range'].gold-slider::-webkit-slider-thumb {
 .entrances[data-announcing=true] .stage-light {background:linear-gradient(#fffde8d9,#ffe99f52 68%,transparent)}
 .entrances[data-announcing=true] .entrant[data-active=true] .stage-halo {animation:walk-on 1.25s ease-out}
 @keyframes walk-on {0%{opacity:.3}32%{opacity:.96}100%{opacity:.55}}
-.lineup-count,.lineup-pause {position:absolute;z-index:3;top:1.35vh;color:#ffe6a9}
+.lineup-count {position:absolute;z-index:3;top:1.35vh;color:#ffe6a9}
 .lineup-count {left:4%;font:700 clamp(12px,3.7cqw,22px)/1.5 var(--font-display);letter-spacing:.08em}
-.lineup-pause {right:3%;padding:.3em;opacity:.6}
-.lineup-pause:hover,.lineup-pause:focus-visible {opacity:1}
 .stage-light {position:absolute;width:46%;height:121%;top:-18%;transform-origin:50% 0;
   background:linear-gradient(#fffad99e,#ffecb426 65%,transparent);
   clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(2px);

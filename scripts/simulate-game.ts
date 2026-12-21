@@ -71,6 +71,15 @@ async function runSimulation() {
     const res=await fetch('http://'+phoneBase+path,{redirect:'manual'});
     assert.equal(res.status,302);
     invitation=res.headers.get('set-cookie')!.split(';')[0];
+    const local='http://127.0.0.1:'+PORT+'/api/tv-family';
+    const headers={'X-TV-Local':'1'};
+    assert.equal((await fetch(local)).status,403);
+    const photos=await fetch(local,{headers});
+    assert.equal(photos.status,200);
+    assert.equal(photos.headers.get('cache-control'),'no-store');
+    const files=await photos.json() as Record<string,string>;
+    if(fs.existsSync('private-family/Bestefar.jpg'))assert(files.bestefar.startsWith('data:image/jpeg;base64,'));
+    assert.equal((await fetch('http://'+phoneBase+'/api/tv-family',{headers:{...headers,cookie:invitation}})).status,404);
   }
 
   const tvWs = await connectWs(true);

@@ -47,6 +47,21 @@ export function TvStage({ state, connected, send }: TvStageProps) {
   const {tr,locale}=useLanguage();
   const part=segment(state);
   const [photos,setPhotos]=useState<Record<string,string>>({});
+  const [photosReady,setPhotosReady]=useState(false);
+  useEffect(()=>{
+    if(photosReady)return;
+    if(!['127.0.0.1','localhost'].includes(location.hostname)){
+      setPhotosReady(true);
+      return;
+    }
+    const controller=new AbortController();
+    fetch('/api/tv-family',{headers:{'X-TV-Local':'1'},cache:'no-store',signal:controller.signal})
+      .then(r=>r.ok?r.json():{})
+      .then(data=>{if(!controller.signal.aborted)setPhotos(data)})
+      .catch(()=>{})
+      .finally(()=>{if(!controller.signal.aborted)setPhotosReady(true)});
+    return ()=>controller.abort();
+  },[photosReady]);
   const [slide,setSlide]=useState(0);
   const closingPhotos=[photos.christmas,photos.bestefar].filter(Boolean);
   const [closing,setClosing]=useState(false);
@@ -63,11 +78,12 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     }
     if(!Object.keys(next).length && files.length===1 && files[0].type.startsWith("image/")) next.bestefar=URL.createObjectURL(files[0]);
     for(const url of Object.values(next)) {const image=new Image(); image.src=url}
+    setPhotosReady(true);
     setPhotos(next);
   }
-  useEffect(()=>()=>Object.values(photos).forEach(url=>URL.revokeObjectURL(url)),[photos]);
+  useEffect(()=>()=>Object.values(photos).forEach(url=>url.startsWith("blob:") && URL.revokeObjectURL(url)),[photos]);
   useEffect(()=>{
-    if(state.phase!=='lobby'||!connected) return;
+    if(!photosReady||state.phase!=='lobby'||!connected) return;
     const patch={
       costumePhoto:Boolean(photos.costumes),
       roadTrip:travelKeys.every(key=>Boolean(photos[key])),
@@ -76,7 +92,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     if(patch.costumePhoto!==Boolean(state.config.costumePhoto) ||
       patch.roadTrip!==Boolean(state.config.roadTrip) || patch.familyArchives!==Boolean(state.config.familyArchives))
       send({type:'host_update_config',patch});
-  },[photos,state.phase,connected,send]);
+  },[photosReady,photos,state.phase,connected,send]);
   useEffect(()=>{setClosing(false)},[state.phase]);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [previewId,newPreview]=useState(0);
@@ -101,7 +117,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
   const photoKey = state.phase==='question' && state.currentQuestion?.type==='memory' &&
     state.currentQuestion.id.startsWith('family-') && (state.currentQuestion.studying || state.currentQuestion.rapid)
     ? state.currentQuestion.id.slice(7) : '';
-  const missingPhoto = Boolean(photoKey && !photos[photoKey] && !state.hostPractice && !state.tvSoloMode);
+  const missingPhoto = Boolean(photosReady && photoKey && !photos[photoKey] && !state.hostPractice && !state.tvSoloMode);
   useEffect(()=>{
     if(connected && missingPhoto && !state.paused) send({type:'host_pause'});
   },[connected,missingPhoto,state.paused,send]);
@@ -694,7 +710,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
             <button className="studio-link w-full" onClick={()=>send({type:'host_update_config',patch:{rehearsal:!state.config.rehearsal}})}>
           {state.config.rehearsal ? tr("Switch to Christmas night") : tr("Short rehearsal")}
         </button>
-            <a className="studio-link block text-center" href={state.hostPractice?'/':'/host'}>{state.hostPractice?tr('Back to live lobby'):tr('Practise hosting with six simulated players')}</a>
+            <a className="studio-link block text-center" href={state.hostPractice?'/':'/practice'}>{state.hostPractice?tr('Back to live lobby'):tr('Practise hosting with six simulated players')}</a>
             <label className="block text-sm text-amber-100">
               {tr("Family photos · Select all files in private-family")}
               <input className="mt-2 block w-full file:mr-3 file:rounded-lg file:bg-white/10 file:p-2" type="file" multiple accept="image/jpeg,image/png,image/webp"
@@ -817,7 +833,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
 function CastSpotlight({state,send,audioUnlocked}:{audioUnlocked:boolean;state:ServerStateSnapshot;send:(msg:ClientMessage)=>void}){
   const {tr}=useLanguage();
   const [active,setActive]=useState('');
-  const [paused,setPaused]=useState(false);
   const roster=state.players.filter(p=>p.connected);
   const seats=roster.map(p=>p.id).join('|');
   const seen=useRef(new Set(roster.map(p=>p.id)));
@@ -835,13 +850,6 @@ function CastSpotlight({state,send,audioUnlocked}:{audioUnlocked:boolean;state:S
   const clip=cast.find(c=>c.name.toLowerCase()===name?.toLowerCase())?.name;
   const soundOn=state.config.soundEnabled;
   useEffect(()=>{
-    const ids=seats.split('|');
-    if(!entrance && !paused && ids.length>1){
-      const timer=setTimeout(()=>setActive(ids[(ids.indexOf(featured)+1)%ids.length]),4400);
-      return ()=>clearTimeout(timer);
-    }
-  },[featured,seats,paused,entrance]);
-  useEffect(()=>{
     // A later arrival must never restart the clip already in progress.
     if(!entrance || (clip && soundOn && !audioUnlocked))return;
     const stop=soundOn && clip?soundEngine.announce(clip):undefined;
@@ -855,9 +863,6 @@ function CastSpotlight({state,send,audioUnlocked}:{audioUnlocked:boolean;state:S
   return <div className="lineup">
     <div className="entrances" data-announcing={!!entrance}>
       <div className="lineup-count">{state.players.filter(p=>p.connected).length} / {cast.length}</div>
-      {roster.length>1 && <button className="lineup-pause" onClick={()=>setPaused(p=>!p)} aria-label={paused?'Fortsett presentasjonen':'Pause presentasjonen'}>
-        {paused?<Play size={16}/>:<Pause size={16}/>}
-      </button>}
       <div className="stage-light left-beam"/><div className="stage-light right-beam"/>
       {!roster.length && <div className="stage-floor vacant-stage"/>}
       {roster.map(person=><div key={person.id} className="entrant" data-active={featured===person.id}

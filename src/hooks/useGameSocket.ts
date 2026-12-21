@@ -40,7 +40,7 @@ export function useGameSocket(role: 'tv' | 'player') {
     let deadline: {server: number; local: number; step: number} | undefined;
     const connect = () => {
       if (closed) return;
-      const practice = role==='tv' && window.location.pathname==='/host';
+      const practice = role==='tv' && window.location.pathname==='/practice';
       const ws = new WebSocket(getWsUrl()+(practice?'?practice=1':''));
       wsRef.current = ws;
 
