@@ -2,8 +2,8 @@
 
 1. Koble PC-en til strøm og TV-en med HDMI. Logg inn på hotellets nett i nettleseren først. Ha en mobil med internettdeling som reserve.
 2. Dobbeltklikk på **START_HOTEL.bat** i prosjektmappen. La vinduet stå åpent. TV-siden åpnes på [denne PC-en](http://127.0.0.1:3017/).
-3. Bildene i **private-family** lastes automatisk. Trykk **S** og sjekk at Brian har fire bilder, Familiearkivet fem og julehilsenen to. Trykk **Esc**. Bruk **F11** for fullskjerm.
-4. Klikk på bakgrunnen på TV-en for å aktivere lyd. La alle skanne QR-koden og velge navn. De kan bruke hvert sitt nett. Når sjette lys tennes, åpnes sceneteppet. Hvis lyden ikke er aktivert, trykk **Start showet**. Under presentasjonen gir **P** pause, **mellomrom** neste deltaker, **Esc** gruppebildet og **R** ny presentasjon. Start mesterskapet fra gruppebildet når alle er klare.
+3. Bildene i **private-family** lastes automatisk. Trykk **Q** og sjekk at alle 12 bildene er lastet inn. Trykk **Esc**. Bruk **F11** for fullskjerm.
+4. Klikk på bakgrunnen på TV-en for å aktivere lyd. La alle skanne QR-koden og velge navn. De kan bruke hvert sitt nett. Når sjette lys tennes, velger du selv når du vil trykke **Start presentasjonen**. Under presentasjonen gir **P** pause, **mellomrom** neste deltaker, **Esc** gruppebildet og **R** ny presentasjon. Start mesterskapet fra gruppebildet når alle er klare.
 5. Bruk **mellomrom** for å gå videre og **P** for pause. I lagkampen venter du til alle seks har låst hvert sitt bud. Lagkamerater ser hverandres bud og kan sende korte beskjeder. Like bud gir full uttelling. Med ulike bud teller halvparten av poengene for det nærmeste budet, inkludert bonuser. Styr fra PC-en.
 6. Etter julehilsenen går du tilbake til lobbyen for å slette lagringen. Avslutt med **Ctrl+C** i servervinduet. Da slutter lenken å virke. En ny oppstart gir ny QR-kode.
 
@@ -23,7 +23,7 @@ Sett spillet på pause. La spilleren beholde fanen åpen og bytte til mobildata.
 
 Hotellspillet lagres lokalt ved endringer og hvert sekund mens klokken går. Etter 24 timer uten lagring utløper kopien. Øving i /practice og solospill lagres ikke.
 
-Lenken gir tilgang til spillerne med navn, avatarer, spørsmål og svar. Del den bare med familien. Originalbildene åpnes lokalt på TV-en. Både / og /host viser den samme lobbyen. Velg øving under **S** for seks simulerte spillere.
+Lenken gir tilgang til spillerne med navn, avatarer, spørsmål og svar. Del den bare med familien. Originalbildene åpnes lokalt på TV-en. Både / og /host viser den samme lobbyen. Åpne /practice for en separat øving med seks simulerte spillere.
 
 Hvis et bilde mangler under en bildeoppgave, stopper klokken. Velg **Last inn familiebilder på nytt**, marker alle filene i **private-family** og trykk **Fortsett**.
 

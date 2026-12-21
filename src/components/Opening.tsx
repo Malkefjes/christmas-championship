@@ -28,13 +28,14 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   // Hold the same running order when a phone replaces a stand-in.
   const [order,setOrder]=useState<string[]>([]);
   const full=players.length===cast.length;
+  const [started,setStarted]=useState(false);
   const [index,setIndex]=useState(-1);
   const [held,setHeld]=useState(false);
   const finished=index===cast.length;
   const lineup=order.map(name=>state.players.find(p=>p.name===name));
   const player=lineup[index];
   const waiting=state.config.soundEnabled && !audioUnlocked;
-  const stopped=blocked || held || !connected || !full || waiting || !order.length;
+  const stopped=!started || blocked || held || !connected || !full || waiting || !order.length;
   const elapsed=useRef(0);
   const called=useRef(false);
   const stopVoice=useRef<(()=>void)|undefined>(undefined);
@@ -53,6 +54,7 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
   },[index]);
   useEffect(()=>{
     if(state.players.length<cast.length){
+      setStarted(false);
       if(order.length)setOrder([]);
       setIndex(-1);
       setHeld(false);
@@ -62,10 +64,10 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
     }
   },[full,state.players,order]);
   useEffect(()=>{
-    if(finished || waiting)return;
+    if(!started || finished || waiting)return;
     soundEngine.setPaused(held || (full && blocked) || !connected || (!full && index>=0));
     return ()=>soundEngine.setPaused(false);
-  },[held,blocked,full,connected,finished,waiting,index]);
+  },[started,held,blocked,full,connected,finished,waiting,index]);
   useEffect(()=>{
     if(stopped || finished)return;
     const began=performance.now();
@@ -93,6 +95,10 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
     if(blocked || !connected)return;
     function key(e:KeyboardEvent){
       if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+      if(!started && full){
+        if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();setStarted(true)}
+        return;
+      }
       if(!full && order.length)return;
       if((!full || finished) && (e.code==='Space'||e.code==='ArrowRight')){
         e.preventDefault();send({type:'host_start_game'});return;
@@ -108,18 +114,20 @@ export function Opening({state,send,audioUnlocked,blocked,connected}:Props){
     }
     window.addEventListener('keydown',key);
     return ()=>window.removeEventListener('keydown',key);
-  },[blocked,full,finished,waiting,connected,send,order.length]);
+  },[started,blocked,full,finished,waiting,connected,send,order.length]);
 
   const invitation=<div className="join-only">
-    {state.qrDataUrl ? <a href={state.isCloudHosted?state.joinUrl:'/play'} target="_blank" rel="noreferrer">
+    {state.hostPractice ? <h1 className="text-5xl font-display">{state.i18n['app.title']}</h1> : state.qrDataUrl ? <a href={state.isCloudHosted?state.joinUrl:'/play'} target="_blank" rel="noreferrer">
       <img src={state.qrDataUrl} alt={tr('Join QR Code')}/>
     </a>:<strong>{tr('Connecting phones…')}</strong>}
     <div className="seat-lights" aria-label={players.length+' / '+cast.length}>
       {cast.map((p,i)=><i key={p.name} data-lit={i<players.length}/>)}
     </div>
+    {full && !started && <button className="premiere" disabled={!connected}
+      onClick={()=>setStarted(true)}>{tr('Start introductions')}</button>}
   </div>;
 
-  if(!order.length && !full)return invitation;
+  if(!started)return invitation;
   return <>{!full && invitation}<section hidden={!full} className="theatre" data-hold={stopped} data-open={index>=0}
     data-finale={finished} aria-live="polite">
     <div className="show-beams"><i/><i/></div>

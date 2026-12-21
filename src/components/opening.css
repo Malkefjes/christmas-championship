@@ -1,6 +1,6 @@
 /* TV only. Keep the room invitation legible from the far end of the sofa. */
 .tv-show[data-phase=lobby] header {transition:opacity .25s}
-.tv-show[data-phase=lobby] header:not(:hover):not(:focus-within):not(:has([role=alert])){opacity:0}
+.tv-show[data-phase=lobby] header:has(+ main .theatre:not([hidden])):not(:hover):not(:focus-within):not(:has([role=alert])){opacity:0}
 .join-only {display:grid;place-items:center;gap:4vh;animation:arrive .65s ease-out both}
 .join-only a {display:block;background:#fff;padding:2.5vmin;border-radius:3vmin;
   box-shadow:0 0 0 .35vmin #e8c580,0 2vh 8vh #010811ba,0 0 9vh #fff4c730}

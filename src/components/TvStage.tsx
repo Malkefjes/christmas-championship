@@ -9,7 +9,6 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Settings,
   Volume2,
   VolumeX,
   X,
@@ -24,15 +23,6 @@ import { PriceScaleReveal } from './PriceScaleReveal';
 import { GeoPinController } from './GeoPinController';
 import { FamilyPhotos, Scene, Recall, MysteryStage, DoubleDown, Suspense } from './Show';
 import { SnowCanvas } from './SnowCanvas';
-
-const ALL_ROUNDS: Array<{ id: RoundType; short: string }> = [
-  { id: 'song_blitz', short: 'Christmas Songs' },
-  { id: 'higher_lower', short: 'Higher or Lower' },
-  { id: 'geoguessr', short: 'Where in the World?' },
-  { id: 'memory', short: 'Picture Perfect' },
-  { id: 'mystery', short: 'The Final Countdown' },
-  { id: 'guess_price', short: 'What’s the Price?' },
-];
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
@@ -98,7 +88,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [previewId,newPreview]=useState(0);
   const [browse,setBrowse]=useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   const lastSoundIdRef = useRef<number>(0);
   const lastTickSecRef = useRef<number>(-1);
   const songAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -404,16 +393,12 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       }
       if (e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLInputElement && e.target.type !== 'file')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (state.phase==='lobby' && e.code==='KeyS' && !browse && !e.repeat) {
-        setShowSettings(!showSettings);
-        return;
-      }
-      if (e.code==='KeyQ' && !showSettings && !e.repeat) {
+      if (e.code==='KeyQ' && !e.repeat) {
         toggleTestMenu();
         return;
       }
       if (state.phase==='podium' && !individualPodium && !browse) return;
-      if (browse || showSettings) { if(e.key==='Escape'){if(browse)toggleTestMenu();setShowSettings(false)} return; }
+      if (browse) { if(e.key==='Escape')toggleTestMenu(); return; }
       if (e.code === 'KeyP' && state.phase !== 'lobby') {
         if (missingPhoto || e.repeat) return;
         e.preventDefault();
@@ -434,22 +419,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [send, missingPhoto, state.phase, state.paused,state.hostPractice,state.tvSoloMode,state.players.length,individualPodium,browse,showSettings,closing,slide,photos]);
-
-  const toggleRound = (id: RoundType) => {
-    const current = state.config.enabledRounds;
-    if (current.includes(id)) {
-      if (current.length <= 1) return;
-      send({
-        type: 'host_update_config',
-        patch: { enabledRounds: current.filter((r) => r !== id) },
-      });
-    } else {
-      // Preserve canonical order from ALL_ROUNDS
-      const next = ALL_ROUNDS.map((r) => r.id).filter((r) => current.includes(r) || r === id);
-      send({ type: 'host_update_config', patch: { enabledRounds: next } });
-    }
-  };
+  }, [send, missingPhoto, state.phase, state.paused,state.hostPractice,state.tvSoloMode,state.players.length,individualPodium,browse,closing,slide,photos]);
 
   const race = !state.tvSoloMode && state.players.length > 0 &&
     !state.standingsHidden && !['lobby','countdown','podium','leaderboard','round_intro'].includes(state.phase);
@@ -512,15 +482,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
             )}
           </button>
 
-          {state.phase === 'lobby' ? (
-            <button
-              onClick={() => setShowSettings(true)}
-              className="setup-trigger flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:border-[#f0c46c]/40 hover:text-[#f0c46c]"
-              title={tr("Game Settings")}
-            >
-              <Settings className="h-4 w-4" />
-            </button>
-          ) : (
+          {state.phase !== 'lobby' && (
             <>
               {!['podium','suspense','countdown'].includes(state.phase) && (
                 <button
@@ -569,7 +531,7 @@ export function TvStage({ state, connected, send }: TvStageProps) {
       <main key={state.phase} className="relative z-10 flex flex-1 flex-col justify-center px-8 py-6">
         {state.phase === 'lobby' && (
           <Opening state={state} send={send} audioUnlocked={audioUnlocked}
-            connected={connected} blocked={browse||showSettings||closing}/>
+            connected={connected} blocked={browse||closing}/>
         )}
 
         {state.phase === 'round_intro' && state.currentRoundType && (
@@ -670,6 +632,12 @@ export function TvStage({ state, connected, send }: TvStageProps) {
             {simulatedCount>0 && <button className="rounded-xl bg-white/10 px-4 py-3 font-bold" onClick={()=>send({type:'tv_fill',enabled:false})}>Fjern øvingsspillere ({simulatedCount})</button>}
             <span>{state.players.filter(p=>p.connected).length} / 6</span>
           </div>}
+          {atStart && <div className="flex items-center gap-5 mb-4 text-sm text-amber-100">
+            <label className="cursor-pointer underline">{tr("Reload family photos")} ({Object.keys(photos).length})
+              <input hidden type="file" multiple accept="image/*" onChange={e=>loadPhotos(e.target.files)}/>
+            </label>
+            {state.hostPractice && <a href="/">{tr('Back to live lobby')}</a>}
+          </div>}
           {atStart && !state.hostPractice && state.players.map(p=><button key={p.id} className="mb-4 mr-3" onClick={()=>send({type:'host_kick_player',playerId:p.id})}>Fjern {p.name}{p.connected?'':' (frakoblet)'}</button>)}
           <p className="mb-5 text-amber-100">Velg en runde eller et spørsmål. Spillerne blir med videre, og poengene nullstilles.</p>
           {state.config.enabledRounds.flatMap(round=>{
@@ -690,87 +658,6 @@ export function TvStage({ state, connected, send }: TvStageProps) {
           })}
         </section>
       </div>}
-      {/* Discreet Host Settings Modal (hidden from home screen until clicked) */}
-      {showSettings && state.phase === 'lobby' && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm"
-          onClick={() => setShowSettings(false)}
-        >
-          <div
-            className="glass-panel max-h-[92vh] overflow-auto w-full max-w-2xl space-y-6 rounded-3xl p-7 animate-pop-in"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-2xl font-extrabold text-white">{tr("Game Settings")}</h3>
-              <button
-                onClick={() => setShowSettings(false)}
-                className="rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <button className="studio-link w-full" onClick={()=>send({type:'host_update_config',patch:{rehearsal:!state.config.rehearsal}})}>
-          {state.config.rehearsal ? tr("Switch to Christmas night") : tr("Short rehearsal")}
-        </button>
-            <a className="studio-link block text-center" href={state.hostPractice?'/':'/practice'}>{state.hostPractice?tr('Back to live lobby'):tr('Practise hosting with six simulated players')}</a>
-            <label className="block text-sm text-amber-100">
-              {tr("Family photos · Select all files in private-family")}
-              <input className="mt-2 block w-full file:mr-3 file:rounded-lg file:bg-white/10 file:p-2" type="file" multiple accept="image/jpeg,image/png,image/webp"
-                onChange={e=>{loadPhotos(e.target.files);e.target.value=''}}/>
-            </label>
-            {Object.keys(photos).length>0 && <div className="flex flex-wrap gap-4">
-              {state.config.roadTrip && <span>{tr("Brian · 4")}</span>}
-              {state.config.familyArchives ? <span>{tr("Family Archives · 5")}</span> : photos.costumes && <span>{tr("Picture Perfect · 1")}</span>}
-              {closingPhotos.length>0 && <button onClick={()=>{setSlide(0);setClosing(true)}}>{tr("Preview greeting (")}{closingPhotos.length})</button>}
-              <button onClick={()=>setPhotos({})}>{tr("Remove photos")}</button>
-            </div>}
-            <div>
-              <div className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#f0c46c]">
-                {tr("Rounds (")}{state.config.enabledRounds.length})
-              </div>
-              <div className="grid grid-cols-3 gap-2.5">
-                {ALL_ROUNDS.map((r) => {
-                  const active = state.config.enabledRounds.includes(r.id);
-                  return (
-                    <button
-                      key={r.id}
-                      onClick={() => toggleRound(r.id)}
-                      className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left transition ${
-                        active
-                          ? 'border-[#f0c46c]/70 bg-[#f0c46c]/15 text-white'
-                          : 'border-white/10 bg-black/25 text-white/40 hover:border-white/25'
-                      }`}
-                    >
-                      <span className="text-sm font-bold">{t('round.'+r.id+'.title', r.short)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white/75">
-                <span>{tr("Timer")}</span>
-                {[1,1.3,1.6].map(n=><button key={n} className={state.config.timerMultiplier===n?'text-amber-200':'text-white/50'} onClick={()=>send({type:'host_update_config',patch:{timerMultiplier:n}})}>{n.toLocaleString(locale)}×</button>)}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/55">
-              <span>
-                {tr("Host Remote PIN:")}{' '}
-                <strong className="font-mono-num text-[#f0c46c]">2512</strong>
-              </span>
-              {state.customPackCount > 0 && (
-                <span className="text-emerald-300">
-                  {state.customPackCount} {tr("custom items active")}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Bottom Stage Footer: Lock-In Bar (only during answering/betting) + Clean Next Button */}
       {state.phase !== 'lobby' && state.phase !== 'podium' && (
         <footer className="relative z-20 flex items-center justify-between gap-6 px-8 py-4">

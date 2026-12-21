@@ -272,10 +272,6 @@ input[type='range'].gold-slider::-webkit-slider-thumb {
 .song-listening .song-meter {height:min(20vh,13rem);gap:clamp(.4rem, .82vw, 1rem)}
 .song-listening .song-meter span {width:clamp(.5rem, .88vw, 1.2rem);border-radius:2rem}
 .song-listening h2 {font-size:clamp(2.5rem,5vw,6rem);text-wrap:balance}
-@media (hover:hover) {
-  .tv-show .setup-trigger:not(:focus-visible):not(:hover) {opacity:0}
-  .tv-show header:hover .setup-trigger:not(:focus-visible):not(:hover) {opacity:.75}
-}
 
 /* Both championship ceremonies share the same stage and music. */
 .race-face .cast-face + .cast-face {margin-left:-.52em}
