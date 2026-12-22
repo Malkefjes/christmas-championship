@@ -1,4 +1,5 @@
 import {DiscussionClock} from './DiscussionClock';
+import {MapResult,PriceResult} from './EstimateResult';
 import { useLayoutEffect } from 'react';
 import {useLanguage} from '../language';
 import {segment} from '../../shared/familyShow';
@@ -919,8 +920,7 @@ function Receipt({result:r,reveal,team}:{result:PlayerRevealResult;reveal:Reveal
   const extra=r.bonusPoints-closest;
   const net=r.pointsEarned+r.bonusPoints;
   const signed=(n:number)=>(n>0?'+':'')+n.toLocaleString(locale);
-  const solution=price?formatCurrency(price.actualPrice,price.currencySymbol,locale)
-    :geo?geo.title:song?.correctOption??reveal.solution;
+  const solution=song?.correctOption??reveal.solution;
   const rows:[string,number][]=[
     [price?'Price accuracy':geo?'Distance score':missed?'No answer':r.correct===false?'Incorrect answer':'Correct answer',r.pointsEarned]
   ];
@@ -928,20 +928,17 @@ function Receipt({result:r,reveal,team}:{result:PlayerRevealResult;reveal:Reveal
   else if(extra) rows.push([geo?'Precision bonus':'Bonus',extra]);
   if(closest) rows.push([geo?'Closest map pin drop':'Closest estimate',closest]);
   return <section className="my-auto flex flex-col items-center gap-3 text-center animate-pop-in">
+    {geo ? <MapResult result={r} reveal={reveal}/> : price ? <PriceResult result={r} reveal={reveal} team={team}/> : <>
     {verdict ? <h2 role="status" className={'w-full rounded-3xl py-6 font-display text-[clamp(1.75rem,9vw,2.65rem)] font-black uppercase leading-none tracking-tight '+
       (missed?'bg-amber-300 text-amber-950':r.correct?'bg-emerald-400 text-emerald-950 shadow-[0_0_40px_#34d39940]':'bg-rose-600 text-white shadow-[0_0_40px_#e11d4840]')}>
       {tr(missed?'Time is up':r.correct?'Correct answer':'Incorrect answer')}
     </h2> : <Portrait name={r.name} size="min(32vw,17vh)"/>}
-    {team && <strong className="text-amber-200">{team}</strong>}
     {!missed && <>
-      <div className="text-sm text-white/65">{tr(price?'Your bid':geo?'Your pin':'Your answer')}</div>
-      <strong className={r.pinpoint?'phone-pinpoint':'text-xl'}>{r.pinpoint && tr('PINPOINT')+' · '}{r.detailText}</strong>
+      <div className="text-sm text-white/65">{tr('Your answer')}</div>
+      <strong className="text-xl">{r.detailText}</strong>
     </>}
-    {solution && (price||geo||!r.correct) && <div className="text-emerald-200">{tr('Correct answer')} · {solution}</div>}
-    {price && r.teamBid && <div className="text-amber-100 font-semibold">
-      {tr(r.teamBid.split?'Half credit':'Full credit')}
-      {r.teamBid.split && <div>{r.teamBid.name} · {formatCurrency(r.teamBid.price,price.currencySymbol,locale)}</div>}
-    </div>}
+    {solution && !r.correct && <div className="text-emerald-200">{tr('Correct answer')} · {solution}</div>}
+    </>}
     <dl className="glass-panel w-full rounded-3xl p-5 text-base font-semibold">
       {rows.map(([label,n])=><div key={label} className="flex justify-between gap-2 py-1">
         <dt>{tr(label)}</dt><dd className="font-mono-num">{signed(n)}</dd>

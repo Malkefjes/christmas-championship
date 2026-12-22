@@ -34,7 +34,7 @@ try{
   await run(async url=>{
     assert((await get(url)).every(r=>!r.mark));
     const previews=rows.flatMap(r=>r.phones??[]);
-    assert.equal(new Set(previews.map(p=>p.key)).size,39);
+    assert.equal(new Set(previews.map(p=>p.key)).size,42);
     for(const {key} of previews){
       const res=await fetch(url+'/phone/'+key);
       assert.equal(res.status,200);

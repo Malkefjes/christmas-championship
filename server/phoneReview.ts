@@ -53,8 +53,11 @@ export function phoneViews(content:LoadedContent){
     g.preview('geoguessr',0,true);shot('map-intro','Hvor i verden? · introduksjon');
     g.hostNext();ready();shot('map','Plasser nålen');
     const {lat,lng}=pack.geoguessr[0];
-    answer(j,{lat,lng});answer(s,{lat:lat+2,lng});
+    answer(j,{lat:lat+0.003,lng});answer(s,{lat:lat+2,lng});
+    answer(m,{lat:lat+8,lng});answer(id('Brian'),{lat:lat-38,lng});
+    answer(id('Jessica'),{lat:lat+0.1,lng});
     g.hostSkipTimer();shot('close','Fulltreffer på kartet');shot('distance','Avstand og poeng',s);
+    shot('medium','Et stykke unna',m);shot('far','Langt unna',id('Brian'));shot('no-pin','Ingen markør',id('Silje'));
     g.preview('memory',0,true);shot('brian-intro','Hvor er Brian? · introduksjon');
     g.hostNext();ready();shot('brian','Hvor er Brian? · svar');
     g.preview('memory',roadTrip.length,true);shot('archive-intro','Familiearkivet · introduksjon');
@@ -74,7 +77,7 @@ export function phoneViews(content:LoadedContent){
     answer(s,{price});shot('pair','Begge bud låst');
     answer(m,{price:price+20});answer(id('Silje'),{price:price+50});
     g.hostSkipTimer();shot('suspense','Venter på prisen');g.hostNext();
-    shot('same','Poeng for like bud');shot('split','Poeng for ulike bud',m);
+    shot('same','Poeng for like bud');shot('split','Poeng for ulike bud',id('Silje'));
     g.preview('guess_price',pack.guess_price.length-1);ready();
     for(const who of [s,j])answer(who,{price:pack.guess_price.at(-1)!.actualPrice});
     g.hostSkipTimer();g.hostNext();g.hostNext();

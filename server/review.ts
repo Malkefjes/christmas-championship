@@ -78,11 +78,11 @@ export function reviewItems(content:LoadedContent) {
   mobile('join','Spillervalg og lobby','join taken lobby');
   mobile('songs','Julelåter','intro listen loading song locked timeout');
   mobile('scores','Poeng og stilling','right wrong miss standing');
-  mobile('map','Hvor i verden?','map-intro map close distance',['src/components/GeoPinController.tsx']);
+  mobile('map','Hvor i verden?','map-intro map close distance medium far no-pin',['src/components/GeoPinController.tsx','src/components/EstimateResult.tsx']);
   mobile('photos','Brian og familiearkivet','brian-intro brian archive-intro study memory recall');
   mobile('solo','Solopall og lagbytte','solo place team');
   mobile('prices','Bud og samarbeid','price partner extra waiting other pair',['src/components/DiscussionClock.tsx']);
-  mobile('end','Lagpoeng og lagpall','suspense same split win team-place');
+  mobile('end','Lagpoeng og lagpall','suspense same split win team-place',['src/components/EstimateResult.tsx']);
   mobile('pause','Pause og nettbrudd','pause offline');
   const field='Med ekte mobiler';
   scene('join',field,'QR og spillerplass','Bruk den vanlige lobbyen. Skann med mobildata. Velg Julie. Sjekk at en annen mobil ikke kan velge Julie. Fyll resten med motspillere.');
