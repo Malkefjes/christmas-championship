@@ -20,7 +20,7 @@ Use one block per sitting. Each block is a stopping point, even if a few fixes r
 
 ## How to review once
 
-1. Read the card and select **Prøvespill**. This uses a separate six-player practice session. Space advances the show. **G** returns to the card. Practice starts with fresh scores, so one-question podium previews often have ties.
+1. Read the card and select **Prøvespill**. This uses a separate six-player practice session. Space advances the show. **G** returns to the card. Practice starts with fresh scores, so a single question can produce ties. On either finale card, **Vis begge pallene** shows both ceremonies with distinct sample scores. Press Space for the team podium and again to return.
 2. Choose **Godkjenn** if it works. It leaves the pending list. **Alle** lets you revisit a decision. For an issue, type one sentence and choose **Må justeres**. **Hopp over** keeps it open. Save notes before closing.
 3. Ask Codex to read the flagged items in `private-family/Review.json`, fix only those, run checks and tell you which items changed. Never commit or upload that file. Check the updated items in **Gjenstår** after the game restarts.
 4. Tracked question text, answers, associated media and selected scene files are compared on reopening. A shared image can affect several items. Changes to general rules, timing, network behavior or layout need a targeted manual check. Approval records are a personal checklist, not a lock on the game.

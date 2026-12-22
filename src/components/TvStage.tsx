@@ -34,10 +34,11 @@ interface TvStageProps {
   state: ServerStateSnapshot;
   connected: boolean;
   initialAudio?:boolean;
+  podiumAction?:string;
   send: (msg: ClientMessage) => void;
 }
 
-export function TvStage({ state, connected, send, initialAudio=false }: TvStageProps) {
+export function TvStage({ state, connected, send, initialAudio=false, podiumAction }: TvStageProps) {
   const {tr,locale}=useLanguage();
   const part=segment(state);
   const [photos,setPhotos]=useState<Record<string,string>>({});
@@ -406,6 +407,13 @@ export function TvStage({ state, connected, send, initialAudio=false }: TvStageP
       }
       if (e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLInputElement && e.target.type !== 'file')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if(podiumAction){
+        if(e.code==='Space'||e.code==='ArrowRight'){
+          e.preventDefault();
+          if(!e.repeat)send({type:'host_next'});
+        }
+        return;
+      }
       if (e.code==='KeyQ' && !e.repeat) {
         toggleTestMenu();
         return;
@@ -432,7 +440,7 @@ export function TvStage({ state, connected, send, initialAudio=false }: TvStageP
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [send, missingPhoto, state.phase, state.paused,state.hostPractice,state.tvSoloMode,state.players.length,individualPodium,browse,closing,slide,photos]);
+  }, [send, missingPhoto, state.phase, state.paused,state.hostPractice,state.tvSoloMode,state.players.length,individualPodium,browse,closing,slide,photos,podiumAction]);
 
   const race = !state.tvSoloMode && state.players.length > 0 &&
     !state.standingsHidden && !['lobby','countdown','podium','leaderboard','round_intro'].includes(state.phase);
@@ -461,7 +469,7 @@ export function TvStage({ state, connected, send, initialAudio=false }: TvStageP
         </div>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
+        {!podiumAction && <div className="flex items-center gap-2.5">
           {!state.paused && <>{reviewButton}{testButton}</>}
           <button
             onClick={() => {
@@ -521,7 +529,7 @@ export function TvStage({ state, connected, send, initialAudio=false }: TvStageP
               </button>
             </>
           )}
-        </div>
+        </div>}
       </header>
 
       {/* Active Countdown Bar */}
@@ -579,7 +587,7 @@ export function TvStage({ state, connected, send, initialAudio=false }: TvStageP
         {onPodium && <Podium state={state}>
           <ScoreRace state={state} final/>
           <div className="medal-action">
-            {individualPodium
+            {podiumAction ? <button onClick={()=>send({type:'host_next'})}>{podiumAction}</button> : individualPodium
               ? <button onClick={()=>send({type:'host_next'})}>{tr('Reveal teams')}</button>
               : closingPhotos.length>0 && <button onClick={()=>{setSlide(0);setClosing(true)}}>{tr('Christmas greeting')}</button>}
           </div>

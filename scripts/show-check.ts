@@ -17,8 +17,15 @@ for(const pack of ['defaultPack','rehearsalPack'] as const){
 }
 assert.equal(content.defaultPack.geoguessr.length,7);
 assert.deepEqual([0,4000,4001,8000,8001,12000].map(ms=>scoreSongBlitz(true,ms,12000).total),[120,120,110,110,100,100]);
-assert.deepEqual([0,1,1.001,5,50,250,750,2000,2001].map(km=>scoreGeoGuessr(km).total),[90,90,80,80,70,60,40,20,0]);
-assert.deepEqual([5,10,20,35,50,51].map(p=>scoreGuessPrice(100+p,100).total),[100,80,60,40,20,0]);
+assert.deepEqual([0,1,1.001,5,50,250,750,2000,2500,3000].map(km=>scoreGeoGuessr(km).total),[90,90,80,75,70,60,40,20,10,0]);
+assert.deepEqual([0,5,10,20,35,50,65].map(p=>scoreGuessPrice(100+p,100).total),[100,90,80,60,40,20,0]);
+for(let i=1;i<=800;i++){
+  const price=scoreGuessPrice(1000+i,1000).total;
+  assert.equal(price%2,0);
+  assert.equal(price,scoreGuessPrice(1000-i,1000).total);
+  assert(price<=scoreGuessPrice(999+i,1000).total);
+  assert(scoreGeoGuessr(i*4).total<=scoreGeoGuessr((i-1)*4).total);
+}
 assert.equal(content.defaultPack.song_blitz.length,7);
 assert.equal(content.defaultPack.song_blitz.at(-1)?.songTitle,'Feliz Navidad');
 for (const song of content.defaultPack.song_blitz) {
@@ -100,7 +107,7 @@ for(const offsets of [[0,0,.005,.02],[.02,.03,.04,.06]]){
   pins.hostSkipTimer();
   const snapshot=pins.getSnapshot();
   const rows=snapshot.revealData!.results;
-  assert.deepEqual(rows.map(r=>r.pointsEarned+r.bonusPoints),offsets[0]?[90,80,80,70]:[100,100,90,80]);
+  assert.deepEqual(rows.map(r=>r.pointsEarned+r.bonusPoints),offsets[0]?[88,77,76,75]:[100,100,90,78]);
   assert.equal(rows.filter(r=>r.pinpoint).length,offsets[0]?0:3);
   assert.equal(snapshot.soundCue?.cue,offsets[0]?'reveal_drama':'pinpoint');
 }

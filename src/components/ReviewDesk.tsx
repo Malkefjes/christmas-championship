@@ -4,7 +4,25 @@ import type {ReviewRow,Decision,Mark} from '../../shared/review';
 import type {ClientMessage,ServerStateSnapshot} from '../../shared/types';
 import {TvStage} from './TvStage';
 import {soundEngine} from '../audio/SoundEngine';
+import {cast,pricePairs} from '../../shared/familyShow';
 import './review.css';
+
+// Render the real TV scenes with fixture scores, without sending any scores to the game.
+function podiumSnapshot(state:ServerStateSnapshot,team:boolean):ServerStateSnapshot{
+  const soloScores=[1724,1812,1937,1866,1661,1785];
+  const priceTeams=team?pricePairs.map((pair,i)=>({
+    name:pair.join(' & '),points:[872,954,746][i],locked:true,
+    ids:pair.map(name=>state.players.find(p=>p.name===name)!.id)
+  })):[];
+  const players=state.players.map(p=>({...p,score:team
+    ?priceTeams.find(t=>t.ids.includes(p.id))!.points
+    :soloScores[cast.findIndex(c=>c.name===p.name)]})).sort((a,b)=>b.score-a.score);
+  const scores=[...new Set(players.map(p=>p.score))];
+  for(const p of players)p.previousRank=p.rank=scores.indexOf(p.score)+1;
+  return {...state,phase:'podium',players,priceTeams,paused:false,standingsHidden:false,
+    currentQuestion:null,revealData:null,currentRoundType:team?'guess_price':'memory',
+    roundIndex:team?1:0,config:{...state.config,enabledRounds:['memory','guess_price']}};
+}
 
 const status=(r:ReviewRow)=>!r.mark?'open':r.mark.version!==r.version?'changed':r.mark.status;
 const labels={open:'Ikke vurdert',approved:'Godkjent',fix:'Må justeres',changed:'Endret siden sist'};
@@ -18,6 +36,7 @@ export default function ReviewDesk(props:Props){
   const [drafts,setDrafts]=useState<Record<string,string>>({});
   const [finishedGroup,setFinishedGroup]=useState('');
   const [playing,play]=useState(false);
+  const [podium,setPodium]=useState<'solo'|'team'|null>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [audio,setAudio]=useState(false);
@@ -88,7 +107,7 @@ export default function ReviewDesk(props:Props){
     if(round)props.send({type:'tv_preview',round,index,intro});
     play(true);
   }
-  function back(){play(false);props.send({type:'host_restart_game'})}
+  function back(){play(false);setPodium(null);props.send({type:'host_restart_game'})}
   useEffect(()=>{
     if(!playing)return;
     function key(e:KeyboardEvent){if(e.code==='KeyG'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)back()}
@@ -99,7 +118,11 @@ export default function ReviewDesk(props:Props){
     if(!playing)document.querySelector('.review [aria-current=true]')?.scrollIntoView({block:'nearest'});
   },[selected,playing]);
   if(playing)return <>
-    <TvStage {...props} initialAudio={audio}/>
+    {podium ? <TvStage key={podium} connected={props.connected} initialAudio={audio}
+      state={podiumSnapshot(props.state,podium==='team')}
+      podiumAction={podium==='solo'?'Vis lagpallen':'Tilbake til gjennomgang'}
+      send={m=>{if(m.type==='host_next' && podium==='solo')setPodium('team');else if(m.type==='host_restart_game'||m.type==='host_next')back()}}/>
+      : <TvStage {...props} initialAudio={audio}/>}
     <button className="review-back" onClick={back}><ArrowLeft size={16}/> Gjennomgang · G</button>
   </>;
   const groupRows=rows.filter(r=>r.group===row?.group);
@@ -136,6 +159,9 @@ export default function ReviewDesk(props:Props){
           {row.missing.length>0 && <p role="alert">Mangler {row.missing.join(', ')}. Last inn filene og start på nytt.</p>}
           {row.preview ? <button className="review-play" disabled={busy||!props.connected||!!row.missing.length} onClick={()=>preview(row)}><Play size={17}/>Prøvespill</button>
           : <a className="review-play" href="/" target="_blank" rel="noopener">Åpne TV for mobiltest ↗</a>}
+          {(row.id==='solo'||row.id==='finish') && <button className="review-play ml-2"
+            disabled={busy||!props.connected||!cast.every(c=>props.state.players.some(p=>p.name===c.name))}
+            onClick={()=>{setAudio(soundEngine.unlock());setPodium('solo');play(true)}}>Vis begge pallene</button>}
           <p className="review-hint">{row.preview?'Egen øving med seks spillere. Trykk G for å komme tilbake.':'Bruk den vanlige QR-koden. Gå tilbake til denne fanen etter testen.'}</p>
           <label htmlFor="review-note">Notat {drafts[row.id]!==undefined && '· ikke lagret'}</label>
           <textarea disabled={busy} key={row.id} id="review-note" rows={2} maxLength={2000} placeholder="Hva vil du endre?" value={drafts[row.id]??row.mark?.note??''} onChange={e=>setDrafts({...drafts,[row.id]:e.target.value})}/>

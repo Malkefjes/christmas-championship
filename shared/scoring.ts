@@ -29,9 +29,16 @@ export function scoreSongBlitz(correct:boolean, elapsedMs:number, durationMs:num
   return {base,bonus,total:base+bonus};
 }
 
-function accuracy(value:number, limits:number[]) {
-  const tier=limits.findIndex(limit=>value<=limit);
-  return tier<0 ? 0 : 100-tier*20;
+// Interpolate between familiar scoring milestones. Round only at the end.
+function accuracy(error:number, curve:readonly (readonly [number,number])[]) {
+  if(error<=curve[0][0])return curve[0][1];
+  for(let i=1;i<curve.length;i++){
+    const [end,low]=curve[i];
+    if(error>end)continue;
+    const [start,high]=curve[i-1];
+    return high-(high-low)*(error-start)/(end-start);
+  }
+  return 0;
 }
 
 function normalizeArtistText(input: string): string {
@@ -100,7 +107,8 @@ export function scoreGuessPrice(
     return { base: 0, bonus: 0, total: 0, percentError: 100 };
   }
   const percentError = Math.abs(guess-actual)*100/actual;
-  const base = accuracy(percentError,[5,10,20,35,50]);
+  // Even awards keep split bids exactly half, including on the phone receipt.
+  const base = 2*Math.round(accuracy(percentError,[[0,100],[10,80],[20,60],[35,40],[50,20],[65,0]])/2);
   const badge = percentError===0 ? 'BULLSEYE' : percentError<=5 ? 'SHARP EYE' : undefined;
   return {base,bonus:0,total:base,percentError,badge};
 }
@@ -127,8 +135,7 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
 export function scoreGeoGuessr(
   distanceKm: number
 ): { base: number; bonus: number; total: number; badge?: string } {
-  const base = distanceKm<=5 ? 80 : distanceKm<=50 ? 70 : distanceKm<=250 ? 60 :
-    distanceKm<=750 ? 40 : distanceKm<=2000 ? 20 : 0;
+  const base = Math.round(accuracy(distanceKm,[[1,80],[5,75],[50,70],[250,60],[750,40],[2000,20],[3000,0]]));
   const bonus = distanceKm<=1 ? 10 : 0;
   const badge = distanceKm <= 1 ? 'PINPOINT' : distanceKm <= 20 ? 'LOCAL GUIDE' : undefined;
   return { base, bonus, total: base + bonus, badge };
