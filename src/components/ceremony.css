@@ -18,20 +18,23 @@
 .winners-stage {text-align:center;background-color:#061329}
 .winners-stage::before {content:'';position:absolute;inset:0;background:linear-gradient(#060c1fb0,transparent 35%,#030b1a2e 56%,#040c1cf5 85%)}
 .winners-stage h2 {position:absolute;top:6vh;width:100%;color:#ffe5a6;text-shadow:0 .3vh 1vh #180700;font-size:min(6vh,5vw);font-weight:900}
-.podium-steps {position:absolute;inset:16vh 10vw 29vh;display:flex;align-items:end;justify-content:center;gap:.5vw}
-.podium-steps figure {flex-basis:0;min-width:0;--metal:#ffdc81;--shade:#774008;--step:17vh;animation:step-up .65s cubic-bezier(.2,.75,.2,1) .32s both}
-.podium-steps [data-place="2"] {--metal:#dfedff;--shade:#445873;--step:13vh;animation-delay:.16s}
-.podium-steps [data-place="3"] {--metal:#ffba85;--shade:#723517;--step:10vh;animation-delay:0s}
+.podium-steps {position:absolute;inset:16vh 10vw 25vh;display:flex;align-items:end;justify-content:center;gap:.5vw}
+.podium-steps figure {flex-basis:0;min-width:0;--metal:#ffdc81;--shade:#774008;--step:21vh;animation:step-up .65s cubic-bezier(.2,.75,.2,1) .32s both}
+.podium-steps [data-place="2"] {--metal:#dfedff;--shade:#445873;--step:17vh;animation-delay:.16s}
+.podium-steps [data-place="3"] {--metal:#ffba85;--shade:#723517;--step:14vh;animation-delay:0s}
 .podium-winners {display:flex;justify-content:space-around;position:relative;z-index:1;margin-bottom:-.65vh}
-.podium-steps figcaption {height:var(--step);border-radius:1.2vh 1.2vh .4vh .4vh;border:1px solid var(--metal);border-top:.75vh solid var(--metal);display:flex;align-items:center;justify-content:space-around;position:relative;padding-top:3vh;
+.podium-steps[data-pairs=true] .podium-winners {justify-content:center}
+.podium-steps[data-pairs=true] .stage-figure + .stage-figure {margin-left:min(-1px,max(-2.2vw,-4.2vh))}
+.podium-steps figcaption {height:var(--step);border-radius:1.2vh 1.2vh .4vh .4vh;border:1px solid var(--metal);border-top:.75vh solid var(--metal);display:flex;align-items:center;flex-direction:column;justify-content:center;gap:.35vh;position:relative;line-height:1.1;
   background:linear-gradient(110deg,transparent 15%,#ffffff18 44%,transparent 63%),linear-gradient(var(--shade),#0c1120);box-shadow:inset 0 .4vh 1vh #ffedce40,0 1vh 3vh #02051499}
-.podium-steps strong {position:absolute;top:0;font-size:3.6vh;font-weight:900;line-height:1.1;color:var(--metal)}
-.podium-steps span:not(.stage-figure) {flex:1;font-weight:900;font-size:min(3.4vh,2.65vw);text-shadow:0 .2vh .6vh #150e09}
-.winners-stage .score-race {position:absolute;inset:auto 0 12vh;width:min(92vw,155vh);height:11vh;margin:auto;border-block:1px solid #f5d18a50;background:#041327cc;border-radius:1.8vh;animation:arrive .45s .8s backwards}
-.winners-stage .racer {height:100%;justify-content:center;gap:.7em}
-.winners-stage .race-stats {flex:initial;text-align:left;margin:0}
-.winners-stage .racer:before {display:none}
-.final-place {font-size:1.45em;font-weight:900;color:#cbdaee}
-.racer[data-leading=true] .final-place {color:#ffda7a}
+.podium-steps strong {font-size:3.5vh;font-weight:900;color:var(--metal)}
+.podium-names {display:flex;width:100%;font-weight:900;font-size:min(3.3vh,2.45vw);text-shadow:0 .2vh .6vh #150e09}
+.podium-names span {flex:1}
+.podium-steps figcaption b {color:var(--metal);font-size:min(2.8vh,2vw);font-variant-numeric:tabular-nums}
+.winners-stage[data-full=true] .podium-steps {bottom:16vh}
+.remaining-places {position:absolute;inset:auto 0 12vh;display:flex;justify-content:center;width:fit-content;margin:auto;padding:2.2vh 0;border-block:1px solid #f5d18a50;background:#041327dc;border-radius:1.8vh;animation:arrive .45s .8s backwards}
+.remaining-places li {display:flex;align-items:baseline;justify-content:center;gap:.6em;width:min(27vw,46vh);font-size:min(1.65vw,2.7vh)}
+.remaining-places li+li {border-left:1px solid #ffefcd40}
+.remaining-places b,.remaining-places span {font-size:.9em;color:#cbdaee;font-variant-numeric:tabular-nums}
 .winners-stage .medal-action {animation-delay:1s}
 @keyframes step-up {from {opacity:0;transform:translateY(6vh)} to {opacity:1;transform:translateY(0)}}

@@ -585,7 +585,6 @@ export function TvStage({ state, connected, send, initialAudio=false, podiumActi
 
         {state.phase === 'leaderboard' && <Standings state={state}/>}
         {onPodium && <Podium state={state}>
-          <ScoreRace state={state} final/>
           <div className="medal-action">
             {podiumAction ? <button onClick={()=>send({type:'host_next'})}>{podiumAction}</button> : individualPodium
               ? <button onClick={()=>send({type:'host_next'})}>{tr('Reveal teams')}</button>
@@ -741,7 +740,7 @@ export function TvStage({ state, connected, send, initialAudio=false, podiumActi
 
 /* =========================== ROUND INTRO =========================== */
 
-function ScoreRace({state,final=false}:{state:ServerStateSnapshot;final?:boolean}) {
+function ScoreRace({state}:{state:ServerStateSnapshot}) {
   const {locale,tr}=useLanguage();
   const {phase}=state;
   const players=state.priceTeams.length ? state.priceTeams.map(t=>({
@@ -762,8 +761,8 @@ function ScoreRace({state,final=false}:{state:ServerStateSnapshot;final?:boolean
       return <div key={p.id} className="racer" data-leading={leading}
         data-locked={answering && p.hasSubmitted}
         style={{width:100/players.length+'%', transform:'translateX('+slot*100+'%)', zIndex:players.length-slot}}>
-        {leading && !final && <span className="race-lead">{tr(leaders===1?'In the lead':'Joint leaders')}</span>}
-        {final ? <b className="final-place">#{rank}</b> : <div className="race-face">{ranked && <b className="race-place">#{rank}</b>}{p.faces.map(name=><Portrait key={name} name={name} size="2.85em"/>)}</div>}
+        {leading && <span className="race-lead">{tr(leaders===1?'In the lead':'Joint leaders')}</span>}
+        <div className="race-face">{ranked && <b className="race-place">#{rank}</b>}{p.faces.map(name=><Portrait key={name} name={name} size="2.85em"/>)}</div>
         <div className="race-stats">
           <strong>{p.name}</strong>
           <span className="font-mono-num">{p.score.toLocaleString(locale)}</span>
