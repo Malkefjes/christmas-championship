@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import type {Express} from 'express';
 import type {LoadedContent} from './contentLoader.js';
 import {archives,roadTrip} from './family.js';
+import {phoneViews} from './phoneReview.js';
 import {pricePairs} from '../shared/familyShow.js';
 import type {ReviewItem,Mark} from '../shared/review.js';
 
@@ -67,6 +68,22 @@ export function reviewItems(content:LoadedContent) {
       source:links.find(m=>m[1].startsWith(refs[num-1]))?.[2],preview:{round:q.type,index}},q,['public/cast/'+art+'.png']);
   });
   scene('finish','Avslutningen','Lagpallen og julehilsenen','La alle låse siste bud. Vis budene, fasiten og pallen. Sjekk lagene og applausen. Åpne julehilsenen og gå videre til Bestefar.',{round:'guess_price',index:pack.guess_price.length-1},['public/solo-ovation.mp3',photo('christmas'),photo('bestefar')],pricePairs);
+  const views=phoneViews(content);
+  function mobile(id:string,title:string,keys:string,files:string[]=[]){
+    const phones=keys.split(' ').map(k=>({key:'phone-'+k,title:views.get('phone-'+k)!.title}));
+    add({id:'phone-'+id,group:'Mobilvisninger',title,phones,
+      task:'Se gjennom alle visningene før du godkjenner. Du kan prøve knappene uten å sende svar.'},
+      phones.map(p=>views.get(p.key)!.state.currentQuestion),['src/components/PlayerController.tsx','src/language.ts','src/index.css',...files]);
+  }
+  mobile('join','Spillervalg og lobby','join taken lobby');
+  mobile('songs','Julelåter','intro listen loading song locked timeout');
+  mobile('scores','Poeng og stilling','right wrong miss standing');
+  mobile('map','Hvor i verden?','map-intro map close distance',['src/components/GeoPinController.tsx']);
+  mobile('photos','Brian og familiearkivet','brian-intro brian archive-intro study memory recall');
+  mobile('solo','Solopall og lagbytte','solo place team');
+  mobile('prices','Bud og samarbeid','price partner extra waiting other pair',['src/components/DiscussionClock.tsx']);
+  mobile('end','Lagpoeng og lagpall','suspense same split win team-place');
+  mobile('pause','Pause og nettbrudd','pause offline');
   const field='Med ekte mobiler';
   scene('join',field,'QR og spillerplass','Bruk den vanlige lobbyen. Skann med mobildata. Velg Julie. Sjekk at en annen mobil ikke kan velge Julie. Fyll resten med motspillere.');
   scene('handset',field,'Låt, kart og bilde på mobil','Hopp med Q til én av hver. Sjekk svaralternativene på mobilen, tiden, kartzoom og poengforklaringen. Sjekk at fasiten venter på deg.');
@@ -80,6 +97,11 @@ export function reviewItems(content:LoadedContent) {
 export function installReview(app:Express,content:LoadedContent,file=path.resolve('private-family','Review.json')){
   // This API is mounted only on the loopback TV listener behind its local request guard.
   let manifest:ReviewItem[]|undefined;
+  app.get('/api/tv-review/phone/:key',(req,res)=>{
+    const view=phoneViews(content).get(req.params.key);
+    if(!view)return res.sendStatus(404);
+    res.set('Cache-Control','no-store').json(view);
+  });
   const items=()=>manifest??=reviewItems(content);
   const read=():Record<string,Mark>=>fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};
   app.get('/api/tv-review',(_req,res)=>{

@@ -55,3 +55,6 @@
   .review footer {margin-top:10px}
   .review aside {max-height:calc(100vh - 140px)}
 }
+.phone-review {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:26px;margin:24px 0}
+.phone-review button {text-align:left;font-weight:600;padding:9px 12px;border-radius:9px;background:#ffffff08}
+.phone-review button[aria-pressed=true] {background:#ffda92;color:#152929}

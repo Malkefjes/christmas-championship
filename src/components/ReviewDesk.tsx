@@ -6,6 +6,7 @@ import {TvStage} from './TvStage';
 import {soundEngine} from '../audio/SoundEngine';
 import {cast,pricePairs} from '../../shared/familyShow';
 import './review.css';
+import {PhoneReview} from './PhoneReview';
 
 // Render the real TV scenes with fixture scores, without sending any scores to the game.
 function podiumSnapshot(state:ServerStateSnapshot,team:boolean):ServerStateSnapshot{
@@ -157,12 +158,12 @@ export default function ReviewDesk(props:Props){
           {row.options && <ol>{row.options.map((option,i)=><li key={i} data-right={option===row.answer}>{option}{option===row.answer && <Check size={18}/>}</li>)}</ol>}
           {!row.options && row.answer && <div className="review-answer">{row.answer} {row.source && <a href={row.source} target="_blank" rel="noreferrer">Kilde ↗</a>}</div>}
           {row.missing.length>0 && <p role="alert">Mangler {row.missing.join(', ')}. Last inn filene og start på nytt.</p>}
-          {row.preview ? <button className="review-play" disabled={busy||!props.connected||!!row.missing.length} onClick={()=>preview(row)}><Play size={17}/>Prøvespill</button>
+          {row.phones ? <PhoneReview key={'views-'+row.id} views={row.phones}/> : row.preview ? <button className="review-play" disabled={busy||!props.connected||!!row.missing.length} onClick={()=>preview(row)}><Play size={17}/>Prøvespill</button>
           : <a className="review-play" href="/" target="_blank" rel="noopener">Åpne TV for mobiltest ↗</a>}
           {(row.id==='solo'||row.id==='finish') && <button className="review-play ml-2"
             disabled={busy||!props.connected||!cast.every(c=>props.state.players.some(p=>p.name===c.name))}
             onClick={()=>{setAudio(soundEngine.unlock());setPodium('solo');play(true)}}>Vis begge pallene</button>}
-          <p className="review-hint">{row.preview?'Egen øving med seks spillere. Trykk G for å komme tilbake.':'Bruk den vanlige QR-koden. Gå tilbake til denne fanen etter testen.'}</p>
+          {!row.phones && <p className="review-hint">{row.preview?'Egen øving med seks spillere. Trykk G for å komme tilbake.':'Bruk den vanlige QR-koden. Gå tilbake til denne fanen etter testen.'}</p>}
           <label htmlFor="review-note">Notat {drafts[row.id]!==undefined && '· ikke lagret'}</label>
           <textarea disabled={busy} key={row.id} id="review-note" rows={2} maxLength={2000} placeholder="Hva vil du endre?" value={drafts[row.id]??row.mark?.note??''} onChange={e=>setDrafts({...drafts,[row.id]:e.target.value})}/>
           <footer>

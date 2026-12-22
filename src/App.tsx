@@ -5,8 +5,15 @@ import { TvStage } from './components/TvStage';
 import { PlayerController } from './components/PlayerController';
 
 const ReviewDesk=lazy(()=>import('./components/ReviewDesk'));
+const PhoneScreen=lazy(()=>import('./components/PhoneReview').then(m=>({default:m.PhoneScreen})));
 
 export function App() {
+  const view=location.pathname==='/review' && new URLSearchParams(location.search).get('phone');
+  if(view)return <Suspense fallback={null}><PhoneScreen view={view}/></Suspense>;
+  return <ConnectedApp/>;
+}
+
+function ConnectedApp(){
   const isPlayerRoute = window.location.pathname.startsWith('/play');
   const { state, connected, identity, hostAuthError, nameTaken, send, joinAsPlayer } = useGameSocket(
     isPlayerRoute ? 'player' : 'tv'

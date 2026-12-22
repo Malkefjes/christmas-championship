@@ -164,6 +164,79 @@ try {
   assert.equal((await reply(stale,{type:'reconnect_player',token:claims[winner].token})).message,'SESSION_EXPIRED');
   assert.equal(second.engine.getSnapshot().players.length,1);
   stale.close();other.close();
+  await Promise.all([stale,other].map(socket=>once(socket,'close')));
+  const sockets=new Set<WebSocket>();
+  async function openPhone(){
+    const ws=phone();
+    sockets.add(ws);
+    ws.once('close',()=>sockets.delete(ws));
+    await once(ws,'open');
+    return ws;
+  }
+  const engine=second.engine;
+  async function until(condition:()=>boolean){
+    for(let i=0;i<150;i++){
+      if(condition())return;
+      await new Promise(r=>setTimeout(r,20));
+    }
+    assert.fail('Timed out waiting for roster');
+  }
+  try{
+    let active=await Promise.all(Array.from({length:6},openPhone));
+    const names=['Julie','Svenni','Malin','Silje','Jessica','Brian'];
+    const ids=await Promise.all(active.map((ws,i)=>reply(ws,pick(names[i]))));
+    assert.equal(new Set(ids.map(r=>r.playerId)).size,6);
+    engine.updateConfig({enabledRounds:['song_blitz']});
+    engine.startGame();engine.hostNext();engine.hostSkipTimer();
+    const ready=()=>ids.forEach(p=>engine.phoneReady(p.playerId,engine.stepId,'question_ready'));
+    ready();
+    const song=content.defaultPack.song_blitz[0];
+    const answer=(i:number)=>active[i].send(JSON.stringify({type:'submit_answer',stepId:engine.stepId,
+      payload:{questionId:song.id,optionIndex:song.correctIndex}}));
+    answer(0);
+    const roster=()=>engine.getSnapshot().players;
+    const submitted=()=>roster().filter(p=>p.hasSubmitted).length;
+    await until(()=>submitted()===1);
+    const reconnect=async()=>{
+      const next=await Promise.all(ids.map(openPhone));
+      await Promise.all(next.map(async(ws,i)=>{
+        const result=await reply(ws,{type:'reconnect_player',token:ids[i].token});
+        assert.equal(result.playerId,ids[i].playerId);
+      }));
+      return next;
+    };
+    for(let cycle=0;cycle<10;cycle++){
+      const previous=active;
+      if(cycle%2===0){
+        previous.forEach(ws=>ws.terminate());
+        await until(()=>roster().every(p=>!p.connected));
+        assert(engine.getSnapshot().paused);
+        active=await reconnect();
+        engine.togglePause();ready();
+      }else{
+        active=await reconnect();
+        previous.forEach(ws=>ws.close());
+        await until(()=>sockets.size===6);
+      }
+      assert.equal(engine.getSnapshot().phase,'question');
+      assert(!engine.getSnapshot().paused);
+      assert.equal(roster().length,6);
+      assert(roster().every(p=>p.connected));
+      assert.equal(submitted(),1);
+    }
+    active.forEach((_,i)=>{answer(i);answer(i)});
+    await until(()=>submitted()===6);
+    engine.hostSkipTimer();
+    assert.equal(engine.getSnapshot().phase,'reveal');
+    assert(roster().every(p=>p.score>=100 && p.score<=120));
+    const scores=roster().map(p=>p.score);
+    active.forEach(ws=>ws.terminate());
+    await until(()=>roster().every(p=>!p.connected));
+    active=await reconnect();
+    assert.deepEqual(roster().map(p=>p.score),scores);
+    assert.equal(engine.getSnapshot().phase,'reveal');
+    console.log('Six phones passed 66 reconnects, stale socket closures, duplicate answers and score retention.');
+  }finally{for(const socket of sockets)socket.terminate()}
   console.log('Concurrent name selection, double tap and stale reconnect passed.');
   console.log('Hotel server restart and rejoining via the replacement invitation passed.');
 } finally {

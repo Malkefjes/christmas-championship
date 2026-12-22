@@ -9,6 +9,7 @@ export interface ReviewItem {
   answer?:string;
   options?:string[];
   source?:string;
+  phones?:{key:string;title:string}[];
   preview?:{round?:RoundType;index?:number;intro?:boolean};
   version:string;
   missing:string[];

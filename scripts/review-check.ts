@@ -33,6 +33,19 @@ const post=(url:string,r:ReviewRow,status:string)=>fetch(url,{method:'POST',head
 try{
   await run(async url=>{
     assert((await get(url)).every(r=>!r.mark));
+    const previews=rows.flatMap(r=>r.phones??[]);
+    assert.equal(new Set(previews.map(p=>p.key)).size,39);
+    for(const {key} of previews){
+      const res=await fetch(url+'/phone/'+key);
+      assert.equal(res.status,200);
+      const {state,playerId}=await res.json();
+      assert.equal(state.players.length,playerId?6:1);
+      if(playerId)assert(state.players.some((p:{id:string})=>p.id===playerId));
+      if(key==='phone-close')assert(state.revealData.results.some((r:{pinpoint:boolean})=>r.pinpoint));
+      if(key==='phone-partner')assert(state.pricePartner);
+      if(key==='phone-solo'||key==='phone-win')assert.equal(state.phase,'podium');
+    }
+    assert((await get(url)).every((r,i)=>!r.mark && r.version===rows[i].version));
     assert.equal((await post(url,first,'fix')).status,200);
     assert.equal((await post(url,first,'approved')).status,409);
     const marked=(await get(url)).find(r=>r.id===first.id)!;
