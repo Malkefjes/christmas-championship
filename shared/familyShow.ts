@@ -1,6 +1,6 @@
 import type { ServerStateSnapshot } from './types.js';
 
-export const pricePairs = [['Jessica','Svenni'],['Silje','Malin'],['Brian','Julie']];
+export const pricePairs = [['Julie','Svenni'],['Malin','Silje'],['Jessica','Brian']];
 export const travelKeys=['india','border','parade','safari'];
 export const archiveKeys=['costumes','band','golf','cowboy','party'];
 

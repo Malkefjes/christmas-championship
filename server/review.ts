@@ -70,7 +70,7 @@ export function reviewItems(content:LoadedContent) {
   const field='Med ekte mobiler';
   scene('join',field,'QR og spillerplass','Bruk den vanlige lobbyen. Skann med mobildata. Velg Julie. Sjekk at en annen mobil ikke kan velge Julie. Fyll resten med motspillere.');
   scene('handset',field,'Låt, kart og bilde på mobil','Hopp med Q til én av hver. Sjekk svaralternativene på mobilen, tiden, kartzoom og poengforklaringen. Sjekk at fasiten venter på deg.');
-  scene('bids',field,'To på samme lag','Velg Julie og Brian på hver sin mobil. Test privat melding, likt bud og delt bud. Sjekk poeng og at dere kan prate ferdig etter to minutter.',undefined,[],pricePairs);
+  scene('bids',field,'To på samme lag','Velg '+pricePairs[0].join(' og ')+' på hver sin mobil. Test privat melding, likt bud og delt bud. Sjekk poeng og at dere kan prate ferdig etter to minutter.',undefined,[],pricePairs);
   scene('resume',field,'En mobil sovner','La en mobil miste forbindelsen før den svarer. Sjekk pause og at den kommer tilbake på riktig plass. Prøv også etter at svaret er låst.');
   scene('mac','På tur','Mac før avreise','Start spillet på Mac uten hjelp fra hjemme-PC-en. Sjekk 12 bilder, musikk, kart og en ekte mobil på 5G. Start på nytt og prøv gjenoppretting.');
   scene('hotel','På tur','Generalprøve på hotellet','Test HDMI, lyd, lesbarhet fra sofaen, QR på mobilnett og reservenett. Spill én låt, ett kart, ett bilde og ett bud. Fjern testspillere og gå tilbake til tom lobby.');

@@ -197,10 +197,10 @@ async function runSimulation() {
 
       if(q.type==='guess_price'){
         assert.equal(qState.timerEndsAt,null);
-        assert.deepEqual(qState.priceTeams.map(t=>t.name),['Jessica & Svenni','Silje & Malin','Brian & Julie']);
+        assert.deepEqual(qState.priceTeams.map(t=>t.name),['Julie & Svenni','Malin & Silje','Jessica & Brian']);
         assert.equal(qState.priceDraft,undefined);
         const otherTeam=players[1].latestState;
-        for (const draft of ['1','12','129']) send(players[5].ws,{type:'submit_answer',payload:{questionId:q.id,draft}});
+        for (const draft of ['1','12','129']) send(players[2].ws,{type:'submit_answer',payload:{questionId:q.id,draft}});
 
         await sleep(120);
         assert.equal(players[0].latestState?.pricePartner?.draft?.value,'129');

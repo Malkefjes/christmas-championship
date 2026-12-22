@@ -1,4 +1,5 @@
 import type {AnyQuestion} from '../shared/types.js';
+import {cast,pricePairs} from '../shared/familyShow.js';
 
 // Starting bids per pair, in the order of the TV introduction.
 const offers:Record<string,number[]>={
@@ -12,12 +13,13 @@ const offers:Record<string,number[]>={
 export function practiceAnswers(q:AnyQuestion,index:number,step:number){
   const answers:{seat:number;fraction:number;payload:unknown}[]=[];
   if(q.type==='guess_price'){
-    [5,4,1].forEach((seat,i)=>{
+    pricePairs.forEach((pair,i)=>{
+      const [seat,partner]=pair.map(name=>cast.findIndex(p=>p.name===name));
       const price=offers[q.id]?.[i]??Math.max(1,Math.round(q.actualPrice*[1.2,.85,1.05][i]));
       const fraction=.32+.28*((i+index)%3);
       answers.push({seat,fraction,payload:{questionId:q.id,price}});
       const second=(i+index)%3===1 ? Math.round(price*1.25) : price;
-      answers.push({seat:[0,3,2][i],fraction:fraction+.08,payload:{questionId:q.id,price:second}});
+      answers.push({seat:partner,fraction:fraction+.08,payload:{questionId:q.id,price:second}});
     });
     return answers;
   }

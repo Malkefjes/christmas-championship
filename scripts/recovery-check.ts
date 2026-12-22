@@ -26,7 +26,7 @@ function reload(game:GameEngine){
 }
 let game=create();
 try {
-  const [j,s,m]=['Jessica','Svenni','Malin'].map(n=>game.joinPlayer(n,'','').player);
+  const [j,s,m]=['Julie','Svenni','Malin'].map(n=>game.joinPlayer(n,'','').player);
   game.updateConfig({enabledRounds:['song_blitz']});
   game.startGame();
   game.hostNext();
