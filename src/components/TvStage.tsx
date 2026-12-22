@@ -963,8 +963,9 @@ function QuestionStageView({
       {q.type === 'guess_price' && (
         <div className="glass-panel grid grid-cols-12 gap-7 rounded-3xl p-6">
           {product>=0 ? <div className="col-span-5 self-center">
-            <div className="product-art" style={{backgroundImage:shop>=0?"url('/cast/shop.png')":"url('/cast/market.png')",backgroundSize:cols*100+'% '+cols*100+'%',backgroundPosition:(product%cols)*100/(cols-1)+'% '+Math.floor(product/cols)*100/(cols-1)+'%'}}/>
-            {q.id==='number-11' && <p className="text-center text-white/60">{tr("Illustration")}</p>}
+            {q.id==='number-8' ? <img className="product-art object-contain" src="/cast/oslo-suite.png" alt={q.title}/> :
+            <div className="product-art" style={{backgroundImage:shop>=0?"url('/cast/shop.png')":"url('/cast/market.png')",backgroundSize:cols*100+'% '+cols*100+'%',backgroundPosition:(product%cols)*100/(cols-1)+'% '+Math.floor(product/cols)*100/(cols-1)+'%'}}/>}
+            {(q.id==='number-11'||q.id==='number-8') && <p className="text-center text-white/60">{tr("Illustration")}</p>}
           </div> : q.mediaUrl && <div className="col-span-7"><MediaCard mediaUrl={q.mediaUrl} alt={q.title} className="h-[410px] w-full"/></div>}
           <div className={product>=0?'col-span-7 self-center space-y-6 text-center':q.mediaUrl?'col-span-5':'col-span-12 mx-auto max-w-4xl space-y-8 py-6 text-center'}>
             <div>

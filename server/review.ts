@@ -58,10 +58,10 @@ export function reviewItems(content:LoadedContent) {
   });
   scene('solo','Familiearkivet','Fra siste bilde til lagkampen','Fullfør siste bilde. Sjekk pallen, applausen, poenglisten og lagene. Velg «Gå til lagkampen» og sjekk at poengene starter på null.',{round:'memory',index:roadTrip.length+archives.length-1},['public/solo-ovation.mp3'],pricePairs);
   scene('team-intro','Lagkampen','Lagene og juryen','Se at lagene stemmer og at musikken fortsetter. Øv på å forklare like og ulike bud med én setning.',{round:'guess_price',index:0,intro:true},['public/cast/jury.png'],pricePairs);
-  const refs=['IKEA BLÅVINGAD','Teknisk Ukeblad','Vinmonopolet','Tesla Model','MATCH','','Emergency passport','The Thief parking','Bjerke','Dyson Airwrap','Strandgaten','VG on Haaland'];
+  const refs=['IKEA BLÅVINGAD','Teknisk Ukeblad','Vinmonopolet','Tesla Model','MATCH','','Emergency passport','The Thief','Bjerke','Dyson Airwrap','Strandgaten','VG on Haaland'];
   pack.guess_price.forEach((q,index)=>{
     const num=Number(q.id.split('-')[1]);
-    const art=num<=4?'shop':'market';
+    const art=num===8?'oslo-suite':num<=4?'shop':'market';
     add({id:q.id,group:index<6?'Prisene 1–6':'Prisene 7–'+pack.guess_price.length,title:q.title,
       task:q.locationOrBrand+' · '+q.description,answer:q.actualPrice.toLocaleString('nb-NO')+' kr',
       source:links.find(m=>m[1].startsWith(refs[num-1]))?.[2],preview:{round:q.type,index}},q,['public/cast/'+art+'.png']);

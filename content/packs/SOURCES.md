@@ -62,7 +62,7 @@ Fixed for the show, rounded to whole kroner. No discounts or delivery. Illustrat
 
 - [MATCH Mario Conti Marco, Bleach White](https://www.matchfashion.no/herreklaer/skjorter/mario-strykefri-skjorte/) · 999 kr before discounts
 - [Emergency passport](https://www.politiet.no/tjenester/pass-og-id-kort/pris-og-betaling) · 1 320 kr
-- [The Thief parking](https://thethief.com/faq) · 525 kr per 24 hours
+- [The Thief · The Oslo Suite](https://e24.no/privatoekonomi/i/wP9gy4/her-oppe-ligger-det-som-trolig-er-norges-dyreste-hotellrom) · E24 reported 30,000 kr per night for the 115 m² suite on 6 June 2015.
 - [Bjerke · new Rolex Submariner Date 126610LN](https://www.urmaker-bjerke.no/rolex/klokker/submariner/m126610ln-0001) · 134 300 kr, recommended retail price including VAT
 - [Dyson Airwrap](https://www.dyson.no/harpleie/multistyler/airwrap-id/straight-wavy-plum-copper) · 4 099 kr
 - [Strandgaten 201, FINN 479771773](https://www.finn.no/realestate/homes/ad.html?finnkode=479771773) · 3 390 000 kr asking price, illustrative artwork
