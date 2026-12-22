@@ -34,7 +34,7 @@ try{
   await run(async url=>{
     assert((await get(url)).every(r=>!r.mark));
     const previews=rows.flatMap(r=>r.phones??[]);
-    assert.equal(new Set(previews.map(p=>p.key)).size,42);
+    assert.equal(new Set(previews.map(p=>p.key)).size,44);
     for(const {key} of previews){
       const res=await fetch(url+'/phone/'+key);
       assert.equal(res.status,200);
@@ -43,6 +43,8 @@ try{
       if(playerId)assert(state.players.some((p:{id:string})=>p.id===playerId));
       if(key==='phone-close')assert(state.revealData.results.some((r:{pinpoint:boolean})=>r.pinpoint));
       if(key==='phone-partner')assert(state.pricePartner);
+      if(key==='phone-proposal')assert(state.pricePartner.plan.amount>0);
+      if(key==='phone-pair')assert(state.pricePartner.locked && state.players.find((p:{id:string})=>p.id===playerId).hasSubmitted);
       if(key==='phone-solo'||key==='phone-win')assert.equal(state.phase,'podium');
     }
     assert((await get(url)).every((r,i)=>!r.mark && r.version===rows[i].version));

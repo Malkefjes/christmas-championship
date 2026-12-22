@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
-import type {ServerStateSnapshot} from '../../shared/types';
+import type {ClientMessage,ServerStateSnapshot} from '../../shared/types';
+import {changePlan,validPrice,type BidAction} from '../../shared/bidding';
 import type {ReviewItem} from '../../shared/review';
 import {Language} from '../language';
 import {PlayerController} from './PlayerController';
@@ -17,10 +18,31 @@ export function PhoneScreen({view}:{view:string}){
   },[view]);
   if(!data)return <p className="p-6 text-white">{failed?'Kunne ikke åpne mobilvisningen':'Laster …'}</p>;
   const {state,playerId}=data;
+  // Keep rehearsal taps in this iframe. A new preview restores its fixture.
+  function preview(msg:ClientMessage){
+    if(msg.type!=='submit_answer'||!state.pricePartner)return;
+    const action=msg.payload as BidAction;
+    const copy=structuredClone(state);
+    const me=copy.players.find(p=>p.id===playerId);
+    const partner=copy.pricePartner!;
+    if(!me || me.hasSubmitted)return;
+    const plan=changePlan(partner.plan,action,me.name);
+    if(plan && !partner.locked){
+      partner.plan=plan;
+      if(partner.draft)delete partner.draft.signal;
+      if(copy.priceDraft)delete copy.priceDraft.signal;
+    }else if(action.draft!==undefined)copy.priceDraft={value:action.draft};
+    else if(action.signal)copy.priceDraft={value:copy.priceDraft?.value??'',signal:action.signal};
+    else if(validPrice(action.price)){
+      copy.priceDraft={value:String(action.price)};
+      me.hasSubmitted=true;
+    }else return;
+    setData({state:copy,playerId});
+  }
   return <Language.Provider value={state.i18n.locale??'nb-NO'}>
     <PlayerController state={state} connected={view!=='phone-offline'} nameTaken={view==='phone-taken'}
       identity={playerId?{playerId,token:'',isHost:false}:null} hostAuthError={null}
-      send={ignore} joinAsPlayer={ignore}/>
+      send={state.pricePartner?preview:ignore} joinAsPlayer={ignore}/>
   </Language.Provider>;
 }
 

@@ -70,11 +70,13 @@ export function phoneViews(content:LoadedContent){
     g.hostNext();shot('team','Lag og nullstilling');
     g.hostNext();ready();shot('price','Skriv inn pris');
     const price=pack.guess_price[0].actualPrice;
-    answer(s,{draft:String(price)});answer(s,{signal:'agree'});shot('partner','Privat forslag fra lagkameraten');
+    answer(s,{draft:String(price)});shot('partner','Separate bud');
     shot('extra','Ekstra tid').discussionMs=0;
-    answer(j,{price});shot('waiting','Eget bud låst');
+    answer(j,{mode:'together',revision:0});shot('together','Foreslå felles bud');
+    answer(s,{proposal:price,revision:1});answer(s,{signal:'agree',revision:2});shot('proposal','Felles forslag og svar');
+    answer(j,{price,revision:2});shot('waiting','Eget bud låst');
     shot('other','Lagkameratens bud låst',s);
-    answer(s,{price});shot('pair','Begge bud låst');
+    answer(s,{price,revision:2});shot('pair','Begge bud låst');
     answer(m,{price:price+20});answer(id('Silje'),{price:price+50});
     g.hostSkipTimer();shot('suspense','Venter på prisen');g.hostNext();
     shot('same','Poeng for like bud');shot('split','Poeng for ulike bud',id('Silje'));

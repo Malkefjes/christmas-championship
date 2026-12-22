@@ -441,7 +441,7 @@ export interface ServerStateSnapshot {
   standingsHidden: boolean;
   priceTeams: {ids:string[];name:string;locked:boolean;points:number}[];
   priceDraft?: {value:string;signal?:'higher'|'lower'|'split'|'agree'};
-  pricePartner?: {name:string;locked:boolean;draft?:ServerStateSnapshot['priceDraft']};
+  pricePartner?: {name:string;locked:boolean;draft?:ServerStateSnapshot['priceDraft'];plan:import('./bidding.js').BidPlan};
   showLengths: Partial<Record<RoundType,number>>;
   qrDataUrl: string;
   phase: GamePhase;

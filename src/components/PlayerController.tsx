@@ -1,3 +1,4 @@
+import {TeamBid} from './TeamBid';
 import {DiscussionClock} from './DiscussionClock';
 import {MapResult,PriceResult} from './EstimateResult';
 import { useLayoutEffect } from 'react';
@@ -494,10 +495,7 @@ function ActiveQuestionController({
 
   if (question.type === 'guess_price') {
     const numericPrice = Number.isSafeInteger(Number(priceText)) ? Number(priceText) : 0;
-    const signals={higher:'Go higher',lower:'Go lower',agree:'Agree',split:'Split bids'};
-    const other=Number(partner?.draft?.value);
-    const same=numericPrice>0 && numericPrice===other;
-    const hint=same?'Full credit':'Half credit';
+    if(partner?.plan)return <TeamBid question={question} partner={partner} draft={draft} locked={me.hasSubmitted} send={onSubmit}/>;
     const adjust = (delta: number) => {
       const next = Math.max(0, numericPrice + delta);
       setPriceText(next > 0 ? String(next) : '');
@@ -518,24 +516,6 @@ function ActiveQuestionController({
           <p className="mt-2 text-sm text-white/80">{question.description}</p>
         </div>
 
-        {partner && <section className="glass-panel rounded-3xl p-3 text-center space-y-2">
-          <div className="text-xs text-white/65">{tr('Only your partner sees this')}</div>
-          <div className="flex items-center gap-2 text-left">
-            <Portrait name={partner.name} size="2.6rem"/>
-            <div className="flex-1">
-              <div className="text-sm font-bold text-amber-200">{partner.name}{partner.locked?' · '+tr('Partner locked'):''}</div>
-              <strong>{other>0?formatCurrency(other,question.currencySymbol,locale):tr('Partner thinking')}</strong>
-            </div>
-            {!me.hasSubmitted && other>0 && !same && <button className="rounded-xl bg-amber-200/15 text-amber-100 px-3 py-3 text-sm font-bold"
-              onClick={()=>setPriceText(String(other))}>{tr('Copy bid')}</button>}
-          </div>
-          <div aria-live="polite" className="font-bold text-emerald-200">{partner.draft?.signal && partner.name+' · '+tr(signals[partner.draft.signal])}</div>
-          {!me.hasSubmitted && !partner.locked && <div className="grid grid-cols-4 gap-1">
-            {Object.entries(signals).map(([signal,label])=><button key={signal} aria-pressed={draft?.signal===signal}
-              className="rounded-xl bg-white/10 py-2 text-xs font-semibold aria-pressed:bg-amber-200 aria-pressed:text-slate-950"
-              onClick={()=>onSubmit({questionId:question.id,signal})}>{tr(label)}</button>)}
-          </div>}
-        </section>}
         <div className="glass-panel space-y-3 rounded-3xl p-4">
           <div className="rounded-2xl border border-[#f0c46c]/40 bg-black/50 p-3 text-center">
             <div className="text-[11px] font-bold uppercase tracking-widest text-white/45">
@@ -548,7 +528,6 @@ function ActiveQuestionController({
             </div>
           </div>
 
-          {partner && other>0 && numericPrice>0 && <div className="text-center text-sm font-bold text-amber-100">{tr(hint)}</div>}
           {!me.hasSubmitted && <input
             type="text"
             inputMode="numeric"

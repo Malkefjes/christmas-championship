@@ -1,4 +1,5 @@
 import {practiceAnswers} from './hostPractice.js';
+import {changePlan,initialPlan,validPrice,type BidAction,type BidPlan} from '../shared/bidding.js';
 import {pricePairs,cast} from '../shared/familyShow.js';
 import { archives, roadTrip } from './family.js';
 import crypto from 'node:crypto';
@@ -118,6 +119,7 @@ export class GameEngine {
   private earlyEndHandle: ReturnType<typeof setTimeout> | null = null;
 
   private priceDrafts = new Map<string,NonNullable<ServerStateSnapshot['priceDraft']>>();
+  private pricePlans = new Map<string,BidPlan>();
   private individualWinners: PublicPlayer[] = [];
 
   private priceTeams() {
@@ -162,7 +164,7 @@ export class GameEngine {
         roundIndex:this.roundIndex, questionIndex:this.questionIndex, currentQuestionRaw:this.currentQuestionRaw,
         step:this.step, stepId:this.stepId, doubled:this.doubled, graceMs:this.graceMs,
         discussionBudget:this.discussionLeft(), timerDurationMs:this.timerDurationMs, questionStartedAt:this.questionStartedAt,
-        priceDrafts:this.priceDrafts, individualWinners:this.individualWinners,
+        priceDrafts:this.priceDrafts, pricePlans:this.pricePlans, individualWinners:this.individualWinners,
         submissions:this.submissions, betSubmissions:this.betSubmissions, betBoard:this.betBoard,
         revealData:this.revealData, awards:this.awards, displayOffsets:this.displayOffsets,
       }
@@ -632,11 +634,27 @@ export class GameEngine {
 
     const q = this.currentQuestionRaw;
     if (q.type === 'guess_price') {
-      const input = payload as {questionId?:string;draft?:string;signal?:string;price?:number};
+      const input = payload as BidAction;
       if (!input || (input.questionId !== q.id && playerId !== this.tvSoloPlayerId)) return;
       const team = this.priceTeams().find(t=>t.ids.includes(playerId));
       if (!team || team.locked) return;
+      const partner=team.ids.find(id=>id!==playerId);
+      const plan=this.pricePlans.get(team.ids[0])??initialPlan;
+      if(input.mode!==undefined || input.proposal!==undefined){
+        if(!partner || this.submissions.has(partner))return;
+        const next=changePlan(plan,input,this.players.get(playerId)!.name);
+        if(!next)return;
+        this.pricePlans.set(team.ids[0],next);
+        for(const id of team.ids){
+          const draft=this.priceDrafts.get(id);
+          if(draft)this.priceDrafts.set(id,{value:draft.value});
+        }
+        return this.onStateChange(team.ids);
+      }
+      if(input.revision!==undefined && input.revision!==plan.revision)return;
+      if(plan.mode==='together' && input.revision!==plan.revision)return;
       if (typeof input.draft==='string' && /^\d{0,12}$/.test(input.draft)) {
+        if(plan.mode==='together')return;
         this.priceDrafts.set(playerId,{value:input.draft});
         this.onStateChange(team.ids);
         return;
@@ -648,9 +666,13 @@ export class GameEngine {
         return;
       }
       const price=input.price;
-      if (!price || !Number.isSafeInteger(price) || price<1 || price>999999999999) return;
+      if (!validPrice(price) || (plan.mode==='together' && price!==plan.amount)) return;
       this.submissions.set(playerId,{playerId,submittedAt:Date.now(),payload:{price}});
       this.priceDrafts.set(playerId,{value:String(price)});
+      if(partner && plan.mode==='together' && this.players.get(partner)?.simulated && !this.submissions.has(partner)){
+        this.submissions.set(partner,{playerId:partner,submittedAt:Date.now(),payload:{price}});
+        this.priceDrafts.set(partner,{value:String(price)});
+      }
       this.emitSound('lock_in');
       this.broadcast();
       if (this.tvSoloPlayerId) this.holdAnswers();
@@ -821,6 +843,7 @@ export class GameEngine {
     this.phase = 'question';
     this.currentQuestionRaw = q;
     this.priceDrafts.clear();
+    this.pricePlans.clear();
     this.submissions.clear();
     this.betSubmissions.clear();
     this.betBoard = null;
@@ -1975,12 +1998,13 @@ export class GameEngine {
       (roundType==='mystery' && this.phase!=='podium');
     const players = this.getRankedPlayers();
     const teams = price && this.phase!=='lobby' ? this.priceTeams() : [];
-    const partnerId=viewerId && this.phase==='question' ? teams.find(t=>t.ids.includes(viewerId))?.ids.find(id=>id!==viewerId) : undefined;
+    const myTeam=viewerId && this.phase==='question' ? teams.find(t=>t.ids.includes(viewerId)) : undefined;
+    const partnerId=myTeam?.ids.find(id=>id!==viewerId);
     return {
       individualWinners:this.individualWinners,
       standingsHidden,
       priceTeams:standingsHidden ? teams.map(t=>({...t,points:0})) : teams,
-      pricePartner:partnerId ? {name:this.players.get(partnerId)!.name,locked:this.submissions.has(partnerId),draft:this.priceDrafts.get(partnerId)} : undefined,
+      pricePartner:partnerId && myTeam ? {name:this.players.get(partnerId)!.name,locked:this.submissions.has(partnerId),draft:this.priceDrafts.get(partnerId),plan:this.pricePlans.get(myTeam.ids[0])??initialPlan} : undefined,
       priceDraft:viewerId && this.phase==='question' && roundType==='guess_price' ? this.priceDrafts.get(viewerId) : undefined,
       picks: this.phase !== 'suspense' ? [] : [...this.submissions.values()].flatMap(sub => {
         const input = sub.payload as {choice?:string;price?:number;double?:boolean};

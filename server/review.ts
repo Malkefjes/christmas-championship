@@ -81,7 +81,7 @@ export function reviewItems(content:LoadedContent) {
   mobile('map','Hvor i verden?','map-intro map close distance medium far no-pin',['src/components/GeoPinController.tsx','src/components/EstimateResult.tsx']);
   mobile('photos','Brian og familiearkivet','brian-intro brian archive-intro study memory recall');
   mobile('solo','Solopall og lagbytte','solo place team');
-  mobile('prices','Bud og samarbeid','price partner extra waiting other pair',['src/components/DiscussionClock.tsx']);
+  mobile('prices','Bud og samarbeid','price partner together proposal extra waiting other pair',['src/components/DiscussionClock.tsx','src/components/TeamBid.tsx','shared/bidding.ts']);
   mobile('end','Lagpoeng og lagpall','suspense same split win team-place',['src/components/EstimateResult.tsx']);
   mobile('pause','Pause og nettbrudd','pause offline');
   const field='Med ekte mobiler';
