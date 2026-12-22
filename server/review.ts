@@ -61,7 +61,7 @@ export function reviewItems(content:LoadedContent) {
   const refs=['IKEA BLÅVINGAD','Teknisk Ukeblad','Vinmonopolet','Tesla Model','MATCH','','Emergency passport','The Thief','Bjerke','Dyson Airwrap','Strandgaten','VG on Haaland'];
   pack.guess_price.forEach((q,index)=>{
     const num=Number(q.id.split('-')[1]);
-    const art=num===8?'oslo-suite':num<=4?'shop':'market';
+    const art=num===8?'oslo-suite':num===9?'daytona':num<=4?'shop':'market';
     add({id:q.id,group:index<6?'Prisene 1–6':'Prisene 7–'+pack.guess_price.length,title:q.title,
       task:q.locationOrBrand+' · '+q.description,answer:q.actualPrice.toLocaleString('nb-NO')+' kr',
       source:links.find(m=>m[1].startsWith(refs[num-1]))?.[2],preview:{round:q.type,index}},q,['public/cast/'+art+'.png']);

@@ -32,7 +32,7 @@ for (const song of content.defaultPack.song_blitz) {
   assert.equal(song.prompt,'Hvem synger?');
   assert.equal(song.options[song.correctIndex],song.artist);
 }
-assert.deepEqual(content.defaultPack.guess_price.map(q=>q.actualPrice),[129,999,1320,134300,2650,3390000,30000,4099,499990,600000000,31000000]);
+assert.deepEqual(content.defaultPack.guess_price.map(q=>q.actualPrice),[129,999,1320,199500,2650,3390000,30000,4099,499990,600000000,31000000]);
 const ids = new Set<string>();
 for (const pack of [content.defaultPack, content.rehearsalPack]) {
   for (const q of [...pack.song_blitz, ...pack.memory, ...pack.mystery, ...pack.higher_lower, ...pack.guess_price, ...pack.geoguessr]) {
